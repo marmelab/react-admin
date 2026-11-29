@@ -36,6 +36,13 @@ const routerProviderFuture: Partial<
     Pick<FutureConfig, 'v7_startTransition' | 'v7_relativeSplatPath'>
 > = { v7_startTransition: false, v7_relativeSplatPath: false };
 
+// react-router v7 ignores future.v7_startTransition and reads useTransitions
+// instead. It is spread because the react-router v6 types don't declare it.
+const routerProviderProps = {
+    future: routerProviderFuture,
+    useTransitions: false,
+};
+
 /**
  * Hook to check if navigation blocking is supported.
  * In react-router, blocking requires a data router.
@@ -111,10 +118,7 @@ const InternalRouter = ({
     );
     return (
         <RouterChildrenContext.Provider value={children}>
-            <ReactRouterProvider
-                router={router}
-                future={routerProviderFuture}
-            />
+            <ReactRouterProvider router={router} {...routerProviderProps} />
         </RouterChildrenContext.Provider>
     );
 };
