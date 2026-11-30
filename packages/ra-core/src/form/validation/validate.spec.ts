@@ -268,6 +268,22 @@ describe('Validators', () => {
                 values: null,
             });
         });
+        it('should memoize the validator when the message is the same', () => {
+            expect(required()).toBe(required());
+            expect(required('Required')).toBe(required('Required'));
+            expect(required('Required')).not.toBe(required('Mandatory'));
+        });
+        it('should memoize the validator when the message is the same callback', () => {
+            const message = () => 'Title is required';
+            expect(required(message)).toBe(required(message));
+        });
+        it('should create a new validator when the message is a different callback', () => {
+            const titleValidator = required(() => 'Title is required');
+            const nameValidator = required(() => 'Name is required');
+            expect(titleValidator).not.toBe(nameValidator);
+            expect(titleValidator('', null)).toEqual('Title is required');
+            expect(nameValidator('', null)).toEqual('Name is required');
+        });
     });
     describe('minLength', () => {
         it('should return undefined if the value is empty', () => {
@@ -295,6 +311,23 @@ describe('Validators', () => {
                 value: '12',
                 values: null,
             });
+        });
+        it('should memoize the validator when the arguments are the same', () => {
+            expect(minLength(5)).toBe(minLength(5));
+            expect(minLength(5, 'Too short')).toBe(minLength(5, 'Too short'));
+            expect(minLength(5)).not.toBe(minLength(6));
+        });
+        it('should memoize the validator when the minimum and the message callback are the same', () => {
+            const message = () => 'Too short';
+            expect(minLength(5, message)).toBe(minLength(5, message));
+            expect(minLength(5, message)).not.toBe(minLength(6, message));
+        });
+        it('should create a new validator when the message is a different callback', () => {
+            const titleValidator = minLength(5, () => 'Title is too short');
+            const nameValidator = minLength(5, () => 'Name is too short');
+            expect(titleValidator).not.toBe(nameValidator);
+            expect(titleValidator('foo', null)).toEqual('Title is too short');
+            expect(nameValidator('foo', null)).toEqual('Name is too short');
         });
     });
     describe('maxLength', () => {
@@ -437,6 +470,15 @@ describe('Validators', () => {
                 regex(/foo/, 'another placeholder')
             );
         });
+
+        it('should create new validator when message is a different callback', () => {
+            const getMessage = (field: string) => () => `${field} is invalid`;
+            const titleValidator = regex(/foo/, getMessage('Title'));
+            const nameValidator = regex(/foo/, getMessage('Name'));
+            expect(titleValidator).not.toBe(nameValidator);
+            expect(titleValidator('bar')).toEqual('Title is invalid');
+            expect(nameValidator('bar')).toEqual('Name is invalid');
+        });
     });
     describe('email', () => {
         it('should return undefined if the value is empty', () => {
@@ -454,6 +496,13 @@ describe('Validators', () => {
         });
         it('should return an error if the value is not a valid email', () => {
             test(email(), ['foo@bar', 'hello, world'], 'ra.validation.email');
+        });
+        it('should create a new validator when the message is a different callback', () => {
+            const workValidator = email(() => 'Work email is invalid');
+            const homeValidator = email(() => 'Home email is invalid');
+            expect(workValidator).not.toBe(homeValidator);
+            expect(workValidator('foo@bar')).toEqual('Work email is invalid');
+            expect(homeValidator('foo@bar')).toEqual('Home email is invalid');
         });
     });
     describe('choices', () => {
