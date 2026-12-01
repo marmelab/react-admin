@@ -11,11 +11,9 @@ import {
     sanitizeListRestProps,
     useListContextWithProps,
     useResourceContext,
-    type LinkToFunctionType,
     type LinkToType,
     type RaRecord,
     RecordRepresentation,
-    useCreatePath,
     useGetPathForRecord,
     RecordContextProvider,
 } from 'ra-core';
@@ -83,7 +81,6 @@ export const SingleFieldList = <RecordType extends RaRecord = any>(
     } = props;
     const { data, total, isPending } = useListContextWithProps(props);
     const resource = useResourceContext(props);
-    const createPath = useCreatePath();
 
     if (isPending === true) {
         return <LinearProgress />;
@@ -105,51 +102,26 @@ export const SingleFieldList = <RecordType extends RaRecord = any>(
                     value={record}
                     key={record.id ?? `row${rowIndex}`}
                 >
-                    {typeof link === 'function' ? (
-                        <FunctionLinkItem link={link} resource={resource}>
-                            {children}
-                        </FunctionLinkItem>
-                    ) : (
-                        <SingleFieldListItem
-                            path={
-                                link &&
-                                createPath({
-                                    resource,
-                                    type: link,
-                                    id: record.id,
-                                })
-                            }
-                        >
-                            {children}
-                        </SingleFieldListItem>
-                    )}
+                    <SingleFieldListItem link={link} resource={resource}>
+                        {children}
+                    </SingleFieldListItem>
                 </RecordContextProvider>
             ))}
         </Root>
     );
 };
 
-const FunctionLinkItem = ({
+const SingleFieldListItem = ({
     link,
     resource,
     children,
 }: {
-    link: LinkToFunctionType<any>;
+    link: LinkToType<any>;
     resource?: string;
     children?: React.ReactNode;
 }) => {
     const path = useGetPathForRecord({ link, resource });
-    return <SingleFieldListItem path={path}>{children}</SingleFieldListItem>;
-};
-
-const SingleFieldListItem = ({
-    path,
-    children,
-}: {
-    path?: string | false;
-    children?: React.ReactNode;
-}) =>
-    path ? (
+    return path ? (
         <Link
             className={SingleFieldListClasses.link}
             to={path}
@@ -160,6 +132,7 @@ const SingleFieldListItem = ({
     ) : (
         <>{children || <DefaultChildComponent />}</>
     );
+};
 
 export interface SingleFieldListProps<RecordType extends RaRecord = any>
     extends StackProps {

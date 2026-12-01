@@ -154,19 +154,21 @@ describe('<SingleFieldList />', () => {
         it('should render no link when the linkType is false', () => {
             render(
                 <AdminContext>
-                    <ListContext.Provider
-                        value={{
-                            data: [
-                                { id: 1, title: 'foo' },
-                                { id: 2, title: 'bar' },
-                            ],
-                            resource: 'bar',
-                        }}
-                    >
-                        <SingleFieldList linkType={false}>
-                            <ChipField source="title" />
-                        </SingleFieldList>
-                    </ListContext.Provider>
+                    <ResourceContextProvider value="bar">
+                        <ListContext.Provider
+                            value={{
+                                data: [
+                                    { id: 1, title: 'foo' },
+                                    { id: 2, title: 'bar' },
+                                ],
+                                resource: 'bar',
+                            }}
+                        >
+                            <SingleFieldList linkType={false}>
+                                <ChipField source="title" />
+                            </SingleFieldList>
+                        </ListContext.Provider>
+                    </ResourceContextProvider>
                 </AdminContext>
             );
 

@@ -13,7 +13,7 @@ import {
     RecordContextProvider,
     useRecordContext,
     useListContext,
-    TestMemoryRouter,
+    ResourceContextProvider,
     testDataProvider,
 } from 'ra-core';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
@@ -34,6 +34,14 @@ import {
 import { onlineManager } from '@tanstack/react-query';
 
 const theme = createTheme({});
+
+const Wrapper = ({ children }: { children: React.ReactNode }) => (
+    <AdminContext>
+        <ResourceContextProvider value="bar">
+            {children}
+        </ResourceContextProvider>
+    </AdminContext>
+);
 
 describe('<ReferenceArrayField />', () => {
     beforeEach(() => {
@@ -74,7 +82,7 @@ describe('<ReferenceArrayField />', () => {
             { id: 2, title: 'world' },
         ];
         const { queryAllByRole, container, getByText } = render(
-            <TestMemoryRouter>
+            <Wrapper>
                 <ThemeProvider theme={theme}>
                     <ListContextProvider
                         value={
@@ -96,7 +104,7 @@ describe('<ReferenceArrayField />', () => {
                         </ReferenceArrayFieldView>
                     </ListContextProvider>
                 </ThemeProvider>
-            </TestMemoryRouter>
+            </Wrapper>
         );
         expect(queryAllByRole('progressbar')).toHaveLength(0);
         expect(container.firstChild?.textContent).not.toBeUndefined();
@@ -186,7 +194,7 @@ describe('<ReferenceArrayField />', () => {
             { id: 'abc-2', title: 'world' },
         ];
         const { queryAllByRole, container, getByText } = render(
-            <TestMemoryRouter>
+            <Wrapper>
                 <ThemeProvider theme={theme}>
                     <ListContextProvider
                         value={
@@ -208,7 +216,7 @@ describe('<ReferenceArrayField />', () => {
                         </ReferenceArrayFieldView>
                     </ListContextProvider>
                 </ThemeProvider>
-            </TestMemoryRouter>
+            </Wrapper>
         );
         expect(queryAllByRole('progressbar')).toHaveLength(0);
         expect(container.firstChild?.textContent).not.toBeUndefined();
@@ -222,7 +230,7 @@ describe('<ReferenceArrayField />', () => {
             { id: 2, title: 'world' },
         ];
         const { queryAllByRole, container, getByText } = render(
-            <TestMemoryRouter>
+            <Wrapper>
                 <ThemeProvider theme={theme}>
                     <ListContextProvider
                         value={
@@ -245,7 +253,7 @@ describe('<ReferenceArrayField />', () => {
                         </ReferenceArrayFieldView>
                     </ListContextProvider>
                 </ThemeProvider>
-            </TestMemoryRouter>
+            </Wrapper>
         );
         expect(queryAllByRole('progressbar')).toHaveLength(0);
         expect(container.firstChild?.textContent).not.toBeUndefined();
@@ -259,7 +267,7 @@ describe('<ReferenceArrayField />', () => {
             { id: 2, title: 'world' },
         ];
         const { container } = render(
-            <TestMemoryRouter>
+            <Wrapper>
                 <ThemeProvider theme={theme}>
                     <ListContextProvider
                         value={
@@ -283,7 +291,7 @@ describe('<ReferenceArrayField />', () => {
                         </ReferenceArrayFieldView>
                     </ListContextProvider>
                 </ThemeProvider>
-            </TestMemoryRouter>
+            </Wrapper>
         );
         expect(container.getElementsByClassName('myClass')).toHaveLength(1);
     });
