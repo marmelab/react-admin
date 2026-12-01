@@ -1,6 +1,12 @@
 import * as React from 'react';
 import { useState } from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+    act,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 
 import { CoreAdminContext } from '../../core/CoreAdminContext';
@@ -10,6 +16,7 @@ import { Resource } from '../../core/Resource';
 import { testDataProvider } from '../../dataProvider';
 import { useBlocker } from '../useBlocker';
 import { useNavigate } from '../useNavigate';
+import type { RouterNavigateFunction } from '../RouterProvider';
 
 describe('reactRouterProvider', () => {
     beforeEach(() => {
@@ -126,6 +133,30 @@ describe('reactRouterProvider', () => {
             fireEvent.click(screen.getByText('Rerender'));
 
             await screen.findByText('Unsaved changes');
+        });
+    });
+
+    describe('useNavigate', () => {
+        it('should render the new location before resolving a flushSync navigation', async () => {
+            let navigate: RouterNavigateFunction = () => {};
+            const Home = () => {
+                navigate = useNavigate();
+                return <p>Home</p>;
+            };
+            render(
+                <CoreAdminContext>
+                    <Routes>
+                        <Route path="/" element={<Home />} />
+                        <Route path="/next" element={<p>Next page</p>} />
+                    </Routes>
+                </CoreAdminContext>
+            );
+            await screen.findByText('Home');
+
+            await act(async () => {
+                await navigate('/next', { flushSync: true });
+                expect(screen.queryByText('Next page')).not.toBeNull();
+            });
         });
     });
 
