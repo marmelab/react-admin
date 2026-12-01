@@ -129,7 +129,7 @@ export const useListParams = ({
     // store as well so that we don't lose them after a redirection back
     // to the list
     useEffect(() => {
-        if (Object.keys(queryFromLocation).length > 0) {
+        if (hasListParams(queryFromLocation)) {
             setParams(query);
         }
     }, [location.search]); // eslint-disable-line
@@ -147,6 +147,8 @@ export const useListParams = ({
             return;
         }
         const defaultParams = {
+            // the location may have other parameters than the list ones
+            ...queryFromLocation,
             filter: filterDefaultValues || {},
             page: 1,
             perPage,
@@ -160,8 +162,8 @@ export const useListParams = ({
         } = query;
 
         if (
-            // The location params are not empty (we don't want to override them if provided)
-            Object.keys(queryFromLocation).length > 0 ||
+            // The location has list params (we don't want to override them if provided)
+            hasListParams(queryFromLocation) ||
             // or the stored params are the same as the location params
             isEqual(queryWithoutDisplayedFilters, queryFromLocation) ||
             // or the stored params are the same as the default params (to keep the URL simple when possible)
@@ -365,6 +367,20 @@ export const parseQueryFromLocation = ({ search }): Partial<ListParams> => {
     return query;
 };
 
+const listParamNames = [
+    'page',
+    'perPage',
+    'sort',
+    'order',
+    'filter',
+    'displayedFilters',
+];
+
+// The location may also contain parameters unrelated to the list (e.g. ?foo=bar),
+// which are kept but don't replace the stored params or the filter default values
+const hasListParams = (query: object) =>
+    Object.keys(query).some(key => listParamNames.includes(key));
+
 /**
  * Check if user has already set custom sort, page, or filters for this list
  *
@@ -403,12 +419,14 @@ export const getQuery = ({
     sort,
     perPage,
 }) => {
-    const query: Partial<ListParams> =
-        Object.keys(queryFromLocation).length > 0
-            ? queryFromLocation
-            : hasCustomParams(params)
-              ? { ...params }
-              : { filter: filterDefaultValues || {} };
+    const query: Partial<ListParams> = hasListParams(queryFromLocation)
+        ? queryFromLocation
+        : {
+              ...(hasCustomParams(params)
+                  ? params
+                  : { filter: filterDefaultValues || {} }),
+              ...queryFromLocation,
+          };
 
     if (!query.sort) {
         query.sort = sort.field;
