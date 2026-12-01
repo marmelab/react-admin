@@ -1,7 +1,7 @@
 import * as React from 'react';
-import { Children, ComponentType } from 'react';
+import { Children, ComponentType, useState } from 'react';
 import { WithPermissions, LogoutOnMount, useAuthState } from '../auth';
-import { useScrollToTop, useRouterProvider } from '../routing';
+import { useLocation, useScrollToTop, useRouterProvider } from '../routing';
 import {
     AdminChildren,
     CatchAllComponent,
@@ -16,6 +16,7 @@ import { NavigateToFirstResource } from './NavigateToFirstResource';
 export const CoreAdminRoutes = (props: CoreAdminRoutesProps) => {
     useScrollToTop();
     const { Route, Routes } = useRouterProvider();
+    const { pathname } = useLocation();
 
     const {
         customRoutesWithLayout,
@@ -42,6 +43,19 @@ export const CoreAdminRoutes = (props: CoreAdminRoutesProps) => {
         { enabled: requireAuth }
     );
 
+    // The logout clears the auth state, and the current route may rerender before the
+    // redirect to the login page, e.g. when the router renders navigations in a transition.
+    // Rendering the loading page there would remount LogoutOnMount once the auth check
+    // fails again, logging out again in a loop. So while the auth check reruns at the
+    // location where the user was found anonymous, LogoutOnMount stays mounted.
+    const [anonymousPathname, setAnonymousPathname] = useState<string>();
+    if (requireAuth && !isPendingAuthenticated) {
+        const nextAnonymousPathname = authenticated ? undefined : pathname;
+        if (nextAnonymousPathname !== anonymousPathname) {
+            setAnonymousPathname(nextAnonymousPathname);
+        }
+    }
+
     if (status === 'empty') {
         if (!Ready) {
             throw new Error(
@@ -53,7 +67,12 @@ export const CoreAdminRoutes = (props: CoreAdminRoutesProps) => {
 
     // Note: custom routes with no layout are always rendered, regardless of the auth status
 
-    if (status === 'loading' || (requireAuth && isPendingAuthenticated)) {
+    if (
+        status === 'loading' ||
+        (requireAuth &&
+            isPendingAuthenticated &&
+            anonymousPathname !== pathname)
+    ) {
         return (
             <Routes>
                 {customRoutesWithoutLayout}
