@@ -47,4 +47,59 @@ describe('asyncDebounce', () => {
         expect(promise5).resolves.toBe('expected new');
         expect(promise6).resolves.toBe('expected new');
     });
+
+    it('should not resolve a call made while a previous invocation is pending with the previous result', async () => {
+        const resolvers: Array<(value: string) => void> = [];
+        const func = jest.fn(
+            (_value: string) =>
+                new Promise<string>(resolve => {
+                    resolvers.push(resolve);
+                })
+        );
+        const debounced = asyncDebounce(func, 50);
+
+        const promise1 = debounced('first');
+        await new Promise(resolve => setTimeout(resolve, 60));
+        expect(func).toHaveBeenCalledTimes(1);
+        expect(func).toHaveBeenLastCalledWith('first');
+
+        const promise2 = debounced('second');
+        resolvers[0]('result-first');
+        await expect(promise1).resolves.toBe('result-first');
+
+        await new Promise(resolve => setTimeout(resolve, 60));
+        expect(func).toHaveBeenCalledTimes(2);
+        expect(func).toHaveBeenLastCalledWith('second');
+
+        resolvers[1]('result-second');
+        await expect(promise2).resolves.toBe('result-second');
+    });
+
+    it('should not reject a call made while a previous invocation is pending with the previous error', async () => {
+        const settled: Array<{
+            resolve: (value: string) => void;
+            reject: (reason?: any) => void;
+        }> = [];
+        const func = jest.fn(
+            (_value: string) =>
+                new Promise<string>((resolve, reject) => {
+                    settled.push({ resolve, reject });
+                })
+        );
+        const debounced = asyncDebounce(func, 50);
+
+        const promise1 = debounced('first');
+        await new Promise(resolve => setTimeout(resolve, 60));
+        expect(func).toHaveBeenCalledTimes(1);
+
+        const promise2 = debounced('second');
+        settled[0].reject(new Error('first failed'));
+        await expect(promise1).rejects.toThrow('first failed');
+
+        await new Promise(resolve => setTimeout(resolve, 60));
+        expect(func).toHaveBeenCalledTimes(2);
+
+        settled[1].resolve('result-second');
+        await expect(promise2).resolves.toBe('result-second');
+    });
 });
