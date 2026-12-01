@@ -111,22 +111,14 @@ const useLogout = (): Logout => {
                     // between the store reset and the navigation.
                     //
                     // This would only happen when the `authProvider.getPermissions` method returns
-                    // a resolved promise with no delay: If the store reset was rendered before the navigation,
+                    // a resolved promise with no delay: If the store was reset before the navigation,
                     // the `usePermissions` query would reset, causing the `CoreAdminRoutes` component to
                     // rerender the `LogoutOnMount` component leading to an infinite loop.
-                    //
-                    // The store is reset before navigating, and the navigation is flushed synchronously,
-                    // so that both are rendered together: the previous route can't rerender in between
-                    // (e.g. when the router uses transitions), and the login page never renders with
-                    // the previous session data.
                     setTimeout(() => {
+                        navigate(newLocation, newLocationOptions);
+
                         resetStore();
                         queryClient.clear();
-
-                        navigate(newLocation, {
-                            ...newLocationOptions,
-                            flushSync: true,
-                        });
                     }, 0);
 
                     return redirectFromLogout;

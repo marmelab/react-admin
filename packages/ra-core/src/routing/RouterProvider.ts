@@ -11,11 +11,6 @@ export interface RouterLocation {
 export interface RouterNavigateOptions {
     replace?: boolean;
     state?: any;
-    /**
-     * Render the new location synchronously instead of in a router transition.
-     * Only use it with absolute paths.
-     */
-    flushSync?: boolean;
 }
 
 export type RouterNavigateFunction = (

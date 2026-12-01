@@ -1,5 +1,4 @@
 import * as React from 'react';
-import * as ReactDOM from 'react-dom';
 import {
     createContext,
     useContext,
@@ -37,15 +36,6 @@ const routerProviderFuture: Partial<
     Pick<FutureConfig, 'v7_startTransition' | 'v7_relativeSplatPath'>
 > = { v7_startTransition: false, v7_relativeSplatPath: false };
 
-// The RouterProvider of react-router-dom passes flushSync itself, but the one of
-// the react-router v7 core package (e.g. when react-router-dom is aliased to it)
-// doesn't, and then ignores the flushSync navigate option.
-// It is spread because the react-router v6 types don't declare it.
-const routerProviderProps = {
-    future: routerProviderFuture,
-    flushSync: ReactDOM.flushSync,
-};
-
 /**
  * Hook to check if navigation blocking is supported.
  * In react-router, blocking requires a data router.
@@ -67,7 +57,6 @@ const useCanBlock = (): boolean => {
  */
 const useNavigate = (): RouterNavigateFunction => {
     const navigate = useReactRouterNavigate();
-    const dataRouter = useContext(UNSAFE_DataRouterContext)?.router;
     const navigateRef = useRef<RouterNavigateFunction>(
         navigate as RouterNavigateFunction
     );
@@ -77,19 +66,9 @@ const useNavigate = (): RouterNavigateFunction => {
     }, [navigate]);
 
     // Return a stable function that always calls the latest navigate
-    return React.useCallback(
-        (...args: Parameters<RouterNavigateFunction>) => {
-            const [to, options] = args;
-            // react-router's navigate drops flushSync inside descendant <Routes>,
-            // where all react-admin components live, so call the data router directly.
-            // It resolves relative paths from the root, hence absolute paths only.
-            if (options?.flushSync && dataRouter && typeof to !== 'number') {
-                return dataRouter.navigate(to, options);
-            }
-            return navigateRef.current(...args);
-        },
-        [dataRouter]
-    ) as RouterNavigateFunction;
+    return React.useCallback((...args: Parameters<RouterNavigateFunction>) => {
+        return navigateRef.current(...args);
+    }, []) as RouterNavigateFunction;
 };
 
 const RouterChildrenContext = createContext<ReactNode>(null);
@@ -132,7 +111,10 @@ const InternalRouter = ({
     );
     return (
         <RouterChildrenContext.Provider value={children}>
-            <ReactRouterProvider router={router} {...routerProviderProps} />
+            <ReactRouterProvider
+                router={router}
+                future={routerProviderFuture}
+            />
         </RouterChildrenContext.Provider>
     );
 };
