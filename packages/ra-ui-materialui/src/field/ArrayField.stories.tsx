@@ -13,6 +13,7 @@ import {
 import polyglotI18nProvider from 'ra-i18n-polyglot';
 import englishMessages from 'ra-language-english';
 import { Card, ThemeProvider, createTheme } from '@mui/material';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { AdminContext } from '../AdminContext';
 import { ArrayField } from './ArrayField';
@@ -33,14 +34,24 @@ const books = [
     { id: 5, title: 'Resurrection', author_id: 1 },
 ];
 
+const Wrapper = ({ children }: { children: React.ReactNode }) => (
+    <QueryClientProvider client={new QueryClient()}>
+        <TestMemoryRouter>
+            <ResourceContextProvider value="authors">
+                {children}
+            </ResourceContextProvider>
+        </TestMemoryRouter>
+    </QueryClientProvider>
+);
+
 export const Basic = () => (
-    <TestMemoryRouter>
+    <Wrapper>
         <ArrayField record={{ id: 123, books }} source="books">
             <SingleFieldList linkType={false}>
                 <ChipField source="title" />
             </SingleFieldList>
         </ArrayField>
-    </TestMemoryRouter>
+    </Wrapper>
 );
 
 export const WithRecordsIterator = () => (
@@ -59,7 +70,7 @@ const i18nProvider = polyglotI18nProvider(() => englishMessages);
 
 export const PerPage = () => (
     <ThemeProvider theme={createTheme()}>
-        <TestMemoryRouter>
+        <Wrapper>
             <I18nContextProvider value={i18nProvider}>
                 <ArrayField
                     record={{ id: 123, books }}
@@ -72,12 +83,12 @@ export const PerPage = () => (
                     <Pagination />
                 </ArrayField>
             </I18nContextProvider>
-        </TestMemoryRouter>
+        </Wrapper>
     </ThemeProvider>
 );
 
 export const Sort = () => (
-    <TestMemoryRouter>
+    <Wrapper>
         <ArrayField
             record={{ id: 123, books }}
             source="books"
@@ -87,11 +98,11 @@ export const Sort = () => (
                 <ChipField source="title" />
             </SingleFieldList>
         </ArrayField>
-    </TestMemoryRouter>
+    </Wrapper>
 );
 
 export const Filter = () => (
-    <TestMemoryRouter>
+    <Wrapper>
         <ArrayField
             record={{ id: 123, books }}
             source="books"
@@ -101,11 +112,11 @@ export const Filter = () => (
                 <ChipField source="title" />
             </SingleFieldList>
         </ArrayField>
-    </TestMemoryRouter>
+    </Wrapper>
 );
 
 export const Label = () => (
-    <TestMemoryRouter>
+    <Wrapper>
         <SimpleShowLayout record={{ id: 123, books }}>
             <ArrayField source="books" label="List of Books">
                 <SingleFieldList linkType={false}>
@@ -113,7 +124,7 @@ export const Label = () => (
                 </SingleFieldList>
             </ArrayField>
         </SimpleShowLayout>
-    </TestMemoryRouter>
+    </Wrapper>
 );
 
 interface Author {
@@ -167,14 +178,18 @@ const SelectedChip = () => {
 };
 
 export const ListContext = () => (
-    <TestMemoryRouter>
-        <ArrayField record={{ id: 123, books }} source="books">
-            <SingleFieldList sx={{ p: 2 }} linkType={false}>
-                <SelectedChip />
-            </SingleFieldList>
-            <SortButton /> <FilterButton />
-        </ArrayField>
-    </TestMemoryRouter>
+    <QueryClientProvider client={new QueryClient()}>
+        <TestMemoryRouter>
+            <ArrayField record={{ id: 123, books }} source="books">
+                <ResourceContextProvider value="books">
+                    <SingleFieldList sx={{ p: 2 }} linkType={false}>
+                        <SelectedChip />
+                    </SingleFieldList>
+                </ResourceContextProvider>
+                <SortButton /> <FilterButton />
+            </ArrayField>
+        </TestMemoryRouter>
+    </QueryClientProvider>
 );
 
 const simpleExporter = records => {
@@ -186,7 +201,7 @@ const simpleExporter = records => {
 };
 
 export const WithExporter = () => (
-    <TestMemoryRouter>
+    <Wrapper>
         <AdminContext
             dataProvider={testDataProvider({
                 getList: () => Promise.resolve({ data: [], total: 0 }),
@@ -205,7 +220,7 @@ export const WithExporter = () => (
                 </ArrayField>
             </Card>
         </AdminContext>
-    </TestMemoryRouter>
+    </Wrapper>
 );
 
 export const InShowLayout = () => (
