@@ -48,9 +48,13 @@ export const CoreAdminRoutes = (props: CoreAdminRoutesProps) => {
     // Rendering the loading page there would remount LogoutOnMount once the auth check
     // fails again, logging out again in a loop. So while the auth check reruns at the
     // location where the user was found anonymous, LogoutOnMount stays mounted.
+    // Leaving that location forgets it, so users coming back after login see the loading page.
     const [anonymousPathname, setAnonymousPathname] = useState<string>();
-    if (requireAuth && !isPendingAuthenticated) {
-        const nextAnonymousPathname = authenticated ? undefined : pathname;
+    const isRecheckingAnonymousUser =
+        isPendingAuthenticated && anonymousPathname === pathname;
+    if (requireAuth && !isRecheckingAnonymousUser) {
+        const nextAnonymousPathname =
+            isPendingAuthenticated || authenticated ? undefined : pathname;
         if (nextAnonymousPathname !== anonymousPathname) {
             setAnonymousPathname(nextAnonymousPathname);
         }
@@ -69,9 +73,7 @@ export const CoreAdminRoutes = (props: CoreAdminRoutesProps) => {
 
     if (
         status === 'loading' ||
-        (requireAuth &&
-            isPendingAuthenticated &&
-            anonymousPathname !== pathname)
+        (requireAuth && isPendingAuthenticated && !isRecheckingAnonymousUser)
     ) {
         return (
             <Routes>

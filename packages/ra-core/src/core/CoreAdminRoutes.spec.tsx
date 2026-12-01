@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import expect from 'expect';
 import { Route } from 'react-router-dom';
 
@@ -10,6 +10,7 @@ import { Resource } from './Resource';
 import { CustomRoutes } from './CustomRoutes';
 import { CoreLayoutProps } from '../types';
 import { testDataProvider } from '../dataProvider';
+import { useLogin } from '../auth';
 import { Basic } from './CoreAdminRoutes.stories';
 
 const Layout = ({ children }: CoreLayoutProps) => <div>Layout {children}</div>;
@@ -412,6 +413,62 @@ describe('<CoreAdminRoutes>', () => {
             await new Promise(resolve => setTimeout(resolve, 50));
             expect(authProvider.logout).toHaveBeenCalledTimes(1);
             expect(checkAuth).toHaveBeenCalledTimes(2);
+        });
+        it('should not log users out when they log in while the auth check is pending', async () => {
+            let token = false;
+            const authProvider = {
+                login: jest.fn(() => {
+                    token = true;
+                    return Promise.resolve();
+                }),
+                logout: jest.fn(() => {
+                    token = false;
+                    return Promise.resolve();
+                }),
+                checkAuth: jest.fn(
+                    () =>
+                        new Promise<void>((resolve, reject) =>
+                            setTimeout(
+                                () => (token ? resolve() : reject()),
+                                100
+                            )
+                        )
+                ),
+                checkError: jest.fn().mockResolvedValue(''),
+                getPermissions: jest.fn().mockResolvedValue(''),
+            };
+            const LoginPage = () => {
+                const login = useLogin();
+                return <button onClick={() => login({})}>Sign in</button>;
+            };
+
+            render(
+                <TestMemoryRouter initialEntries={['/posts']}>
+                    <CoreAdminContext
+                        authProvider={authProvider}
+                        dataProvider={testDataProvider()}
+                    >
+                        <CoreAdminRoutes
+                            layout={Layout}
+                            loading={Loading}
+                            catchAll={CatchAll}
+                            requireAuth
+                        >
+                            <CustomRoutes noLayout>
+                                <Route path="/login" element={<LoginPage />} />
+                            </CustomRoutes>
+                            <Resource
+                                name="posts"
+                                list={() => <i>PostList</i>}
+                            />
+                        </CoreAdminRoutes>
+                    </CoreAdminContext>
+                </TestMemoryRouter>
+            );
+            // logging in before the auth check started on the login page settles
+            fireEvent.click(await screen.findByText('Sign in'));
+            await screen.findByText('PostList');
+            expect(authProvider.logout).toHaveBeenCalledTimes(1);
         });
         it('should redirect anonymous users to login when requireAuth is true and user accesses a custom route', async () => {
             let reject;
