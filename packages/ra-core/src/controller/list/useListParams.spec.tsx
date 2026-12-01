@@ -907,6 +907,27 @@ describe('useListParams', () => {
             );
         });
 
+        it('should not persist the filter default values in the store when the location only has other parameters', async () => {
+            const store = memoryStore();
+            render(
+                <TestMemoryRouter initialEntries={['/?foo=bar']}>
+                    <CoreAdminContext
+                        dataProvider={testDataProvider()}
+                        store={store}
+                    >
+                        <Component filterDefaultValues={{ city: 'Nancy' }} />
+                    </CoreAdminContext>
+                </TestMemoryRouter>
+            );
+
+            await screen.findByText('filter: {"city":"Nancy"}');
+
+            // Let React do its thing
+            await new Promise(resolve => setTimeout(resolve, 0));
+
+            expect(store.getItem('posts.listParams')).toBeUndefined();
+        });
+
         it('should synchronize location with store when the location only has other parameters', async () => {
             let location;
             render(
