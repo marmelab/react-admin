@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useContext, useEffect } from 'react';
 import { useFieldArray, useFormContext } from 'react-hook-form';
 import type { InputProps } from '../../form/useInput';
 import { composeSyncValidators } from '../../form/validation/validate';
@@ -7,6 +7,7 @@ import { useGetValidationErrorMessage } from '../../form/validation/useGetValida
 import { useApplyInputDefaultValues } from '../../form/useApplyInputDefaultValues';
 import { useFormGroupContext } from '../../form/groups/useFormGroupContext';
 import { useFormGroups } from '../../form/groups/useFormGroups';
+import { IgnoreArrayLocationValuesContext } from '../../form/IgnoreArrayLocationValuesContext';
 import {
     OptionalResourceContextProvider,
     SourceContextProvider,
@@ -75,7 +76,10 @@ export const ArrayInputBase = (props: ArrayInputBaseProps) => {
 
     const { getValues } = useFormContext();
 
-    const fieldProps = useFieldArray({
+    const ignoreArrayLocationValues = useContext(
+        IgnoreArrayLocationValuesContext
+    );
+    const fieldArray = useFieldArray({
         name: finalSource,
         rules: {
             validate: async value => {
@@ -91,6 +95,22 @@ export const ArrayInputBase = (props: ArrayInputBaseProps) => {
             },
         },
     });
+    const beforeItemsMove =
+        <Change extends (...args: any[]) => void>(change: Change) =>
+        (...args: Parameters<Change>) => {
+            ignoreArrayLocationValues(finalSource);
+            change(...args);
+        };
+    const fieldProps = {
+        ...fieldArray,
+        insert: beforeItemsMove(fieldArray.insert),
+        move: beforeItemsMove(fieldArray.move),
+        prepend: beforeItemsMove(fieldArray.prepend),
+        remove: beforeItemsMove(fieldArray.remove),
+        replace: beforeItemsMove(fieldArray.replace),
+        swap: beforeItemsMove(fieldArray.swap),
+        update: beforeItemsMove(fieldArray.update),
+    };
 
     useEffect(() => {
         if (formGroups && formGroupName != null) {
@@ -107,7 +127,7 @@ export const ArrayInputBase = (props: ArrayInputBaseProps) => {
     useApplyInputDefaultValues({
         inputProps: { ...props, defaultValue },
         isArrayInput: true,
-        fieldArrayInputControl: fieldProps,
+        fieldArrayInputControl: fieldArray,
     });
 
     // The SourceContext will be read by children of ArrayInput to compute their composed source and label
