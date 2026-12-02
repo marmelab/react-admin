@@ -17,10 +17,14 @@ export const createHeadersFromOptions = (options: Options): Headers => {
     const hasBody = options && options.body;
     const isContentTypeSet = requestHeaders.has('Content-Type');
     const isGetMethod = !options?.method || options?.method === 'GET';
-    const isFormData = options?.body instanceof FormData;
+    // fetch() sets the Content-Type of these bodies itself
+    const hasNativeContentType =
+        options?.body instanceof FormData ||
+        options?.body instanceof URLSearchParams ||
+        options?.body instanceof Blob;
 
     const shouldSetContentType =
-        hasBody && !isContentTypeSet && !isGetMethod && !isFormData;
+        hasBody && !isContentTypeSet && !isGetMethod && !hasNativeContentType;
     if (shouldSetContentType) {
         requestHeaders.set('Content-Type', 'application/json');
     }
