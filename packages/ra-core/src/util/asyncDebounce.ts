@@ -9,20 +9,21 @@ import debounce from 'lodash/debounce.js';
 export function asyncDebounce<
     FunctionType extends (...args: any[]) => Promise<any>,
 >(func: FunctionType, wait?: number) {
-    const resolveSet = new Set<(p: any) => void>();
-    const rejectSet = new Set<(p: any) => void>();
+    let resolveSet = new Set<(p: any) => void>();
+    let rejectSet = new Set<(p: any) => void>();
 
     const debounced = debounce((args: Parameters<FunctionType>) => {
+        const currentResolveSet = resolveSet;
+        const currentRejectSet = rejectSet;
+        resolveSet = new Set();
+        rejectSet = new Set();
+
         func(...args)
             .then((...res) => {
-                resolveSet.forEach(resolve => resolve(...res));
+                currentResolveSet.forEach(resolve => resolve(...res));
             })
             .catch((...res) => {
-                rejectSet.forEach(reject => reject(...res));
-            })
-            .finally(() => {
-                resolveSet.clear();
-                rejectSet.clear();
+                currentRejectSet.forEach(reject => reject(...res));
             });
     }, wait);
 
