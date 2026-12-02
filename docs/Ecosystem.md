@@ -38,5 +38,6 @@ While most of the react-admin components come from the [marmelab/react-admin](ht
 - [react-admin-import-csv](https://github.com/benwinding/react-admin-import-csv): A csv file import button for react-admin.
 - [@bb-tech/ra-components](https://github.com/BigBasket/ra-components): Hierarchical menu structure, JSON field and input, Email, URL and Phone inputs
 - [Vycanis Modeler](https://vycanis.top/modeler/): Quickly generate your React Admin application from your ER diagram (ERD).
+- [hibira-io/react-admin](https://github.com/hibira-io/react-admin): Open-source realtime for react-admin over Pusher-compatible servers: live lists and records, who's viewing, presence-based edit locks, change warnings and new-record badges.
 
 If you authored or know another package for react-admin, please open a pull request on the `docs` folder to add the package to this list. 
