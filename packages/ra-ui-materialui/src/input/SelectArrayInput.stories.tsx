@@ -291,6 +291,21 @@ export const DefaultValue = () => (
     </Wrapper>
 );
 
+export const EmptyText = () => (
+    <Wrapper>
+        <SelectArrayInput
+            source="tags"
+            choices={[
+                { id: 1, name: 'Tag 1' },
+                { id: 2, name: 'Tag 2' },
+            ]}
+            defaultValue={[1]}
+            emptyText="All Tags"
+        />
+        <FormInspector name="tags" />
+    </Wrapper>
+);
+
 export const InsideArrayInput = () => (
     <Wrapper>
         <ArrayInput

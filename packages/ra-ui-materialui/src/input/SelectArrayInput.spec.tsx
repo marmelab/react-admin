@@ -19,6 +19,7 @@ import {
     InsideReferenceArrayInputDefaultValue,
     CreateLabel,
     CreateLabelRendered,
+    EmptyText,
 } from './SelectArrayInput.stories';
 
 describe('<SelectArrayInput />', () => {
@@ -31,37 +32,24 @@ describe('<SelectArrayInput />', () => {
         ],
     };
     it('should render emptyText as an empty option', async () => {
-        const onChange = jest.fn();
-
-        render(
-            <AdminContext>
-                <ResourceContextProvider value="posts">
-                    <SimpleForm>
-                        <SelectArrayInput
-                            source="tags"
-                            choices={[
-                                { id: 1, name: 'Tag 1' },
-                                { id: 2, name: 'Tag 2' },
-                            ]}
-                            emptyText="All Tags"
-                            defaultValue={[1]}
-                            onChange={onChange}
-                        />
-                    </SimpleForm>
-                </ResourceContextProvider>
-            </AdminContext>
-        );
+        render(<EmptyText />);
 
         fireEvent.mouseDown(screen.getByRole('combobox'));
+
         expect(screen.getByText('All Tags')).toBeInTheDocument();
 
         fireEvent.click(screen.getByText('All Tags'));
 
         await waitFor(() => {
-            expect(onChange).toHaveBeenCalledWith([]);
+            expect(
+                screen.getByText(
+                    (_, element) =>
+                        element?.tagName === 'CODE' &&
+                        element.textContent === '[] (object)'
+                )
+            ).toBeInTheDocument();
         });
     });
-
     it('should use a mui Select', () => {
         render(
             <AdminContext dataProvider={testDataProvider()}>
