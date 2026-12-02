@@ -12,7 +12,12 @@ import {
     useForm,
     UseFormProps,
 } from 'react-hook-form';
+import cloneDeep from 'lodash/cloneDeep.js';
+import get from 'lodash/get.js';
+import has from 'lodash/has.js';
 import merge from 'lodash/merge.js';
+import omit from 'lodash/omit.js';
+import pick from 'lodash/pick.js';
 import { RaRecord } from '../types';
 import { useLocation } from '../routing';
 import { useEvent } from '../util';
@@ -95,15 +100,37 @@ export const useAugmentedForm = <RecordType = any>(
     // The values from the location search are only submitted for the fields that have an input,
     // or that are listed in allowedLocationFields
     const recordFromLocationSearch = useRef<Partial<RaRecord> | null>(null);
-    const { handleSubmit: baseHandleSubmit, control } = baseForm;
-    const ignoreLocationValuesWithoutInput = useEvent((values: FieldValues) =>
-        ignoreValuesWithoutInput(
-            values,
-            recordFromLocationSearch.current,
-            defaultValuesIncludingRecord,
-            [...getInputNames(control), ...(allowedLocationFields ?? [])]
-        )
+    const {
+        handleSubmit: baseHandleSubmit,
+        control,
+        getValues,
+        setValue,
+    } = baseForm;
+    const ignoreLocationValuesWithoutInput = useEvent(
+        (
+            values: FieldValues,
+            valuesFromLocation = recordFromLocationSearch.current
+        ) =>
+            ignoreValuesWithoutInput(
+                values,
+                valuesFromLocation,
+                defaultValuesIncludingRecord,
+                [...getInputNames(control), ...(allowedLocationFields ?? [])]
+            )
     );
+    // The values are restored by index, so they must be restored before the array items move
+    const ignoreArrayLocationValuesWithoutInput = useEvent((source: string) => {
+        if (!has(recordFromLocationSearch.current, source)) return;
+        const values = ignoreLocationValuesWithoutInput(
+            cloneDeep(getValues()),
+            pick(recordFromLocationSearch.current, source)
+        );
+        recordFromLocationSearch.current = omit(
+            recordFromLocationSearch.current,
+            source
+        );
+        setValue(source, get(values, source));
+    });
     const handleSubmitWithoutIgnoredValues = useCallback<
         typeof baseHandleSubmit
     >(
@@ -208,6 +235,7 @@ export const useAugmentedForm = <RecordType = any>(
         form,
         handleSubmit,
         formHandleSubmit,
+        ignoreArrayLocationValuesWithoutInput,
     };
 };
 
