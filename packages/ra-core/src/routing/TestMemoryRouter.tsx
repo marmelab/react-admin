@@ -8,11 +8,7 @@ import {
     NavigateFunction,
     MemoryRouterProps,
 } from 'react-router-dom';
-
-// Passed as spread props because react-router v7 types no longer have the future prop.
-const routerProviderFutureProps = {
-    future: { v7_startTransition: false, v7_relativeSplatPath: false },
-};
+import { routerProviderFutureProps } from './adapters/reactRouterFutureProps';
 
 const UseLocation = ({
     locationCallback,
