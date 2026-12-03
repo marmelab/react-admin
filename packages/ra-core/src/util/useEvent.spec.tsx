@@ -38,4 +38,21 @@ describe('useEvent', () => {
         expect(screen.getByText('Parent 2')).not.toBeNull();
         expect(screen.getByText('Child 1')).not.toBeNull();
     });
+
+    it('should call the handler before its layout effect runs, e.g. on a blur during mount', () => {
+        // child layout effects run before the parent ones
+        const CallOnMount = ({ handler }: { handler: () => void }) => {
+            React.useLayoutEffect(() => {
+                handler();
+            }, [handler]);
+            return null;
+        };
+        const Mounted = ({ callback }: { callback: () => void }) => {
+            const handler = useEvent(callback);
+            return <CallOnMount handler={handler} />;
+        };
+        const callback = jest.fn();
+        render(<Mounted callback={callback} />);
+        expect(callback).toHaveBeenCalledTimes(1);
+    });
 });

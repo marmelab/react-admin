@@ -24,20 +24,17 @@ export const useDebouncedEvent = <Args extends unknown[], Return>(
     callback: (...args: Args) => Return,
     delay: number
 ): DebouncedEvent<Args, Return> => {
-    // Create a ref that stores the debounced callback
-    const debouncedCallbackRef = useRef<DebouncedEvent<Args, Return>>(
-        Object.assign(
-            () => {
-                throw new Error(
-                    'Cannot call an event handler while rendering.'
-                );
-            },
-            { cancel: () => {}, flush: () => undefined }
-        )
-    );
-
     // Keep a stable ref to the callback (in case it's an inline function for instance)
     const stableCallback = useEvent(callback);
+
+    // Create a ref that stores the debounced callback. Until the layout effect
+    // creates it, calls are not debounced.
+    const debouncedCallbackRef = useRef<DebouncedEvent<Args, Return>>(
+        Object.assign((...args: Args) => stableCallback(...args), {
+            cancel: () => {},
+            flush: () => undefined,
+        })
+    );
 
     // Whenever callback or delay changes, we need to update the debounced callback
     useLayoutEffect(() => {
