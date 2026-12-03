@@ -12,10 +12,9 @@ This [Enterprise Edition](https://react-admin-ee.marmelab.com)<img class="icon" 
   Your browser does not support the video tag.
 </video>
 
-## Usage
+## Installation
 
-
-First, install the `@react-admin/ra-form-layout` package:
+`<CreateDialog>` is part of the [`@react-admin/ra-form-layout`](https://react-admin-ee.marmelab.com/documentation/ra-form-layout#createdialog-editdialog--showdialog) package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
 
 ```sh
 npm install --save @react-admin/ra-form-layout
@@ -23,9 +22,9 @@ npm install --save @react-admin/ra-form-layout
 yarn add @react-admin/ra-form-layout
 ```
 
-**Tip**: [`ra-form-layout`](https://react-admin-ee.marmelab.com/documentation/ra-form-layout#createdialog-editdialog--showdialog) is hosted in a private npm registry. You need to subscribe to one of the [Enterprise Edition](https://react-admin-ee.marmelab.com/) plans to access this package.
+## Usage
 
-Then, add the `<CreateDialog>` component as a sibling to a `<List>` component.
+Add the `<CreateDialog>` component as a sibling to a `<List>` component.
 
 ```jsx
 import {

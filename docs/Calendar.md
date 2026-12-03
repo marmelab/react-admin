@@ -27,6 +27,16 @@ The user interface offers everything you expect:
 - locales and timezones
 - resource time grid (e.g. rooms) (requires additional licence from Full Calendar)
 
+## Installation
+
+`<Calendar>` is part of the `@react-admin/ra-calendar` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-calendar
+# or
+yarn add @react-admin/ra-calendar
+```
+
 ## Usage
 
 React-admin provides 2 components for viewing and editing events in a calendar: `<CompleteCalendar>` and `<Calendar>`.

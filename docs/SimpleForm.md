@@ -787,7 +787,7 @@ React-admin forms leverage react-hook-form's [`useForm` hook](https://react-hook
 
 ## Access Control
 
-If you need to hide some inputs based on a set of permissions, use the `<SimpleForm>` component from the `@react-admin/ra-rbac` package.
+If you need to hide some inputs based on a set of permissions, use the `<SimpleForm>` component from the [`@react-admin/ra-rbac`](./AuthRBAC.md#installation) package.
 
 ```diff
 -import { SimpleForm } from 'react-admin';

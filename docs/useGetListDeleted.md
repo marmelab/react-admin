@@ -25,6 +25,16 @@ The options parameter is optional, and is passed to react-query's `useQuery` hoo
 
 The react-query [query key](https://tanstack.com/query/v5/docs/framework/react/guides/query-keys) for this hook is `['getListDeleted', { pagination, sort, filter, meta }]`.
 
+## Installation
+
+`useGetListDeleted` is part of the `@react-admin/ra-soft-delete` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-soft-delete
+# or
+yarn add @react-admin/ra-soft-delete
+```
+
 ## Usage
 
 Call the `useGetListDeleted` hook when you need to fetch a list of deleted records from the data provider.

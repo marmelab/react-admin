@@ -264,7 +264,7 @@ const PostShow = () => (
 
 ## Access Control
 
-If you need to hide some fields based on a set of permissions, use the `<SimpleShowLayout>` component from the `@react-admin/ra-rbac` package.
+If you need to hide some fields based on a set of permissions, use the `<SimpleShowLayout>` component from the [`@react-admin/ra-rbac`](./AuthRBAC.md#installation) package.
 
 ```diff
 -import { SimpleShowLayout } from 'react-admin';

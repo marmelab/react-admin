@@ -18,6 +18,16 @@ This packages integrates react-admin with [Bryntum Scheduler](https://bryntum.co
 
 Test it live in the [Enterprise Edition Storybook](https://react-admin.github.io/ra-enterprise/?path=/story/ra-scheduler).
 
+## Installation
+
+`<Scheduler>` is part of the `@react-admin/ra-scheduler` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-scheduler
+# or
+yarn add @react-admin/ra-scheduler
+```
+
 ## Usage
 
 `<Scheduler>` is an all-in one component. Use it as the `list` prop of a react-admin [`<Resource>`](https://marmelab.com/react-admin/Resource.html):

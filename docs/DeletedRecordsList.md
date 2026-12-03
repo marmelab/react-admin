@@ -11,6 +11,16 @@ The rendered `<DataTable>` includes buttons for restoring or permanently deletin
 
 ![A deleted records list](https://react-admin-ee.marmelab.com/assets/DeletedRecordsList.png)
 
+## Installation
+
+`<DeletedRecordsList>` is part of the `@react-admin/ra-soft-delete` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-soft-delete
+# or
+yarn add @react-admin/ra-soft-delete
+```
+
 ## Usage
 
 `<DeletedRecordsList>` uses `dataProvider.getListDeleted()` to get the deleted records to display, so in general it doesn't need any property.
