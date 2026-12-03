@@ -453,6 +453,19 @@ describe('Validators', () => {
             );
         });
 
+        it('should give the same result when validating the same value several times with a global or sticky pattern', () => {
+            test(
+                regex(/^\d+$/g, 'not a number'),
+                ['123', '123', '123'],
+                undefined
+            );
+            test(
+                regex(/foo/y, 'not foo'),
+                ['foobar', 'foobar', 'foobar'],
+                undefined
+            );
+        });
+
         it('should memoize the validator when the regex pattern and message are the same', () => {
             expect(regex(/foo/, 'placeholder')).toBe(
                 regex(/foo/, 'placeholder')

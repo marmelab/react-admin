@@ -289,10 +289,17 @@ export const number = memoize(
  */
 export const regex = memoize(
     (pattern, message = 'ra.validation.regex') =>
-        (value, values?) =>
-            !isEmpty(value) && typeof value === 'string' && !pattern.test(value)
+        (value, values?) => {
+            if (isEmpty(value) || typeof value !== 'string') {
+                return undefined;
+            }
+            // global and sticky patterns keep state between test() calls,
+            // and the validator is memoized, so start from the beginning
+            pattern.lastIndex = 0;
+            return !pattern.test(value)
                 ? getMessage(message, { pattern }, value, values)
-                : undefined,
+                : undefined;
+        },
     (pattern, message) => {
         return pattern.toString() + message;
     }
