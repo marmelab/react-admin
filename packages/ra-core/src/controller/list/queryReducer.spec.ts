@@ -98,6 +98,22 @@ describe('Query Reducer', () => {
             });
         });
 
+        it('should not mutate the previous filter', () => {
+            const filter = { bar: 1, nested: { a: 1 } };
+            const updatedState = queryReducer(
+                { filter, displayedFilters: { bar: true } },
+                {
+                    type: 'SHOW_FILTER',
+                    payload: { filterName: 'nested.b', defaultValue: 2 },
+                }
+            );
+            expect(updatedState.filter).toEqual({
+                bar: 1,
+                nested: { a: 1, b: 2 },
+            });
+            expect(filter).toEqual({ bar: 1, nested: { a: 1 } });
+        });
+
         it('should work with false default value', () => {
             const updatedState = queryReducer(
                 { filter: {}, displayedFilters: {} },
