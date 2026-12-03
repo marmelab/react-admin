@@ -30,12 +30,7 @@ import type {
     RouterWrapperProps,
     RouterNavigateFunction,
 } from '../RouterProvider';
-
-// Silences react-router v6 deprecation warnings. Passed as spread props
-// because react-router v7 types no longer have the future prop.
-const routerProviderFutureProps = {
-    future: { v7_startTransition: false, v7_relativeSplatPath: false },
-};
+import { routerProviderFutureProps } from './reactRouterFutureProps';
 
 /**
  * Hook to check if navigation blocking is supported.
