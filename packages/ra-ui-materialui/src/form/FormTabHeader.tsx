@@ -28,7 +28,7 @@ export const FormTabHeader = ({
     const splatPathBase = useSplatPathBase();
     const newPathName =
         value == null || value === ''
-            ? splatPathBase
+            ? splatPathBase || '/'
             : `${splatPathBase}/${value}`;
     const propsForLink = {
         component: LinkBase,
