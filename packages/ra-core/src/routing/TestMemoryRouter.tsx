@@ -9,6 +9,11 @@ import {
     MemoryRouterProps,
 } from 'react-router-dom';
 
+// Passed as spread props because react-router v7 types no longer have the future prop.
+const routerProviderFutureProps = {
+    future: { v7_startTransition: false, v7_relativeSplatPath: false },
+};
+
 const UseLocation = ({
     locationCallback,
 }: {
@@ -80,11 +85,5 @@ export const TestMemoryRouter = ({
             ...rest,
         }
     );
-    return (
-        <RouterProvider
-            router={router}
-            // @ts-expect-error react-router types are not up-to-date
-            future={{ v7_startTransition: false, v7_relativeSplatPath: false }}
-        />
-    );
+    return <RouterProvider router={router} {...routerProviderFutureProps} />;
 };

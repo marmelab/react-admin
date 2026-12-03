@@ -24,7 +24,6 @@ import {
     RouterProvider as ReactRouterProvider,
     UNSAFE_DataRouterContext,
     UNSAFE_DataRouterStateContext,
-    type FutureConfig,
 } from 'react-router-dom';
 import type {
     RouterProvider,
@@ -32,9 +31,11 @@ import type {
     RouterNavigateFunction,
 } from '../RouterProvider';
 
-const routerProviderFuture: Partial<
-    Pick<FutureConfig, 'v7_startTransition' | 'v7_relativeSplatPath'>
-> = { v7_startTransition: false, v7_relativeSplatPath: false };
+// Silences react-router v6 deprecation warnings. Passed as spread props
+// because react-router v7 types no longer have the future prop.
+const routerProviderFutureProps = {
+    future: { v7_startTransition: false, v7_relativeSplatPath: false },
+};
 
 /**
  * Hook to check if navigation blocking is supported.
@@ -113,7 +114,7 @@ const InternalRouter = ({
         <RouterChildrenContext.Provider value={children}>
             <ReactRouterProvider
                 router={router}
-                future={routerProviderFuture}
+                {...routerProviderFutureProps}
             />
         </RouterChildrenContext.Provider>
     );
