@@ -6,8 +6,8 @@ import {
     Location,
     useNavigate,
     NavigateFunction,
+    MemoryRouterProps,
 } from 'react-router-dom';
-import type { InitialEntry } from '@remix-run/router';
 
 const UseLocation = ({
     locationCallback,
@@ -49,7 +49,7 @@ export const TestMemoryRouter = ({
     locationCallback?: (l: Location) => void;
     navigateCallback?: (n: NavigateFunction) => void;
     basename?: string;
-    initialEntries?: InitialEntry[];
+    initialEntries?: MemoryRouterProps['initialEntries'];
     initialIndex?: number;
 }) => {
     const router = createMemoryRouter(
