@@ -14,6 +14,16 @@ This [Enterprise Edition](https://react-admin-ee.marmelab.com)<img class="icon" 
 
 `<WizardForm>` renders one step at a time. The form is submitted when the user clicks on the `Save` button of the last step.
 
+## Installation
+
+`<WizardForm>` is part of the `@react-admin/ra-form-layout` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-form-layout
+# or
+yarn add @react-admin/ra-form-layout
+```
+
 ## Usage
 
 Use `<WizardForm>` as the child of `<Create>`. It expects `<WizardForm.Step>` elements as children.

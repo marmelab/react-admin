@@ -1766,7 +1766,7 @@ const ProductList = () => (
 );
 ```
 
-As this is quite verbose, you may prefer using the `<Datagrid>` component from the `@react-admin/ra-rbac` package, which has several built-in access controls:
+As this is quite verbose, you may prefer using the `<Datagrid>` component from the [`@react-admin/ra-rbac`](./AuthRBAC.md#installation) package, which has several built-in access controls:
 
 - Users must have the `'read'` permission on a resource column to see it in the export:
 

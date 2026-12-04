@@ -19,6 +19,16 @@ Use `<ReferenceManyInput>` in an `<Edit>` or `<Create>` view to edit one-to-many
 
 **Tip**: If there is only one related record, you should use [`<ReferenceOneInput>`](./ReferenceOneInput.md) instead.
 
+## Installation
+
+`<ReferenceManyInput>` is part of the `@react-admin/ra-relationships` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-relationships
+# or
+yarn add @react-admin/ra-relationships
+```
+
 ## Usage
 
 An example one-to-many relationship can be found in ecommerce systems: a product has many variants.

@@ -1603,7 +1603,7 @@ Users without access will be redirected to the [Access Denied page](./Admin.md#a
 
 **Note**: Access control is disabled when you use [the `disableAuthentication` prop](#disableauthentication).
 
-For finer access control of the list action buttons, use the `<List>` component from the `@react-admin/ra-rbac` package.
+For finer access control of the list action buttons, use the `<List>` component from the [`@react-admin/ra-rbac`](./AuthRBAC.md#installation) package.
 
 ```diff
 -import { List } from 'react-admin';
