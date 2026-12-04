@@ -24,17 +24,13 @@ import {
     RouterProvider as ReactRouterProvider,
     UNSAFE_DataRouterContext,
     UNSAFE_DataRouterStateContext,
-    type FutureConfig,
 } from 'react-router-dom';
 import type {
     RouterProvider,
     RouterWrapperProps,
     RouterNavigateFunction,
 } from '../RouterProvider';
-
-const routerProviderFuture: Partial<
-    Pick<FutureConfig, 'v7_startTransition' | 'v7_relativeSplatPath'>
-> = { v7_startTransition: false, v7_relativeSplatPath: false };
+import { routerProviderFutureProps } from './reactRouterFutureProps';
 
 /**
  * Hook to check if navigation blocking is supported.
@@ -113,7 +109,7 @@ const InternalRouter = ({
         <RouterChildrenContext.Provider value={children}>
             <ReactRouterProvider
                 router={router}
-                future={routerProviderFuture}
+                {...routerProviderFutureProps}
             />
         </RouterChildrenContext.Provider>
     );

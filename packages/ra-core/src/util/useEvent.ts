@@ -14,9 +14,9 @@ const useLayoutEffect =
 export const useEvent = <Args extends unknown[], Return>(
     fn: (...args: Args) => Return
 ): ((...args: Args) => Return) => {
-    const ref = React.useRef<(...args: Args) => Return>(() => {
-        throw new Error('Cannot call an event handler while rendering.');
-    });
+    // Not a throwing stub: the handler can be called before the layout effect
+    // runs, e.g. when a focus trap blurs an input mounted in the same commit
+    const ref = React.useRef(fn);
 
     useLayoutEffect(() => {
         ref.current = fn;

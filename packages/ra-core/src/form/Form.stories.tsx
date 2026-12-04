@@ -409,9 +409,7 @@ export const InNonDataRouter = ({
 }: {
     i18nProvider?: I18nProvider;
 }) => (
-    <HashRouter
-        future={{ v7_relativeSplatPath: false, v7_startTransition: false }}
-    >
+    <HashRouter>
         <CoreAdminContext i18nProvider={i18nProvider}>
             <Routes>
                 <Route path="/" element={<Link to="/form">Go to form</Link>} />

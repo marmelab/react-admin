@@ -69,4 +69,24 @@ describe('useDebouncedEvent', () => {
         act(() => jest.advanceTimersByTime(500));
         expect(cb).toHaveBeenCalledTimes(1);
     });
+    it('calls the callback when called before its layout effect runs', () => {
+        // child layout effects run before the parent ones
+        const CallOnMount = ({
+            update,
+        }: {
+            update: (value: string) => void;
+        }) => {
+            React.useLayoutEffect(() => {
+                update('x');
+            }, [update]);
+            return null;
+        };
+        const Mounted = ({ cb }: { cb: (value: string) => void }) => {
+            const update = useDebouncedEvent(cb, 300);
+            return <CallOnMount update={update} />;
+        };
+        const cb = jest.fn();
+        render(<Mounted cb={cb} />);
+        expect(cb).toHaveBeenCalledWith('x');
+    });
 });
