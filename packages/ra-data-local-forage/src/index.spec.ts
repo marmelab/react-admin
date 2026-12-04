@@ -97,4 +97,82 @@ describe('ra-data-local-forage', () => {
             ).rejects.toThrow(`Invalid resource key: ${unsafeKey}`);
         }
     );
+
+    describe('with numeric ids passed as strings', () => {
+        const getDataProvider = () =>
+            localForageDataProvider({
+                defaultData: {
+                    posts: [
+                        { id: 1, title: 'first' },
+                        { id: 2, title: 'second' },
+                        { id: 3, title: 'third' },
+                    ],
+                },
+            });
+
+        it('persists update', async () => {
+            const dataProvider = getDataProvider();
+
+            await dataProvider.update('posts', {
+                id: '1',
+                data: { title: 'updated' },
+                previousData: { id: 1, title: 'first' },
+            });
+
+            expect(localforage.setItem).toHaveBeenCalledWith(
+                'ra-data-local-forage-posts',
+                [
+                    { id: 1, title: 'updated' },
+                    { id: 2, title: 'second' },
+                    { id: 3, title: 'third' },
+                ]
+            );
+        });
+
+        it('persists updateMany', async () => {
+            const dataProvider = getDataProvider();
+
+            await dataProvider.updateMany('posts', {
+                ids: ['1', '3'],
+                data: { title: 'updated' },
+            });
+
+            expect(localforage.setItem).toHaveBeenCalledWith(
+                'ra-data-local-forage-posts',
+                [
+                    { id: 1, title: 'updated' },
+                    { id: 2, title: 'second' },
+                    { id: 3, title: 'updated' },
+                ]
+            );
+        });
+
+        it('persists delete', async () => {
+            const dataProvider = getDataProvider();
+
+            await dataProvider.delete('posts', {
+                id: '2',
+                previousData: { id: 2, title: 'second' },
+            });
+
+            expect(localforage.setItem).toHaveBeenCalledWith(
+                'ra-data-local-forage-posts',
+                [
+                    { id: 1, title: 'first' },
+                    { id: 3, title: 'third' },
+                ]
+            );
+        });
+
+        it('persists deleteMany', async () => {
+            const dataProvider = getDataProvider();
+
+            await dataProvider.deleteMany('posts', { ids: ['1', '3'] });
+
+            expect(localforage.setItem).toHaveBeenCalledWith(
+                'ra-data-local-forage-posts',
+                [{ id: 2, title: 'second' }]
+            );
+        });
+    });
 });
