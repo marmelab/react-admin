@@ -289,10 +289,15 @@ export const number = memoize(
  */
 export const regex = memoize(
     (pattern, message = 'ra.validation.regex') =>
-        (value, values?) =>
-            !isEmpty(value) && typeof value === 'string' && !pattern.test(value)
-                ? getMessage(message, { pattern }, value, values)
-                : undefined,
+        (value, values?) => {
+            if (isEmpty(value) || typeof value !== 'string') {
+                return undefined;
+            }
+            if (value.search(pattern) !== -1) {
+                return undefined;
+            }
+            return getMessage(message, { pattern }, value, values);
+        },
     (pattern, message) => {
         return pattern.toString() + message;
     }
