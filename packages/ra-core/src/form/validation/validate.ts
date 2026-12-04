@@ -293,12 +293,10 @@ export const regex = memoize(
             if (isEmpty(value) || typeof value !== 'string') {
                 return undefined;
             }
-            // global and sticky patterns keep state between test() calls,
-            // and the validator is memoized, so start from the beginning
-            pattern.lastIndex = 0;
-            return !pattern.test(value)
-                ? getMessage(message, { pattern }, value, values)
-                : undefined;
+            if (value.search(pattern) !== -1) {
+                return undefined;
+            }
+            return getMessage(message, { pattern }, value, values);
         },
     (pattern, message) => {
         return pattern.toString() + message;
