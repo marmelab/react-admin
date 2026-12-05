@@ -181,6 +181,42 @@ describe('Data JSON Server Client', () => {
             expect(httpClient).not.toHaveBeenCalled();
         });
     });
+    describe('getMany', () => {
+        const httpClient = jest.fn().mockResolvedValue({
+            json: [{ id: 1 }, { id: 2 }],
+        });
+        beforeEach(() => {
+            httpClient.mockClear();
+        });
+
+        it('should filter by ids', async () => {
+            const client = jsonServerClient(
+                'http://localhost:3000',
+                httpClient
+            );
+
+            const result = await client.getMany('posts', { ids: [1, 2] });
+
+            expect(httpClient).toHaveBeenCalledWith(
+                'http://localhost:3000/posts?id=1&id=2',
+                expect.any(Object)
+            );
+            expect(result).toEqual({ data: [{ id: 1 }, { id: 2 }] });
+        });
+
+        it('should return no record when the ids are empty', async () => {
+            const client = jsonServerClient(
+                'http://localhost:3000',
+                httpClient
+            );
+
+            const result = await client.getMany('posts', { ids: [] });
+
+            expect(httpClient).not.toHaveBeenCalled();
+            expect(result).toEqual({ data: [] });
+        });
+    });
+
     describe('getManyReference', () => {
         const params = {
             target: 'post_id',
