@@ -128,13 +128,13 @@ export const dataProvider: DataProviderWithCustomMethods = {
 }
 
 // In src/ArchiveButton.tsx
-import { Button, useDataProvider } from 'react-admin';
+import { Button, useDataProvider, useRecordContext } from 'react-admin';
 import ArchiveIcon from '@mui/icons-material/Archive';
 import { DataProviderWithCustomMethods } from './src/dataProvider';
 
 export const ArchiveButton = () => {
     const dataProvider = useDataProvider<DataProviderWithCustomMethods>();
-    const record = useRecord();
+    const record = useRecordContext();
 
     return (
         <Button
