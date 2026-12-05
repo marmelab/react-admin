@@ -140,4 +140,36 @@ describe('FormDataConsumerView', () => {
             });
         });
     });
+
+    it('calls its children with the item index when inside an ArrayInput', async () => {
+        const indexes: Array<number | undefined> = [];
+        render(
+            <AdminContext dataProvider={testDataProvider()}>
+                <ResourceContextProvider value="posts">
+                    <SimpleForm
+                        defaultValues={{
+                            authors: [{ name: 'a' }, { name: 'b' }],
+                        }}
+                    >
+                        <ArrayInput source="authors">
+                            <SimpleFormIterator>
+                                <TextInput source="name" />
+                                <FormDataConsumer>
+                                    {({ index }) => {
+                                        indexes.push(index);
+                                        return null;
+                                    }}
+                                </FormDataConsumer>
+                            </SimpleFormIterator>
+                        </ArrayInput>
+                    </SimpleForm>
+                </ResourceContextProvider>
+            </AdminContext>
+        );
+
+        await waitFor(() => {
+            expect(indexes).toContain(0);
+            expect(indexes).toContain(1);
+        });
+    });
 });
