@@ -22,7 +22,8 @@ For instance, the following component displays a dialog when the record is updat
 
 ```tsx
 import { useState } from 'react';
-import { useEditContext, useFormContext } from 'react-admin';
+import { Edit, SimpleForm, TextInput, useEditContext } from 'react-admin';
+import { useFormContext } from 'react-hook-form';
 import {
     Button,
     Dialog,
