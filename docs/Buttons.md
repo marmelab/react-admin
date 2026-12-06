@@ -258,6 +258,16 @@ This component, part of the [enterprise edition](https://react-admin-ee.marmelab
 
 The button opens a dialog containing the form passed as children. When the form is submitted, it will call the dataProvider's `updateMany` method with the ids of the selected records.
 
+### Installation
+
+`<BulkUpdateFormButton>` is part of the `@react-admin/ra-form-layout` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-form-layout
+# or
+yarn add @react-admin/ra-form-layout
+```
+
 ### Usage
 
 `<BulkUpdateFormButton>` can be used inside `<DataTable>`'s `bulkActionButtons`.
@@ -697,7 +707,7 @@ const CloneButtonWithoutScrollToTop = () => <CloneButton scrollToTop={false} />
 
 ### Access Control
 
-If you want to control whether this button should be displayed based on users permissions, use the `<CloneButton>` exported by the `@react-admin/ra-rbac` Enterprise package.
+If you want to control whether this button should be displayed based on users permissions, use the `<CloneButton>` exported by the [`@react-admin/ra-rbac`](./AuthRBAC.md#installation) Enterprise package.
 
 ```diff
 -import { CloneButton } from 'react-admin';
@@ -1236,7 +1246,7 @@ export const PostList = () => (
 
 ### Access Control
 
-If you want to control whether this button should be displayed based on users permissions, use the `<ExportButton>` exported by the `@react-admin/ra-rbac` Enterprise package.
+If you want to control whether this button should be displayed based on users permissions, use the `<ExportButton>` exported by the [`@react-admin/ra-rbac`](./AuthRBAC.md#installation) Enterprise package.
 
 ```diff
 -import { ExportButton } from 'react-admin';

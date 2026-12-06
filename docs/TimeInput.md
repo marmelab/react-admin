@@ -68,6 +68,16 @@ When transformed to JSON, the date is serialized as a string in the ISO 8601 for
 
 It allows for more customization of the UI than the default browser pickers. It also make it easier to work with specific locale and date formats.
 
+### Installation
+
+This alternative `<TimeInput>` is part of the `@react-admin/ra-form-layout` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-form-layout
+# or
+yarn add @react-admin/ra-form-layout
+```
+
 ### Usage
 
 ```tsx

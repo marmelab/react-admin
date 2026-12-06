@@ -534,7 +534,7 @@ const MyReactAdmin = () => (
 
 If you `authProvider` supports [Access Control](./Permissions.md#access-control), the `<Menu>` component will use it to only render the `<Menu.ResourceItem>` for which the user has the `list` permission.
 
-If you want to add access control to custom menu items, use the `<Menu>` component from the `@react-admin/ra-rbac` package.
+If you want to add access control to custom menu items, use the `<Menu>` component from the [`@react-admin/ra-rbac`](./AuthRBAC.md#installation) package.
 
 ```diff
 -import { Menu } from 'react-admin';

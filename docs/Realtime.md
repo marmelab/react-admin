@@ -295,13 +295,13 @@ This feature leverages the following hooks:
 
 ## Installation
 
+The `@react-admin/ra-realtime` package requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install it:
+
 ```sh
 npm install --save @react-admin/ra-realtime
 # or
 yarn add @react-admin/ra-realtime
 ```
-
-`ra-realtime` is part of the [React-Admin Enterprise Edition](https://react-admin-ee.marmelab.com/), and hosted in a private npm registry. You need to subscribe to one of the Enterprise Edition plans to install this package.
 
 You will need a data provider that supports real-time subscriptions. Check out the [Data Provider Requirements](./RealtimeDataProvider.md) section for more information.
 
