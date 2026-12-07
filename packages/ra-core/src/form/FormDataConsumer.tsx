@@ -76,12 +76,12 @@ export const FormDataConsumerView = <
 
     // If we have an index, we are in an iterator like component (such as the SimpleFormIterator)
     if (arraySource) {
-        const scopedFormData = get(formData, arraySource);
-        const index = parseInt(
-            arraySource.slice(arraySource.lastIndexOf('.') + 1),
-            10
-        );
-        result = children({ formData, scopedFormData, index });
+        const scopedFormData = get(formData, arraySource.source);
+        result = children({
+            formData,
+            scopedFormData,
+            index: arraySource.index,
+        });
     } else {
         result = children({ formData });
     }
@@ -89,12 +89,13 @@ export const FormDataConsumerView = <
     return result === undefined ? null : result;
 };
 
-const getArraySource = (source: string) =>
-    source.lastIndexOf('.') > 0 && ArraySourceRegex.test(source)
-        ? source
-        : undefined;
+const getArraySource = (source: string) => {
+    const match =
+        source.lastIndexOf('.') > 0 ? ArraySourceRegex.exec(source) : null;
+    return match ? { source, index: parseInt(match[1], 10) } : undefined;
+};
 
-const ArraySourceRegex = /\.\d+$/;
+const ArraySourceRegex = /\.(\d+)$/;
 
 export interface FormDataConsumerRenderParams<
     TFieldValues extends FieldValues = FieldValues,

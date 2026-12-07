@@ -142,7 +142,6 @@ describe('FormDataConsumerView', () => {
     });
 
     it('calls its children with the item index when inside an ArrayInput', async () => {
-        const indexes: Array<number | undefined> = [];
         render(
             <AdminContext dataProvider={testDataProvider()}>
                 <ResourceContextProvider value="posts">
@@ -155,10 +154,11 @@ describe('FormDataConsumerView', () => {
                             <SimpleFormIterator>
                                 <TextInput source="name" />
                                 <FormDataConsumer>
-                                    {({ index }) => {
-                                        indexes.push(index);
-                                        return null;
-                                    }}
+                                    {({ scopedFormData, index }) => (
+                                        <span>
+                                            {`${scopedFormData?.name}:${index}`}
+                                        </span>
+                                    )}
                                 </FormDataConsumer>
                             </SimpleFormIterator>
                         </ArrayInput>
@@ -167,9 +167,7 @@ describe('FormDataConsumerView', () => {
             </AdminContext>
         );
 
-        await waitFor(() => {
-            expect(indexes).toContain(0);
-            expect(indexes).toContain(1);
-        });
+        await screen.findByText('a:0');
+        await screen.findByText('b:1');
     });
 });
