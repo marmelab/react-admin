@@ -18,13 +18,13 @@ It provides drop-in replacements for DeleteButton and BulkDeleteButton.
 
 ## Installation
 
-```bash
+The `@react-admin/ra-soft-delete` package requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install it:
+
+```sh
 npm install --save @react-admin/ra-soft-delete
 # or
 yarn add @react-admin/ra-soft-delete
 ```
-
-You will need an active Enterprise Edition license to use this package. Please refer to the [Enterprise Edition documentation](https://react-admin-ee.marmelab.com) for more details.
 
 ## Data Provider 
 

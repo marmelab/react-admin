@@ -11,6 +11,16 @@ This [Enterprise Edition](https://react-admin-ee.marmelab.com)<img class="icon" 
 
 `<HorizontalMenu>` is part of the [ra-navigation](https://react-admin-ee.marmelab.com/documentation/ra-navigation#containerlayout) package.
 
+## Installation
+
+`<HorizontalMenu>` is part of the `@react-admin/ra-navigation` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-navigation
+# or
+yarn add @react-admin/ra-navigation
+```
+
 ## Usage
 
 Create a menu component based on `<HorizontalMenu>` and `<HorizontalMenu.Item>` (or `<HorizontalMenu.DashboardItem>`) children.

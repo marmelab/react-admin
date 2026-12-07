@@ -9,6 +9,16 @@ Soft-deletes the selected rows. To be used inside [the `<DataTable bulkActionBut
 
 ![A bulk soft delete button in a `<DataTable>`](https://react-admin-ee.marmelab.com/assets/BulkSoftDeleteButton.png)
 
+## Installation
+
+`<BulkSoftDeleteButton>` is part of the `@react-admin/ra-soft-delete` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-soft-delete
+# or
+yarn add @react-admin/ra-soft-delete
+```
+
 ## Usage
 
 `<BulkSoftDeleteButton>` reads the selected record ids from the `ListContext`, and the current resource from `ResourceContext`, so in general it doesn’t need any props:

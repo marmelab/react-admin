@@ -20,9 +20,9 @@ You can test it live in [the Enterprise Edition Storybook](https://react-admin.g
 
 `<EditableDatagrid>` allows you to use any [Input component](./Inputs.md) to edit the record - including Reference Inputs for foreign keys.
 
-## Usage
+## Installation
 
-First, install the `@react-admin/ra-editable-datagrid` package:
+`<EditableDatagrid>` is part of the `@react-admin/ra-editable-datagrid` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
 
 ```sh
 npm install --save @react-admin/ra-editable-datagrid
@@ -30,9 +30,9 @@ npm install --save @react-admin/ra-editable-datagrid
 yarn add @react-admin/ra-editable-datagrid
 ```
 
-**Tip**: `ra-editable-datagrid` is part of the [React-Admin Enterprise Edition](https://react-admin-ee.marmelab.com/), and hosted in a private npm registry. You need to subscribe to one of the Enterprise Edition plans to access this registry.
+## Usage
 
-Then, replace `<Datagrid>` with `<EditableDatagrid>` in a react-admin `<List>`, `<ReferenceManyField>`, or any other component that creates a `ListContext`. In addition, pass a form component to be displayed when the user switches to edit or create mode.
+Replace `<Datagrid>` with `<EditableDatagrid>` in a react-admin `<List>`, `<ReferenceManyField>`, or any other component that creates a `ListContext`. In addition, pass a form component to be displayed when the user switches to edit or create mode.
 
 ```tsx
 import {

@@ -16,6 +16,16 @@ The actual completion is fetched from your Data Provider, based on the current r
 
 You can test this component online in the [Enterprise Edition Storybook](https://react-admin.github.io/ra-enterprise/?path=/story/ra-ai-input-predictivetextinput--context).
 
+## Installation
+
+`<PredictiveTextInput>` is part of the `@react-admin/ra-ai` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-ai
+# or
+yarn add @react-admin/ra-ai
+```
+
 ## Usage
 
 Use `<PredictiveTextInput>` instead of `<TextInput>` in your forms:

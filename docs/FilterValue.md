@@ -9,6 +9,16 @@ title: "The FilterValue Component"
 
 ![FilterValue](https://react-admin-ee.marmelab.com/assets/FilterValue.png)
 
+## Installation
+
+`<FilterValue>` is part of the `@react-admin/ra-form-layout` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-form-layout
+# or
+yarn add @react-admin/ra-form-layout
+```
+
 ## Usage
 
 Put `<FilterValue>` inside the `<List>` actions, for instance in a custom toolbar. Define how each filter should be displayed by adding `<FilterValue.Field>` children.

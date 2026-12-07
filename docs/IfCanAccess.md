@@ -7,6 +7,16 @@ title: "IfCanAccess"
 
 This component, part of [the ra-rbac module](https://react-admin-ee.marmelab.com/documentation/ra-rbac#ifcanaccess)<img class="icon" src="./img/premium.svg" alt="React Admin Enterprise Edition icon" />, renders its child only if the user has the right permissions.
 
+## Installation
+
+`<IfCanAccess>` is part of the `@react-admin/ra-rbac` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-rbac
+# or
+yarn add @react-admin/ra-rbac
+```
+
 ## Usage
 
 Wrap the components that you want to add access control to with the `<IfCanAccess>` component. 
