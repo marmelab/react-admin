@@ -154,6 +154,7 @@ const PostEdit = () => (
                         }) =>
                             scopedFormData && scopedFormData.name ? (
                                 <SelectInput
+                                    label={`Role of author ${index! + 1}`}
                                     source="role" // Will translate to "authors[0].role"
                                     choices={[{ id: 1, name: 'Head Writer' }, { id: 2, name: 'Co-Writer' }]}
                                 />
