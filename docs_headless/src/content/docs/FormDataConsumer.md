@@ -80,7 +80,7 @@ Setting [`shouldUnregister`](https://react-hook-form.com/docs/useform#shouldUnre
 
 ## Usage inside an ArrayInput
 
-When used inside an `<ArrayInputBase>`, `<FormDataConsumer>` provides one additional property to its child function called `scopedFormData`. It’s an object containing the current values of the currently rendered item. This allows you to create dependencies between inputs inside a form iterator (e.g. one built with [`<SimpleFormIteratorBase>`](./SimpleFormIteratorBase.md)), as in the following example:
+When used inside an `<ArrayInputBase>`, `<FormDataConsumer>` provides two additional properties to its child function: `scopedFormData`, an object containing the current values of the currently rendered item, and `index`, the position of that item in the array. This allows you to create dependencies between inputs inside a form iterator (e.g. one built with [`<SimpleFormIteratorBase>`](./SimpleFormIteratorBase.md)), as in the following example:
 
 ```tsx
 import { EditBase, Form, ArrayInputBase, FormDataConsumer } from 'ra-core';
@@ -96,10 +96,12 @@ const PostEdit = () => (
                         {({
                             formData, // The whole form data
                             scopedFormData, // The data for this item of the ArrayInputBase
+                            index, // The index of this item in the ArrayInputBase
                             ...rest
                         }) =>
                             scopedFormData && scopedFormData.name ? (
                                 <SelectInput
+                                    label={`Role of author ${index! + 1}`}
                                     source="role" // Will translate to "authors[0].role"
                                     choices={[
                                         { id: 1, name: 'Head Writer' },
@@ -118,7 +120,7 @@ const PostEdit = () => (
 ```
 
 :::tip
-TypeScript users will notice that scopedFormData is typed as an optional parameter. This is because the `<FormDataConsumer>` component can be used outside of an `<ArrayInputBase>` and in that case, this parameter will be undefined. If you are inside an `<ArrayInputBase>`, you can safely assume that this parameter will be defined.
+TypeScript users will notice that scopedFormData and index are typed as optional parameters. This is because the `<FormDataConsumer>` component can be used outside of an `<ArrayInputBase>` and in that case, these parameters will be undefined. If you are inside an `<ArrayInputBase>`, you can safely assume that these parameters will be defined.
 :::
 
 :::tip
@@ -140,6 +142,7 @@ The function used to render a component based on the `formData`.
     {({
         formData, // The whole form data
         scopedFormData, // The data for this item of the ArrayInputBase
+        index, // The index of this item in the ArrayInputBase
     }) => {
         /* ... */
     }}
