@@ -514,7 +514,7 @@ const dataProvider = {
     getOne: async (resource, params) => {
         let query = `${apiUrl}/${resource}/${params.id}`;
         if (params.meta?.embed) {
-            query += `?_embed=${params.meta.embed.join(',')}`;
+            query += `?${params.meta.embed.map(name => `_embed=${name}`).join('&')}`;
         }
         const { json: data } = await httpClient(query);
         return { data };
@@ -579,7 +579,7 @@ const dataProvider = {
     getOne: async (resource, params) => {
         let query = `${apiUrl}/${resource}/${params.id}`;
         if (params.meta?.prefetch) {
-            query += `?_embed=${params.meta.prefetch.join(',')}`;
+            query += `?${params.meta.prefetch.map(name => `_embed=${name}`).join('&')}`;
         }
         const { json: data } = await httpClient(query);
         const prefetched = {};
