@@ -394,7 +394,7 @@ If you need a more fine-grained control over the sanitization, you can use [the 
 
 ## `toolbar`
 
-You can customize the form Toolbar by passing a custom element in the `toolbar` prop. The form expects the same type of element as `<SimpleForm>`, see [the `<SimpleForm toolbar>` prop documentation](https://marmelab.com/react-admin/CreateEdit.html#toolbar) in the react-admin docs.
+You can customize the form Toolbar by passing a custom element in the `toolbar` prop. The form expects the same type of element as `<SimpleForm>`, see [the `<SimpleForm toolbar>` prop documentation](https://marmelab.com/react-admin/SimpleForm.html#toolbar) in the react-admin docs.
 
 ```jsx
 import { Edit, SaveButton, Toolbar } from 'react-admin';

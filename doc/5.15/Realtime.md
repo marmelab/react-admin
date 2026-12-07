@@ -60,7 +60,7 @@ For instance, include a `<ListLiveUpdate>` within a `<List>` to have a list refr
 import {
     List,
     DataTable,
-    Datefield,
+    DateField,
 } from 'react-admin';
 +import { ListLiveUpdate } from '@react-admin/ra-realtime';
 
