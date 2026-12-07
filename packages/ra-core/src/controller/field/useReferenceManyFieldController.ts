@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import get from 'lodash/get.js';
-import isEqual from 'lodash/isEqual.js';
 import lodashDebounce from 'lodash/debounce.js';
 
 import { removeEmpty, useEvent } from '../../util';
@@ -47,7 +46,7 @@ import { defaultExporter } from '../../export';
  * @param {Object} props
  * @param {string} props.reference The linked resource name. Required.
  * @param {string} props.target The target resource key. Required.
- * @param {Object} props.filter The filter applied on the recorded records list
+ * @param {Object} props.filter The permanent filter applied on the related records list, regardless of the user filters
  * @param {number} props.page the page number
  * @param {number} props.perPage the number of item per page
  * @param {Object} props.record The current resource record
@@ -118,13 +117,15 @@ export const useReferenceManyFieldController = <
     );
 
     // filter logic
-    const filterRef = useRef(filter);
     const [displayedFilters, setDisplayedFilters] = useState<{
         [key: string]: boolean;
     }>({});
+    // filterValues only contains the filters set by the user (via setFilters,
+    // showFilter and hideFilter). The filter prop is a permanent filter,
+    // applied on top of the user filters in every request.
     const [filterValues, setFilterValues] = useState<{
         [key: string]: any;
-    }>(filter);
+    }>({});
     const hideFilter = useCallback(
         (filterName: string) => {
             setDisplayedFilters(previousState => {
@@ -174,13 +175,9 @@ export const useReferenceManyFieldController = <
         },
         [setDisplayedFilters, setFilterValues, setPage, debouncedSetFilters]
     );
-    // handle filter prop change
-    useEffect(() => {
-        if (!isEqual(filter, filterRef.current)) {
-            filterRef.current = filter;
-            setFilterValues(filter);
-        }
-    }, [filter]);
+
+    // the permanent filter takes precedence over the user filters
+    const requestFilter = { ...filterValues, ...filter };
 
     const recordValue = get(record, source) as Identifier;
     const {
@@ -202,7 +199,7 @@ export const useReferenceManyFieldController = <
             id: recordValue,
             pagination: { page, perPage },
             sort,
-            filter: filterValues,
+            filter: requestFilter,
             meta,
         },
         {
@@ -246,7 +243,7 @@ export const useReferenceManyFieldController = <
                             id: get(record, source) as Identifier,
                             pagination: { page: 1, perPage: limit },
                             sort,
-                            filter,
+                            filter: requestFilter,
                             meta,
                         },
                     ],
@@ -256,7 +253,7 @@ export const useReferenceManyFieldController = <
                             id: get(record, source) as Identifier,
                             pagination: { page: 1, perPage: limit },
                             sort,
-                            filter,
+                            filter: requestFilter,
                             meta,
                         }),
                 });
@@ -304,7 +301,7 @@ export const useReferenceManyFieldController = <
                         id: recordValue,
                         pagination: { page: 1, perPage: limit },
                         sort,
-                        filter: filterValues,
+                        filter: requestFilter,
                         meta: metaOverride ?? meta,
                     },
                 ],
@@ -314,7 +311,7 @@ export const useReferenceManyFieldController = <
                         id: recordValue,
                         pagination: { page: 1, perPage: limit },
                         sort,
-                        filter: filterValues,
+                        filter: requestFilter,
                         meta: metaOverride ?? meta,
                     }),
             });
@@ -330,6 +327,7 @@ export const useReferenceManyFieldController = <
         displayedFilters,
         error,
         exporter,
+        filter,
         filterValues,
         hideFilter,
         isFetching,

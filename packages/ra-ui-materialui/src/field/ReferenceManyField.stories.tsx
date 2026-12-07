@@ -224,6 +224,33 @@ export const WithFilter = () => (
     </Wrapper>
 );
 
+const alwaysOnFilters = [<TextInput source="q" label="Search" alwaysOn />];
+
+export const WithPermanentFilter = ({
+    filter = { year: 1869 },
+}: {
+    filter?: any;
+}) => (
+    <Wrapper
+        dataProvider={fullDataProvider}
+        i18nProvider={polyglotI18nProvider(() => englishMessages)}
+    >
+        <ReferenceManyField
+            reference="books"
+            target="author_id"
+            filter={filter}
+            empty="no books"
+        >
+            <FilterButton filters={alwaysOnFilters} />
+            <FilterForm filters={alwaysOnFilters} />
+            <DataTable bulkActionButtons={false}>
+                <DataTable.Col source="title" />
+                <DataTable.Col source="year" />
+            </DataTable>
+        </ReferenceManyField>
+    </Wrapper>
+);
+
 export const WithMeta = () => (
     <Wrapper>
         <ReferenceManyField

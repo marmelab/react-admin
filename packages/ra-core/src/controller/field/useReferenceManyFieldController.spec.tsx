@@ -332,6 +332,163 @@ describe('useReferenceManyFieldController', () => {
         });
     });
 
+    describe('filter', () => {
+        const FilterControls = ({ setFilters, filterValues }) => (
+            <>
+                <button onClick={() => setFilters({ q: 'hello' })}>
+                    Set user filter
+                </button>
+                <button onClick={() => setFilters({ is_published: false })}>
+                    Override permanent filter
+                </button>
+                <button onClick={() => setFilters({})}>
+                    Clear user filters
+                </button>
+                <p data-testid="filter_values">
+                    {JSON.stringify(filterValues)}
+                </p>
+            </>
+        );
+        const renderWithFilter = (filter: any) => {
+            const dataProvider = testDataProvider({
+                getManyReference: jest
+                    .fn()
+                    .mockResolvedValue({ data: [], total: 0 }),
+            });
+            const ControllerWrapper = ({ filter }: { filter: any }) => (
+                <CoreAdminContext dataProvider={dataProvider}>
+                    <ReferenceManyFieldController
+                        resource="authors"
+                        source="id"
+                        record={{ id: 123, name: 'James Joyce' }}
+                        reference="books"
+                        target="author_id"
+                        filter={filter}
+                    >
+                        {FilterControls}
+                    </ReferenceManyFieldController>
+                </CoreAdminContext>
+            );
+            const { rerender } = render(<ControllerWrapper filter={filter} />);
+            return {
+                dataProvider,
+                rerender: (filter: any) =>
+                    rerender(<ControllerWrapper filter={filter} />),
+            };
+        };
+
+        it('should pass the filter prop to dataProvider.getManyReference', async () => {
+            const { dataProvider } = renderWithFilter({ is_published: true });
+            await waitFor(() => {
+                expect(dataProvider.getManyReference).toHaveBeenCalledWith(
+                    'books',
+                    expect.objectContaining({
+                        filter: { is_published: true },
+                    })
+                );
+            });
+        });
+
+        it('should keep the permanent filter when the user sets or clears filters', async () => {
+            const { dataProvider } = renderWithFilter({
+                parent_id: null,
+                is_published: true,
+            });
+            await waitFor(() => {
+                expect(dataProvider.getManyReference).toHaveBeenLastCalledWith(
+                    'books',
+                    expect.objectContaining({
+                        filter: { parent_id: null, is_published: true },
+                    })
+                );
+            });
+
+            fireEvent.click(screen.getByText('Set user filter'));
+            await waitFor(() => {
+                expect(dataProvider.getManyReference).toHaveBeenLastCalledWith(
+                    'books',
+                    expect.objectContaining({
+                        filter: {
+                            q: 'hello',
+                            parent_id: null,
+                            is_published: true,
+                        },
+                    })
+                );
+            });
+
+            fireEvent.click(screen.getByText('Clear user filters'));
+            await waitFor(() => {
+                expect(dataProvider.getManyReference).toHaveBeenLastCalledWith(
+                    'books',
+                    expect.objectContaining({
+                        filter: { parent_id: null, is_published: true },
+                    })
+                );
+            });
+        });
+
+        it('should not let the user filters override the permanent filter', async () => {
+            const { dataProvider } = renderWithFilter({ is_published: true });
+            await waitFor(() => {
+                expect(dataProvider.getManyReference).toHaveBeenCalledTimes(1);
+            });
+
+            fireEvent.click(screen.getByText('Override permanent filter'));
+            await waitFor(() => {
+                expect(screen.getByTestId('filter_values').textContent).toBe(
+                    '{"is_published":false}'
+                );
+            });
+            expect(dataProvider.getManyReference).toHaveBeenLastCalledWith(
+                'books',
+                expect.objectContaining({
+                    filter: { is_published: true },
+                })
+            );
+        });
+
+        it('should not include the permanent filter in filterValues', async () => {
+            const { dataProvider } = renderWithFilter({ is_published: true });
+            await waitFor(() => {
+                expect(dataProvider.getManyReference).toHaveBeenCalledTimes(1);
+            });
+            expect(screen.getByTestId('filter_values').textContent).toBe('{}');
+
+            fireEvent.click(screen.getByText('Set user filter'));
+            await waitFor(() => {
+                expect(screen.getByTestId('filter_values').textContent).toBe(
+                    '{"q":"hello"}'
+                );
+            });
+        });
+
+        it('should keep the user filters when the filter prop changes', async () => {
+            const { dataProvider, rerender } = renderWithFilter({
+                is_published: true,
+            });
+            fireEvent.click(screen.getByText('Set user filter'));
+            await waitFor(() => {
+                expect(dataProvider.getManyReference).toHaveBeenLastCalledWith(
+                    'books',
+                    expect.objectContaining({
+                        filter: { q: 'hello', is_published: true },
+                    })
+                );
+            });
+
+            rerender({ is_published: false });
+            await waitFor(() => {
+                expect(dataProvider.getManyReference).toHaveBeenLastCalledWith(
+                    'books',
+                    expect.objectContaining({
+                        filter: { q: 'hello', is_published: false },
+                    })
+                );
+            });
+        });
+    });
+
     it('should store selection state linked to referencing record', async () => {
         const store = memoryStore();
         const setStore = jest.spyOn(store, 'setItem');
@@ -489,6 +646,67 @@ describe('useReferenceManyFieldController', () => {
                     'Selected ids: [0,1]'
                 );
             });
+        });
+
+        it('should apply the permanent filter and the user filters', async () => {
+            const dataProvider = testDataProvider({
+                getManyReference: jest.fn().mockResolvedValue({
+                    data: [{ id: 0, title: 'bar0' }],
+                    total: 1,
+                }),
+            });
+            render(
+                <CoreAdminContext dataProvider={dataProvider}>
+                    <ReferenceManyFieldController
+                        resource="authors"
+                        source="id"
+                        record={{ id: 123, name: 'James Joyce' }}
+                        reference="books"
+                        target="author_id"
+                        filter={{ is_published: true }}
+                    >
+                        {({ setFilters, onSelectAll, selectedIds }) => (
+                            <>
+                                <button
+                                    onClick={() => setFilters({ q: 'hello' })}
+                                >
+                                    Set user filter
+                                </button>
+                                <button onClick={() => onSelectAll()}>
+                                    Select All
+                                </button>
+                                <p data-testid="selected_ids">
+                                    Selected ids: {JSON.stringify(selectedIds)}
+                                </p>
+                            </>
+                        )}
+                    </ReferenceManyFieldController>
+                </CoreAdminContext>
+            );
+            fireEvent.click(screen.getByText('Set user filter'));
+            await waitFor(() => {
+                expect(dataProvider.getManyReference).toHaveBeenLastCalledWith(
+                    'books',
+                    expect.objectContaining({
+                        filter: { q: 'hello', is_published: true },
+                        pagination: { page: 1, perPage: 25 },
+                    })
+                );
+            });
+
+            fireEvent.click(screen.getByText('Select All'));
+            await waitFor(() => {
+                expect(screen.getByTestId('selected_ids').textContent).toBe(
+                    'Selected ids: [0]'
+                );
+            });
+            expect(dataProvider.getManyReference).toHaveBeenLastCalledWith(
+                'books',
+                expect.objectContaining({
+                    filter: { q: 'hello', is_published: true },
+                    pagination: { page: 1, perPage: 250 },
+                })
+            );
         });
 
         it('should not select more records than the provided limit', async () => {

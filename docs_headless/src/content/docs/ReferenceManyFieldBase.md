@@ -93,7 +93,7 @@ export const PostList = () => (
 | `debounce`     | Optional | `number`                                                                          | 500                              | debounce time in ms for the `setFilters` callbacks                                  |
 | `empty`        | Optional | `ReactNode`                                                                       | -                                | Element to display when there are no related records.                                |
 | `error`        | Optional | `ReactNode`                                                                       | -                                | The component to render when an error occurs while fetching the related records     |
-| `filter`       | Optional | `Object`                                                                          | -                                | Filters to use when fetching the related records, passed to `getManyReference()`    |
+| `filter`       | Optional | `Object`                                                                          | -                                | Permanent filter to use when fetching the related records, passed to `getManyReference()` |
 | `exporter`     | Optional | `function`                                                                        | `defaultExporter`                | The function called by export buttons in the list context                          |
 | `loading`      | Optional | `ReactNode`                                                                       | -                                | The component to render while fetching the related records                          |
 | `offline`      | Optional | `ReactNode`                                                                       | -                                | Element to display when there are no related records because of lack of network connectivity. |
@@ -223,6 +223,8 @@ You can filter the query used to populate the possible values. Use the `filter` 
    ...
 </ReferenceManyFieldBase>
 ```
+
+This filter is permanent: `<ReferenceManyFieldBase>` applies it to every `getManyReference()` call, in addition to the filters set by the user (e.g. via `setFilters`). Users cannot remove or override it, and it does not appear in the `filterValues` of the `ListContext`.
 
 
 ## `loading`
