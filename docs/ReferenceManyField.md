@@ -627,6 +627,46 @@ In these cases, use [the `<ReferenceOneField>` component](./ReferenceOneField.md
 
 ## Adding or editing a related record
 
+To let users add a related record, render a `<CreateButton>` in the [`<DataTable>` header](./DataTable.md#header-buttons), and an `<EditButton>` on each row. The header isn't rendered inside a row `RecordContext`, so a button rendered there reads the *main* record (the author in the example below). Use it to [prefill the foreign key](./Create.md#prefilling-the-form) of the new record:
+
+{% raw %}
+
+```jsx
+import { Show, SimpleShowLayout, TextField, ReferenceManyField, DataTable, DateField, CreateButton, EditButton, useRecordContext } from 'react-admin';
+
+const CreateBookButton = () => {
+  const author = useRecordContext();
+  return <CreateButton state={{ record: { author_id: author?.id } }} />;
+};
+
+const AuthorShow = () => (
+  <Show>
+    <SimpleShowLayout>
+      <TextField source="first_name" />
+      <TextField source="last_name" />
+      <ReferenceManyField
+        reference="books"
+        target="author_id"
+        label="Books"
+        empty={<CreateBookButton />}
+      >
+        <DataTable>
+          <DataTable.Col source="title" />
+          <DataTable.Col source="published_at" field={DateField} />
+          <DataTable.Col label={<CreateBookButton />}>
+            <EditButton />
+          </DataTable.Col>
+        </DataTable>
+      </ReferenceManyField>
+    </SimpleShowLayout>
+  </Show>
+);
+```
+
+{% endraw %}
+
+**Tip**: When there is no related record, `<DataTable>` renders an empty state instead of the table, so the header button isn't displayed. That's why the example above also passes the button to the [`empty`](#empty) prop.
+
 To allow users to create or edit a record without leaving the current view, use the [`<CreateInDialogButton>`](./CreateInDialogButton.md) or the [`<EditInDialogButton>`](./EditInDialogButton.md) component.
 
 <video controls autoplay playsinline muted loop>
