@@ -42,6 +42,7 @@
         "ra-core": "^5.0.0"
     },
     "devDependencies": {
+        "@types/pluralize": "^0.0.33",
         "graphql": "^15.6.0",
         "typescript": "^6.0.3",
         "zshy": "^0.5.0"
