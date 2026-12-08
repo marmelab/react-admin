@@ -65,6 +65,8 @@ const getMessage = (
             }
           : message;
 
+const isFunction = value => typeof value === 'function';
+
 type Memoize = <T extends (...args: any[]) => any>(
     func: T,
     resolver?: (...args: any[]) => any
@@ -73,10 +75,28 @@ type Memoize = <T extends (...args: any[]) => any>(
 // If we define validation functions directly in JSX, it will
 // result in a new function at every render, and then trigger infinite re-render.
 // Hence, we memoize every built-in validator to prevent a "Maximum call stack" error.
-const memoize: Memoize = (fn: any) =>
-    lodashMemoize(fn, (...args) => JSON.stringify(args));
-
-const isFunction = value => typeof value === 'function';
+// Functions have no JSON representation, so validators created with a message
+// function are memoized by reference to that function, not with the others.
+const memoize: Memoize = (
+    fn: any,
+    resolver = (...args) => JSON.stringify(args)
+) => {
+    const memoized = lodashMemoize(fn, resolver);
+    const memoizedByFunction = new WeakMap();
+    return ((...args) => {
+        const messageFunction = args.find(isFunction);
+        if (!messageFunction) {
+            return memoized(...args);
+        }
+        if (!memoizedByFunction.has(messageFunction)) {
+            memoizedByFunction.set(
+                messageFunction,
+                lodashMemoize(fn, resolver)
+            );
+        }
+        return memoizedByFunction.get(messageFunction)(...args);
+    }) as any;
+};
 
 export const combine2Validators = (
     validator1: Validator,
@@ -267,12 +287,17 @@ export const number = memoize(
  * const zipValidators = [regex(/^\d{5}(?:[-\s]\d{4})?$/, 'Must be a zip code')];
  * <TextInput name="zip" validate={zipValidators} />
  */
-export const regex = lodashMemoize(
+export const regex = memoize(
     (pattern, message = 'ra.validation.regex') =>
-        (value, values?) =>
-            !isEmpty(value) && typeof value === 'string' && !pattern.test(value)
-                ? getMessage(message, { pattern }, value, values)
-                : undefined,
+        (value, values?) => {
+            if (isEmpty(value) || typeof value !== 'string') {
+                return undefined;
+            }
+            if (value.search(pattern) !== -1) {
+                return undefined;
+            }
+            return getMessage(message, { pattern }, value, values);
+        },
     (pattern, message) => {
         return pattern.toString() + message;
     }

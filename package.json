@@ -11,7 +11,7 @@
         "test-e2e-local": "cd cypress && yarn start",
         "test": "yarn test-unit && yarn test-e2e",
         "doc": "cd docs && jekyll server . --watch --host 0.0.0.0",
-        "lint": "eslint --ext .js,.ts,.tsx \"./packages/**/src/**/*.{js,ts,tsx}\" \"./examples/**/src/**/*.{js,ts,tsx}\" \"./cypress/**/*.{js,ts,tsx}\"",
+        "lint": "eslint --max-warnings 0 --ext .js,.ts,.tsx \"./packages/**/src/**/*.{js,ts,tsx}\" \"./examples/**/src/**/*.{js,ts,tsx}\" \"./cypress/**/*.{js,ts,tsx}\"",
         "prettier": "prettier --config ./.prettierrc.js --write --list-different \"packages/*/src/**/*.{js,json,ts,tsx,css,md}\" \"examples/*/src/**/*.{js,ts,json,tsx,css,md}\" \"cypress/**/*.{js,ts,json,tsx,css,md}\"",
         "run-simple": "cd examples/simple && yarn dev",
         "run-no-code": "cd examples/no-code && yarn dev",
@@ -33,7 +33,7 @@
         "serve-offline": "cd examples/ra-offline && yarn serve"
     },
     "devDependencies": {
-        "@eslint/js": "^9.23.0",
+        "@eslint/js": "^9.39.5",
         "@octokit/core": "^6.1.4",
         "@storybook/addon-docs": "^10.5.5",
         "@storybook/react-vite": "^10.5.5",
@@ -46,7 +46,7 @@
         "cross-env": "^5.2.0",
         "date-fns": "^3.6.0",
         "dotenv": "^16.4.7",
-        "eslint": "^9.23.0",
+        "eslint": "^9.39.5",
         "eslint-config-prettier": "^10.1.1",
         "eslint-import-resolver-typescript": "^4.3.2",
         "eslint-plugin-cypress": "^4.2.0",
@@ -96,6 +96,7 @@
     "resolutions": {
         "minimist": "^1.2.6",
         "ejs": "^3.1.7",
+        "undici@7.29.0": "7.30.1",
         "@types/react": "^18.3.3",
         "@types/react-dom": "^18.3.0"
     },

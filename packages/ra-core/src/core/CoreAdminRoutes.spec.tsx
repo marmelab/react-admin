@@ -376,6 +376,43 @@ describe('<CoreAdminRoutes>', () => {
                 expect(screen.queryByText('Login')).not.toBeNull()
             );
         });
+        it('should log anonymous users out only once when the current route rerenders before the redirect', async () => {
+            const checkAuth = jest.fn().mockRejectedValue(undefined);
+            const authProvider = {
+                login: jest.fn().mockResolvedValue(''),
+                // the logout clears the auth state but doesn't redirect, so the current route rerenders
+                logout: jest.fn().mockResolvedValue(false),
+                checkAuth,
+                checkError: jest.fn().mockResolvedValue(''),
+                getPermissions: jest.fn().mockResolvedValue(''),
+            };
+
+            render(
+                <TestMemoryRouter>
+                    <CoreAdminContext
+                        authProvider={authProvider}
+                        dataProvider={testDataProvider()}
+                    >
+                        <CoreAdminRoutes
+                            layout={Layout}
+                            loading={Loading}
+                            catchAll={CatchAll}
+                            requireAuth
+                        >
+                            <Resource
+                                name="posts"
+                                list={() => <i>PostList</i>}
+                            />
+                        </CoreAdminRoutes>
+                    </CoreAdminContext>
+                </TestMemoryRouter>
+            );
+            // the auth check reruns after the logout clears the auth state
+            await waitFor(() => expect(checkAuth).toHaveBeenCalledTimes(2));
+            await new Promise(resolve => setTimeout(resolve, 50));
+            expect(authProvider.logout).toHaveBeenCalledTimes(1);
+            expect(checkAuth).toHaveBeenCalledTimes(2);
+        });
         it('should redirect anonymous users to login when requireAuth is true and user accesses a custom route', async () => {
             let reject;
             const authProvider = {

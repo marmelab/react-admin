@@ -4,7 +4,7 @@ title: "fetchJson"
 
 Ra-core includes a `fetchJson` utility function to make HTTP calls. It's a wrapper around the browser's `fetch` function, that adds the following features:
 
--   It adds the `Content-Type='application/json'` header to all non GET requests
+-   It adds the `Content-Type='application/json'` header to all non GET requests with a body, except `FormData`, `URLSearchParams` and `Blob` bodies, for which `fetch` sets the `Content-Type` itself
 -   It adds the `Authorization` header with optional parameters
 -   It makes it easier to add custom headers to all requests
 -   It handles the JSON decoding of the response

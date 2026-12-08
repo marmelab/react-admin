@@ -1,5 +1,70 @@
 # Changelog
 
+## 5.15.8
+
+* Fix `ra-data-local-forage` not persisting changes for ids passed as strings ([#11505](https://github.com/marmelab/react-admin/pull/11505)) ([suvvvv](https://github.com/suvvvv))
+* Fix `regex` validator gives alternating results with global or sticky patterns ([#11501](https://github.com/marmelab/react-admin/pull/11501)) ([mokshupadhyay](https://github.com/mokshupadhyay))
+* Fix `showFilter` mutates the `filterDefaultValues` passed to the list ([#11498](https://github.com/marmelab/react-admin/pull/11498)) ([mokshupadhyay](https://github.com/mokshupadhyay))
+* Fix `fetchJson` overrides the `Content-Type` header when using URLSearchParams and Blob bodies ([#11497](https://github.com/marmelab/react-admin/pull/11497)) ([suvvvv](https://github.com/suvvvv))
+* Fix `useUnique` validator may resolve a new call with the result of a pending one ([#11492](https://github.com/marmelab/react-admin/pull/11492)) ([mokshupadhyay](https://github.com/mokshupadhyay))
+* Fix `filterDefaultValues` is ignored when the URL has unrelated query parameters ([#11491](https://github.com/marmelab/react-admin/pull/11491)) ([suvvvv](https://github.com/suvvvv))
+* Fix `requireAuth` redirect loop with react-router v7 ([#11485](https://github.com/marmelab/react-admin/pull/11485)) ([Babyy-dev](https://github.com/Babyy-dev))
+* Fix validators created with different message functions return the same validator ([#11483](https://github.com/marmelab/react-admin/pull/11483)) ([mokshupadhyay](https://github.com/mokshupadhyay))
+* Fix `InfinitePaginationContext` doesn't allow to know if we are inside an infinite list ([#11478](https://github.com/marmelab/react-admin/pull/11478)) ([nawan-b](https://github.com/nawan-b))
+* Fix `create-react-admin` to show title and description in help ([#11477](https://github.com/marmelab/react-admin/pull/11477)) ([ThieryMichel](https://github.com/ThieryMichel))
+* Fix `ra-no-code` to handle csv headers name consistently ([#11474](https://github.com/marmelab/react-admin/pull/11474)) ([ThieryMichel](https://github.com/ThieryMichel))
+* Fix prefill from url persist after logout / login ([#11473](https://github.com/marmelab/react-admin/pull/11473)) ([ThieryMichel](https://github.com/ThieryMichel))
+* Fix `ra-i18n-i18next` translates messages with no translation ([#11472](https://github.com/marmelab/react-admin/pull/11472)) ([ThieryMichel](https://github.com/ThieryMichel))
+* Fix: `<list filter>` can be overwritten by an URL filter ([#11471](https://github.com/marmelab/react-admin/pull/11471)) ([ThieryMichel](https://github.com/ThieryMichel))
+* Fix navigation issue (record switching preserving value, incorrect path resolution) ([#11470](https://github.com/marmelab/react-admin/pull/11470)) ([ThieryMichel](https://github.com/ThieryMichel))
+* Fix missing escaping for special character in links ([#11469](https://github.com/marmelab/react-admin/pull/11469)) ([ThieryMichel](https://github.com/ThieryMichel))
+* Fix inspector editors ignoring the `ra.configurable` translations ([#11468](https://github.com/marmelab/react-admin/pull/11468)) ([farisbasha](https://github.com/farisbasha))
+* Fix `<RichTextInput>`and `<RichTextField>` possible html/css injection ([#11467](https://github.com/marmelab/react-admin/pull/11467)) ([ThieryMichel](https://github.com/ThieryMichel))
+* Fix handling of list params ([#11464](https://github.com/marmelab/react-admin/pull/11464)) ([ThieryMichel](https://github.com/ThieryMichel))
+* [Doc] Fix example imports of names `react-admin` does not export ([#11510](https://github.com/marmelab/react-admin/pull/11510)) ([JuanFKurucz](https://github.com/JuanFKurucz))
+* [Doc] Fix hooks in the `<Translate>` and `useDataProvider` examples ([#11509](https://github.com/marmelab/react-admin/pull/11509)) ([JuanFKurucz](https://github.com/JuanFKurucz))
+* [Doc] Fix dead links to the SimpleForm toolbar and Jest ([#11504](https://github.com/marmelab/react-admin/pull/11504)) ([JuanFKurucz](https://github.com/JuanFKurucz))
+* [Doc] Update RA Core EE documentation ([#11481](https://github.com/marmelab/react-admin/pull/11481)) ([fzaninotto](https://github.com/fzaninotto))
+* [Doc] Update RA Core EE documentation ([#11476](https://github.com/marmelab/react-admin/pull/11476)) ([fzaninotto](https://github.com/fzaninotto))
+* [Doc] Update RA Core EE documentation ([#11466](https://github.com/marmelab/react-admin/pull/11466)) ([fzaninotto](https://github.com/fzaninotto))
+* [Doc] Fix dead TanStack Query API reference links ([#11465](https://github.com/marmelab/react-admin/pull/11465)) ([farisbasha](https://github.com/farisbasha))
+* build(deps) bump cross-spawn, react-router, glob and i18next ([#11489](https://github.com/marmelab/react-admin/pull/11489)) ([ThieryMichel](https://github.com/ThieryMichel))
+* build(deps): bump ws from 7.5.13 to 7.5.14 ([#11513](https://github.com/marmelab/react-admin/pull/11513)) ([dependabot[bot]](https://github.com/apps/dependabot))
+* build(deps): bump terser from 5.46.0 to 5.51.4 ([#11512](https://github.com/marmelab/react-admin/pull/11512)) ([dependabot[bot]](https://github.com/apps/dependabot))
+* build(deps): bump dompurify from 3.4.17 to 3.5.0 ([#11511](https://github.com/marmelab/react-admin/pull/11511)) ([dependabot[bot]](https://github.com/apps/dependabot))
+
+## 5.15.7
+
+* Fix `<Show>` doesn't honor the `redirectOnError` prop ([#11450](https://github.com/marmelab/react-admin/pull/11450)) ([ThieryMichel](https://github.com/ThieryMichel))
+* Fix `<AutocompleteInput>` field value becomes "@@ra-create" when onCreate returns nothing ([#11444](https://github.com/marmelab/react-admin/pull/11444)) ([erwanMarmelab](https://github.com/erwanMarmelab))
+* Fix `<Notification>` Undo commits the next queued undoable mutation ([#11443](https://github.com/marmelab/react-admin/pull/11443)) ([Karanvir1729](https://github.com/Karanvir1729))
+* [Chore] Update pre-commit hook to fail on ESLint warnings ([#11445](https://github.com/marmelab/react-admin/pull/11445)) ([erwanMarmelab](https://github.com/erwanMarmelab))
+
+## 5.15.6
+
+* Fix blank page when the app rerenders during logout ([#11435](https://github.com/marmelab/react-admin/pull/11435)) ([fzaninotto](https://github.com/fzaninotto))
+* Fix Pagination buttons aria-labels are not translated on small screens ([#11429](https://github.com/marmelab/react-admin/pull/11429)) ([Singmin](https://github.com/Singmin))
+* Fix useList not sorting records that have no value for the sort field ([#11413](https://github.com/marmelab/react-admin/pull/11413)) ([lprnmns](https://github.com/lprnmns))
+* Fix `<InPlaceEditor>` ignores blur when focus moves outside the editor ([#11342](https://github.com/marmelab/react-admin/pull/11342)) ([Aayush5154](https://github.com/Aayush5154))
+* Fix `<DataTable>` `rowClick` accessibility ([#11341](https://github.com/marmelab/react-admin/pull/11341)) ([forurmah](https://github.com/forurmah))
+* Fix `<AutocompleteArrayInput>` silently ignoring emptyText and emptyValue ([#11325](https://github.com/marmelab/react-admin/pull/11325)) ([erwanMarmelab](https://github.com/erwanMarmelab))
+* [Doc] Add Enterprise Edition section to translation setup ([#11439](https://github.com/marmelab/react-admin/pull/11439)) ([erwanMarmelab](https://github.com/erwanMarmelab))
+* [Doc] Update ra-markdown videos ([#11432](https://github.com/marmelab/react-admin/pull/11432)) ([erwanMarmelab](https://github.com/erwanMarmelab))
+* [Doc] Update MarkdownInput and MarkdownField for Milkdown ([#11428](https://github.com/marmelab/react-admin/pull/11428)) ([erwanMarmelab](https://github.com/erwanMarmelab))
+* [Doc] Add Drizzle to the data providers list ([#11425](https://github.com/marmelab/react-admin/pull/11425)) ([mshd](https://github.com/mshd))
+* build(deps): bump dompurify and handlebars ([#11424](https://github.com/marmelab/react-admin/pull/11424)) ([fzaninotto](https://github.com/fzaninotto))
+* build(deps): bump markdown-it from 14.3.2 to 14.3.3 ([#11423](https://github.com/marmelab/react-admin/pull/11423)) ([dependabot[bot]](https://github.com/apps/dependabot))
+* build(deps): bump @graphql-tools/utils from 12.0.1 to 12.1.0 ([#11421](https://github.com/marmelab/react-admin/pull/11421)) ([dependabot[bot]](https://github.com/apps/dependabot))
+* build(deps): bump serialize-javascript from 7.0.7 to 7.1.4 ([#11420](https://github.com/marmelab/react-admin/pull/11420)) ([dependabot[bot]](https://github.com/apps/dependabot))
+* build(deps): bump astro from 7.2.8 to 7.3.3 ([#11418](https://github.com/marmelab/react-admin/pull/11418)) ([dependabot[bot]](https://github.com/apps/dependabot))
+* build(deps): bump body-parser from 2.3.0 to 2.4.0 ([#11416](https://github.com/marmelab/react-admin/pull/11416)) ([dependabot[bot]](https://github.com/apps/dependabot))
+* build(deps): bump fast-uri from 3.1.8 to 3.1.9 ([#11415](https://github.com/marmelab/react-admin/pull/11415)) ([dependabot[bot]](https://github.com/apps/dependabot))
+* build(deps): bump devalue from 5.9.2 to 5.9.4 ([#11410](https://github.com/marmelab/react-admin/pull/11410)) ([dependabot[bot]](https://github.com/apps/dependabot))
+* build(deps-dev) bump eslint, brace-expansion, systeminformation, seroval and undici ([#11436](https://github.com/marmelab/react-admin/pull/11436)) ([ThieryMichel](https://github.com/ThieryMichel))
+* build(deps-dev): bump zod from 4.3.6 to 4.6.6 ([#11419](https://github.com/marmelab/react-admin/pull/11419)) ([dependabot[bot]](https://github.com/apps/dependabot))
+* build(deps-dev): bump storybook from 10.5.5 to 10.6.2 ([#11417](https://github.com/marmelab/react-admin/pull/11417)) ([dependabot[bot]](https://github.com/apps/dependabot))
+* build(deps-dev): bump vite from 8.1.5 to 8.1.6 ([#11414](https://github.com/marmelab/react-admin/pull/11414)) ([dependabot[bot]](https://github.com/apps/dependabot))
+
 ## 5.15.5
 
 * Fix `UrlField` and `FileField` may execute JS code on click ([#11409](https://github.com/marmelab/react-admin/pull/11409)) ([fzaninotto](https://github.com/fzaninotto))

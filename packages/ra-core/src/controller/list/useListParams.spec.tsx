@@ -1,7 +1,7 @@
 import * as React from 'react';
 import expect from 'expect';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { stringify, parse } from 'query-string';
+import { stringify, parse } from '@marmelab/query-string';
 import { CoreAdminContext } from '../../core';
 
 import { testDataProvider } from '../../dataProvider';
@@ -10,6 +10,7 @@ import {
     useListParams,
     getQuery,
     getNumberOrDefault,
+    parseQueryFromLocation,
     ListParamsOptions,
 } from './useListParams';
 import { SORT_DESC, SORT_ASC } from './queryReducer';
@@ -167,6 +168,135 @@ describe('useListParams', () => {
                 },
             });
         });
+        it('Uses the filterDefaultValues if the location only has other parameters', () => {
+            const query = getQuery({
+                queryFromLocation: { foo: 'bar' },
+                params: {},
+                filterDefaultValues: { city: 'Nancy' },
+                perPage: 50,
+                sort: {
+                    field: 'company',
+                    order: SORT_DESC,
+                },
+            });
+
+            expect(query).toEqual({
+                foo: 'bar',
+                page: 1,
+                perPage: 50,
+                sort: 'company',
+                order: SORT_DESC,
+                filter: {
+                    city: 'Nancy',
+                },
+            });
+        });
+        it('Sets the values from the store if the location only has other parameters', () => {
+            const query = getQuery({
+                queryFromLocation: { foo: 'bar' },
+                params: {
+                    page: 2,
+                    perPage: 10,
+                    sort: 'city',
+                    order: SORT_DESC,
+                    filter: {
+                        city: 'London',
+                    },
+                },
+                filterDefaultValues: { city: 'Nancy' },
+                perPage: 50,
+                sort: {
+                    field: 'company',
+                    order: SORT_DESC,
+                },
+            });
+
+            expect(query).toEqual({
+                foo: 'bar',
+                page: 2,
+                perPage: 10,
+                sort: 'city',
+                order: SORT_DESC,
+                filter: {
+                    city: 'London',
+                },
+            });
+        });
+        it('Ignores non-positive page and perPage values from the location', () => {
+            const query = getQuery({
+                queryFromLocation: {
+                    page: '-3',
+                    perPage: '-1',
+                    filter: {},
+                },
+                params: {},
+                filterDefaultValues: {},
+                perPage: 50,
+                sort: {
+                    field: 'company',
+                    order: SORT_DESC,
+                },
+            });
+
+            expect(query).toEqual({
+                page: 1,
+                perPage: 50,
+                sort: 'company',
+                order: SORT_DESC,
+                filter: {},
+            });
+        });
+        it('Ignores non-positive page and perPage values from the store', () => {
+            const query = getQuery({
+                queryFromLocation: {},
+                params: {
+                    page: 0,
+                    perPage: -1,
+                    sort: 'city',
+                    order: SORT_DESC,
+                    filter: {},
+                },
+                filterDefaultValues: {},
+                perPage: 50,
+                sort: {
+                    field: 'company',
+                    order: SORT_DESC,
+                },
+            });
+
+            expect(query).toEqual({
+                page: 1,
+                perPage: 50,
+                sort: 'city',
+                order: SORT_DESC,
+                filter: {},
+            });
+        });
+    });
+
+    describe('parseQueryFromLocation', () => {
+        const nestedFilter = (depth: number) =>
+            '{"a":'.repeat(depth) + '1' + '}'.repeat(depth);
+
+        it('should accept a filter with a reasonable nesting depth', () => {
+            expect(
+                parseQueryFromLocation({
+                    search: `?filter=${encodeURIComponent(nestedFilter(10))}`,
+                })
+            ).toEqual({ filter: JSON.parse(nestedFilter(10)) });
+        });
+
+        it.each([2500, 5000])(
+            'should ignore a filter or displayedFilters nested %d levels deep',
+            depth => {
+                const nested = encodeURIComponent(nestedFilter(depth));
+                expect(
+                    parseQueryFromLocation({
+                        search: `?filter=${nested}&displayedFilters=${nested}&page=2`,
+                    })
+                ).toEqual({ page: '2' });
+            }
+        );
     });
 
     describe('getNumberOrDefault', () => {
@@ -745,6 +875,97 @@ describe('useListParams', () => {
                         search: '',
                     })
                 );
+            });
+        });
+
+        it('should use the filter default values when the location only has other parameters', async () => {
+            let location;
+            render(
+                <TestMemoryRouter
+                    initialEntries={['/?foo=bar']}
+                    locationCallback={l => {
+                        location = l;
+                    }}
+                >
+                    <CoreAdminContext dataProvider={testDataProvider()}>
+                        <Component filterDefaultValues={{ city: 'Nancy' }} />
+                    </CoreAdminContext>
+                </TestMemoryRouter>
+            );
+
+            await screen.findByText('filter: {"city":"Nancy"}');
+
+            // Let React do its thing
+            await new Promise(resolve => setTimeout(resolve, 0));
+
+            // The location keeps its parameters and doesn't get the defaults
+            expect(location).toEqual(
+                expect.objectContaining({
+                    pathname: '/',
+                    search: '?foo=bar',
+                })
+            );
+        });
+
+        it('should not persist the filter default values in the store when the location only has other parameters', async () => {
+            const store = memoryStore();
+            render(
+                <TestMemoryRouter initialEntries={['/?foo=bar']}>
+                    <CoreAdminContext
+                        dataProvider={testDataProvider()}
+                        store={store}
+                    >
+                        <Component filterDefaultValues={{ city: 'Nancy' }} />
+                    </CoreAdminContext>
+                </TestMemoryRouter>
+            );
+
+            await screen.findByText('filter: {"city":"Nancy"}');
+
+            // Let React do its thing
+            await new Promise(resolve => setTimeout(resolve, 0));
+
+            expect(store.getItem('posts.listParams')).toBeUndefined();
+        });
+
+        it('should synchronize location with store when the location only has other parameters', async () => {
+            let location;
+            render(
+                <TestMemoryRouter
+                    initialEntries={['/?foo=bar']}
+                    locationCallback={l => {
+                        location = l;
+                    }}
+                >
+                    <CoreAdminContext
+                        dataProvider={testDataProvider()}
+                        store={memoryStore({
+                            'posts.listParams': {
+                                sort: 'id',
+                                order: 'ASC',
+                                page: 10,
+                                perPage: 10,
+                                filter: { city: 'London' },
+                            },
+                        })}
+                    >
+                        <Component filterDefaultValues={{ city: 'Nancy' }} />
+                    </CoreAdminContext>
+                </TestMemoryRouter>
+            );
+
+            await screen.findByText('page: 10');
+            await screen.findByText('filter: {"city":"London"}');
+
+            await waitFor(() => {
+                expect(parse(location.search)).toEqual({
+                    filter: JSON.stringify({ city: 'London' }),
+                    foo: 'bar',
+                    order: 'ASC',
+                    page: '10',
+                    perPage: '10',
+                    sort: 'id',
+                });
             });
         });
 

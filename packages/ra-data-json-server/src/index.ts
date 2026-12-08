@@ -1,5 +1,36 @@
-import { stringify } from 'query-string';
-import { fetchUtils, DataProvider } from 'ra-core';
+import { stringify } from '@marmelab/query-string';
+import { fetchUtils, DataProvider, Identifier } from 'ra-core';
+
+/**
+ * Encode a record identifier as one segment of the request path.
+ * Throws if the identifier is not a valid path segment.
+ */
+const encodeId = (id: Identifier) => {
+    const encodedId = encodeURIComponent(id);
+    if (encodedId === '' || encodedId === '.' || encodedId === '..') {
+        throw new Error(
+            `The json-server data provider cannot build a URL for the identifier "${id}"`
+        );
+    }
+    return encodedId;
+};
+
+// Servers usually read the first 1000 parameters of a query string, and ignore the others
+const MAX_QUERY_PARAMETERS = 1000;
+
+/**
+ * Build the query string of a list request.
+ * Throws if the query has more parameters than what servers read.
+ */
+const getListQueryString = (query: any) => {
+    const queryString = stringify(query);
+    if (queryString.split('&').length > MAX_QUERY_PARAMETERS) {
+        throw new Error(
+            `The json-server data provider cannot send more than ${MAX_QUERY_PARAMETERS} query parameters`
+        );
+    }
+    return queryString;
+};
 
 /**
  * Maps react-admin queries to a json-server powered REST API
@@ -49,7 +80,7 @@ export default (apiUrl, httpClient = fetchUtils.fetchJson): DataProvider => ({
             _end: page != null && perPage != null ? page * perPage : undefined,
             _embed: params?.meta?.embed,
         };
-        const url = `${apiUrl}/${resource}?${stringify(query)}`;
+        const url = `${apiUrl}/${resource}?${getListQueryString(query)}`;
 
         const { headers, json } = await httpClient(url, {
             signal: params?.signal,
@@ -69,7 +100,7 @@ export default (apiUrl, httpClient = fetchUtils.fetchJson): DataProvider => ({
     },
 
     getOne: async (resource, params) => {
-        let url = `${apiUrl}/${resource}/${params.id}`;
+        let url = `${apiUrl}/${resource}/${encodeId(params.id)}`;
         if (params?.meta?.embed) {
             url += `?_embed=${params.meta.embed}`;
         }
@@ -88,6 +119,10 @@ export default (apiUrl, httpClient = fetchUtils.fetchJson): DataProvider => ({
     },
 
     getManyReference: async (resource, params) => {
+        // stringify() omits a key whose value is an empty array, which would drop the target filter
+        if (Array.isArray(params.id) && params.id.length === 0) {
+            return { data: [], total: 0 };
+        }
         const { page, perPage } = params.pagination;
         const { field, order } = params.sort;
         const query = {
@@ -99,7 +134,7 @@ export default (apiUrl, httpClient = fetchUtils.fetchJson): DataProvider => ({
             _end: page * perPage,
             _embed: params?.meta?.embed,
         };
-        const url = `${apiUrl}/${resource}?${stringify(query)}`;
+        const url = `${apiUrl}/${resource}?${getListQueryString(query)}`;
 
         const { headers, json } = await httpClient(url, {
             signal: params?.signal,
@@ -121,7 +156,7 @@ export default (apiUrl, httpClient = fetchUtils.fetchJson): DataProvider => ({
 
     update: async (resource, params) => {
         const { json } = await httpClient(
-            `${apiUrl}/${resource}/${params.id}`,
+            `${apiUrl}/${resource}/${encodeId(params.id)}`,
             {
                 method: 'PUT',
                 body: JSON.stringify(params.data),
@@ -132,9 +167,12 @@ export default (apiUrl, httpClient = fetchUtils.fetchJson): DataProvider => ({
 
     // json-server doesn't handle filters on UPDATE route, so we fallback to calling UPDATE n times instead
     updateMany: async (resource, params) => {
+        const urls = params.ids.map(
+            id => `${apiUrl}/${resource}/${encodeId(id)}`
+        );
         const responses = await Promise.all(
-            params.ids.map(id =>
-                httpClient(`${apiUrl}/${resource}/${id}`, {
+            urls.map(url =>
+                httpClient(url, {
                     method: 'PUT',
                     body: JSON.stringify(params.data),
                 })
@@ -153,7 +191,7 @@ export default (apiUrl, httpClient = fetchUtils.fetchJson): DataProvider => ({
 
     delete: async (resource, params) => {
         const { json } = await httpClient(
-            `${apiUrl}/${resource}/${params.id}`,
+            `${apiUrl}/${resource}/${encodeId(params.id)}`,
             { method: 'DELETE' }
         );
         return { data: json };
@@ -161,9 +199,12 @@ export default (apiUrl, httpClient = fetchUtils.fetchJson): DataProvider => ({
 
     // json-server doesn't handle filters on DELETE route, so we fallback to calling DELETE n times instead
     deleteMany: async (resource, params) => {
+        const urls = params.ids.map(
+            id => `${apiUrl}/${resource}/${encodeId(id)}`
+        );
         const responses = await Promise.all(
-            params.ids.map(id =>
-                httpClient(`${apiUrl}/${resource}/${id}`, {
+            urls.map(url =>
+                httpClient(url, {
                     method: 'DELETE',
                 })
             )

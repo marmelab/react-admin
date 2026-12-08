@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { ResourceConfiguration } from './ResourceConfigurationContext';
+import { getResourceConfiguration } from './getResourceConfiguration';
 import { useResourcesConfiguration } from './useResourcesConfiguration';
 
 /**
@@ -36,7 +37,12 @@ export const useResourceConfiguration = (
     const context = useMemo<
         [ResourceConfiguration | undefined, ResourceDefinitionStateActions]
     >(
-        () => [name != null ? resources[name] : undefined, { update, remove }],
+        () => [
+            name != null
+                ? getResourceConfiguration(resources, name)
+                : undefined,
+            { update, remove },
+        ],
         [name, remove, resources, update]
     );
 

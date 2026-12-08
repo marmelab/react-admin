@@ -115,6 +115,25 @@ describe('createHeadersFromOptions', () => {
         );
     });
 
+    it.each([
+        ['FormData', () => new FormData()],
+        [
+            'URLSearchParams',
+            () => new URLSearchParams({ grant_type: 'password' }),
+        ],
+        ['Blob', () => new Blob(['a,b'], { type: 'text/csv' })],
+        ['File', () => new File(['a,b'], 'data.csv', { type: 'text/csv' })],
+    ])(
+        'should not add a Content-Type header for a %s body, as fetch sets it',
+        (_, createBody) => {
+            const headers = createHeadersFromOptions({
+                method: 'POST',
+                body: createBody(),
+            });
+            expect(headers.get('Content-Type')).toBeNull();
+        }
+    );
+
     it('should not add a Content-Type header if there already is a Content-Type header', () => {
         const optionsWithContentType = {
             headers: new Headers({

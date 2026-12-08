@@ -1,5 +1,6 @@
 import { Reducer } from 'react';
 import set from 'lodash/set.js';
+import cloneDeep from 'lodash/cloneDeep.js';
 
 import removeEmpty from '../../util/removeEmpty';
 import removeKey from '../../util/removeKey';
@@ -106,8 +107,10 @@ export const queryReducer: Reducer<ListParams, ActionTypes> = (
                 ...previousState,
                 filter:
                     typeof action.payload.defaultValue !== 'undefined'
-                        ? set(
-                              previousState.filter,
+                        ? // lodash.set() mutates its target, and the filter may be
+                          // the filterDefaultValues object passed by the developer
+                          set(
+                              cloneDeep(previousState.filter),
                               action.payload.filterName,
                               action.payload.defaultValue
                           )
