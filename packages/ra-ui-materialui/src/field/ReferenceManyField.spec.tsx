@@ -13,6 +13,7 @@ import {
     Basic,
     Empty,
     Offline,
+    WithFilterDefaultValues,
     WithPagination,
     WithPaginationAndSelectAllLimit,
     WithPermanentFilter,
@@ -371,6 +372,23 @@ describe('<ReferenceManyField />', () => {
             );
             await screen.findByText('The Idiot');
             expect(screen.queryByText('Anna Karenina')).toBeNull();
+        });
+
+        it('should use filterDefaultValues as initial filters that users can remove', async () => {
+            render(<WithFilterDefaultValues />);
+            await screen.findByText('War and Peace');
+            expect(screen.queryByText('Anna Karenina')).toBeNull();
+            const searchInput =
+                screen.getByLabelText<HTMLInputElement>('Search');
+            await waitFor(() => {
+                expect(searchInput.value).toBe('war');
+            });
+
+            fireEvent.change(searchInput, { target: { value: '' } });
+            await screen.findByText('Anna Karenina', undefined, {
+                timeout: 2000,
+            });
+            await screen.findByText('War and Peace');
         });
 
         it('should not let users remove the permanent filter', async () => {

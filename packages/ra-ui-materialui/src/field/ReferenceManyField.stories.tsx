@@ -251,6 +251,26 @@ export const WithPermanentFilter = ({
     </Wrapper>
 );
 
+export const WithFilterDefaultValues = () => (
+    <Wrapper
+        dataProvider={fullDataProvider}
+        i18nProvider={polyglotI18nProvider(() => englishMessages)}
+    >
+        <ReferenceManyField
+            reference="books"
+            target="author_id"
+            filterDefaultValues={{ q: 'war' }}
+        >
+            <FilterButton filters={alwaysOnFilters} />
+            <FilterForm filters={alwaysOnFilters} />
+            <DataTable bulkActionButtons={false}>
+                <DataTable.Col source="title" />
+                <DataTable.Col source="year" />
+            </DataTable>
+        </ReferenceManyField>
+    </Wrapper>
+);
+
 export const WithMeta = () => (
     <Wrapper>
         <ReferenceManyField

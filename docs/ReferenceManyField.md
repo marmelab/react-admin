@@ -97,6 +97,7 @@ This example leverages [`<SingleFieldList>`](./SingleFieldList.md) to display an
 | `empty`        | Optional | `ReactNode`                                                                       | -                                | Element to display when there are no related records.                                |
 | `error`        | Optional | `ReactNode`                                                                       | -                                | The component to render when an error occurs while fetching the related records     |
 | `filter`       | Optional | `Object`                                                                          | -                                | Permanent filter to use when fetching the related records, passed to `getManyReference()` |
+| `filterDefaultValues` | Optional | `Object`                                                                   | -                                | Initial values of the filters set by the user                                       |
 | `exporter`     | Optional | `function`                                                                        | `default Exporter`                | The function called by export buttons in the list context                          |
 | `loading`      | Optional | `ReactNode`                                                                       | -                                | The component to render while fetching the related records                          |
 | `offline`      | Optional | `ReactNode`                                                                       | -                                | Element to display when there are no related records because of lack of network connectivity. |
@@ -279,6 +280,42 @@ You can filter the query used to populate the possible values. Use the `filter` 
 {% endraw %}
 
 This filter is permanent: `<ReferenceManyField>` applies it to every `getManyReference()` call, in addition to the filters set by the user (e.g. via a [`<FilterForm>`](#filtering-the-references)). Users cannot remove or override it, and it does not appear in the `filterValues` of the `ListContext`.
+
+To set filter values that users can change, use [the `filterDefaultValues` prop](#filterdefaultvalues) instead.
+
+## `filterDefaultValues`
+
+To set default values to the filters of a `<ReferenceManyField>`, pass an object literal as the `filterDefaultValues` prop. Users can then change or remove these values, e.g. via a [`<FilterForm>`](#filtering-the-references).
+
+{% raw %}
+
+```jsx
+const filters = [
+    <TextInput label="Search" source="q" alwaysOn />,
+    <BooleanInput source="is_published" alwaysOn />,
+];
+
+const PostComments = () => (
+    <ReferenceManyField
+        reference="comments"
+        target="post_id"
+        filterDefaultValues={{ is_published: true }}
+    >
+        <FilterForm filters={filters} />
+        <DataTable>
+            ...
+        </DataTable>
+    </ReferenceManyField>
+);
+```
+
+{% endraw %}
+
+**Tip**: The `filter` and `filterDefaultValues` props have one key difference: the `filterDefaultValues` can be overridden by the user, while the `filter` values are always sent to the data provider. Or, to put it otherwise:
+
+```js
+const filterSentToDataProvider = { ...filterDefaultValues, ...filterChosenByUser, ...filter };
+```
 
 ## Filtering The References
 

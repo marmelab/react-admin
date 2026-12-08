@@ -349,7 +349,7 @@ describe('useReferenceManyFieldController', () => {
                 </p>
             </>
         );
-        const renderWithFilter = (filter: any) => {
+        const renderWithFilter = (filter: any, filterDefaultValues?: any) => {
             const dataProvider = testDataProvider({
                 getManyReference: jest
                     .fn()
@@ -364,6 +364,7 @@ describe('useReferenceManyFieldController', () => {
                         reference="books"
                         target="author_id"
                         filter={filter}
+                        filterDefaultValues={filterDefaultValues}
                     >
                         {FilterControls}
                     </ReferenceManyFieldController>
@@ -459,6 +460,70 @@ describe('useReferenceManyFieldController', () => {
             await waitFor(() => {
                 expect(screen.getByTestId('filter_values').textContent).toBe(
                     '{"q":"hello"}'
+                );
+            });
+        });
+
+        it('should use filterDefaultValues as the initial user filters', async () => {
+            const { dataProvider } = renderWithFilter(
+                { is_published: true },
+                { q: 'default' }
+            );
+            await waitFor(() => {
+                expect(dataProvider.getManyReference).toHaveBeenCalledWith(
+                    'books',
+                    expect.objectContaining({
+                        filter: { q: 'default', is_published: true },
+                    })
+                );
+            });
+            expect(screen.getByTestId('filter_values').textContent).toBe(
+                '{"q":"default"}'
+            );
+        });
+
+        it('should let users change and remove the default filter values', async () => {
+            const { dataProvider } = renderWithFilter(
+                { is_published: true },
+                { q: 'default' }
+            );
+            await waitFor(() => {
+                expect(dataProvider.getManyReference).toHaveBeenCalledTimes(1);
+            });
+
+            fireEvent.click(screen.getByText('Set user filter'));
+            await waitFor(() => {
+                expect(dataProvider.getManyReference).toHaveBeenLastCalledWith(
+                    'books',
+                    expect.objectContaining({
+                        filter: { q: 'hello', is_published: true },
+                    })
+                );
+            });
+
+            fireEvent.click(screen.getByText('Clear user filters'));
+            await waitFor(() => {
+                expect(dataProvider.getManyReference).toHaveBeenLastCalledWith(
+                    'books',
+                    expect.objectContaining({
+                        filter: { is_published: true },
+                    })
+                );
+            });
+            expect(screen.getByTestId('filter_values').textContent).toBe('{}');
+        });
+
+        it('should give precedence to the permanent filter over filterDefaultValues', async () => {
+            const { dataProvider } = renderWithFilter(
+                { is_published: true },
+                { is_published: false, q: 'default' }
+            );
+            await waitFor(() => {
+                expect(dataProvider.getManyReference).toHaveBeenCalledWith(
+                    'books',
+                    expect.objectContaining({
+                        filter: { q: 'default', is_published: true },
+                    })
                 );
             });
         });

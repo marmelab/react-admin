@@ -47,6 +47,7 @@ import { defaultExporter } from '../../export';
  * @param {string} props.reference The linked resource name. Required.
  * @param {string} props.target The target resource key. Required.
  * @param {Object} props.filter The permanent filter applied on the related records list, regardless of the user filters
+ * @param {Object} props.filterDefaultValues The initial user filters. Users can change or remove them.
  * @param {number} props.page the page number
  * @param {number} props.perPage the number of item per page
  * @param {Object} props.record The current resource record
@@ -73,6 +74,7 @@ export const useReferenceManyFieldController = <
         reference,
         target,
         filter = defaultFilter,
+        filterDefaultValues = defaultFilter,
         exporter = defaultExporter,
         source = 'id',
         page: initialPage,
@@ -121,11 +123,12 @@ export const useReferenceManyFieldController = <
         [key: string]: boolean;
     }>({});
     // filterValues only contains the filters set by the user (via setFilters,
-    // showFilter and hideFilter). The filter prop is a permanent filter,
-    // applied on top of the user filters in every request.
+    // showFilter and hideFilter), starting with filterDefaultValues.
+    // The filter prop is a permanent filter, applied on top of the user filters
+    // in every request.
     const [filterValues, setFilterValues] = useState<{
         [key: string]: any;
-    }>({});
+    }>(filterDefaultValues);
     const hideFilter = useCallback(
         (filterName: string) => {
             setDisplayedFilters(previousState => {
@@ -367,6 +370,7 @@ export interface UseReferenceManyFieldControllerParams<
 > {
     debounce?: number;
     filter?: FilterPayload;
+    filterDefaultValues?: FilterPayload;
     page?: number;
     perPage?: number;
     record?: RecordType;

@@ -53,6 +53,14 @@ import { ListControllerResult } from '../list';
  * <ReferenceManyFieldBase filter={{ is_published: true }} reference="comments" target="post_id">
  *    ...
  * </ReferenceManyFieldBase>
+ *
+ * The `filter` prop is a permanent filter. To set initial filter values that
+ * users can change or remove, use the `filterDefaultValues` prop instead.
+ *
+ * @example
+ * <ReferenceManyFieldBase filterDefaultValues={{ is_published: true }} reference="comments" target="post_id">
+ *    ...
+ * </ReferenceManyFieldBase>
  */
 export const ReferenceManyFieldBase = <
     RecordType extends RaRecord = RaRecord,
@@ -68,6 +76,7 @@ export const ReferenceManyFieldBase = <
         error,
         loading,
         filter = defaultFilter,
+        filterDefaultValues,
         exporter,
         offline,
         page = 1,
@@ -88,6 +97,7 @@ export const ReferenceManyFieldBase = <
     >({
         debounce,
         filter,
+        filterDefaultValues,
         exporter,
         page,
         perPage,
