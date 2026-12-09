@@ -6,7 +6,15 @@ This component fetches a list of referenced records by lookup in an associative 
 
 Note: The `<ReferenceManyToManyFieldBase>` cannot currently display multiple records with the same id from the end reference resource, even though they might have different properties in the associative table.
 
-This feature requires a valid is an [Enterprise Edition](https://marmelab.com/ra-enterprise/) subscription.
+## Installation
+
+```bash
+npm install --save @react-admin/ra-core-ee
+# or
+yarn add @react-admin/ra-core-ee
+```
+
+You will need an active Enterprise Edition license to use this package. Please refer to the [Enterprise Edition documentation](https://react-admin-ee.marmelab.com) for more details.
 
 ## Usage
 
@@ -246,8 +254,8 @@ You can specify the columns to use in the associative `using` the using prop.
 
 `<ReferenceManyToManyFieldBase>` fetches the `dataProvider` twice in a row:
 
--   once to get the records of the associative resource (`performances` in this case), using a `getManyReference()` call
--   once to get the records of the reference resource (`venues` in this case), using a `getMany()` call.
+- once to get the records of the associative resource (`performances` in this case), using a `getManyReference()` call
+- once to get the records of the reference resource (`venues` in this case), using a `getMany()` call.
 
 For instance, if the user displays the band of id `123`, `<ReferenceManyToManyFieldBase>` first issues the following query to the `dataProvider`:
 
