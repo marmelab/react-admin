@@ -26,6 +26,57 @@ yarn add @react-admin/ra-soft-delete
 
 You will need an active Enterprise Edition license to use this package. Please refer to the [Enterprise Edition documentation](https://react-admin-ee.marmelab.com) for more details.
 
+### I18N
+
+The soft delete features use specific translation messages (for notifications, buttons, dialogs, etc.). `@react-admin/ra-soft-delete` provides English and French translations for these messages. Add them to your [`i18nProvider`](./TranslationSetup.md):
+
+```tsx
+import { Admin, mergeTranslations } from 'react-admin';
+import polyglotI18nProvider from 'ra-i18n-polyglot';
+import englishMessages from 'ra-language-english';
+import frenchMessages from 'ra-language-french';
+import {
+    raSoftDeleteLanguageEnglish,
+    raSoftDeleteLanguageFrench,
+} from '@react-admin/ra-soft-delete';
+
+const i18nProvider = polyglotI18nProvider(
+    locale =>
+        locale === 'fr'
+            ? mergeTranslations(frenchMessages, raSoftDeleteLanguageFrench)
+            : mergeTranslations(englishMessages, raSoftDeleteLanguageEnglish),
+    'en',
+    [
+        { locale: 'en', name: 'English' },
+        { locale: 'fr', name: 'Français' },
+    ]
+);
+
+export const MyApp = () => (
+    <Admin i18nProvider={i18nProvider}>
+        ...
+    </Admin>
+);
+```
+
+To customize the messages, merge your own translations on top of the default ones. Use the `RaSoftDeleteTranslationMessages` type to see which keys are available:
+
+```tsx
+import { mergeTranslations, type TranslationMessages } from 'react-admin';
+import englishMessages from 'ra-language-english';
+import {
+    raSoftDeleteLanguageEnglish,
+    type RaSoftDeleteTranslationMessages,
+} from '@react-admin/ra-soft-delete';
+
+const customEnglishMessages: TranslationMessages & RaSoftDeleteTranslationMessages =
+    mergeTranslations(
+        englishMessages,
+        raSoftDeleteLanguageEnglish,
+        { 'ra-soft-delete': { action: { soft_delete: 'Move to trash' } } }
+    );
+```
+
 ## Data Provider
 
 ### Methods
