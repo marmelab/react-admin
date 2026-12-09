@@ -175,4 +175,44 @@ describe('ra-data-local-forage', () => {
             );
         });
     });
+
+    describe('defaultData', () => {
+        const defaultData = {
+            posts: [{ id: 1, title: 'first' }],
+            comments: [{ id: 1, post_id: 1, body: 'Sensational!' }],
+        };
+        const listParams = {
+            pagination: { page: 1, perPage: 10 },
+            sort: { field: 'id', order: 'ASC' as const },
+            filter: {},
+        };
+
+        it('uses the default data of resources that were never persisted', async () => {
+            (localforage.keys as jest.Mock).mockResolvedValue([
+                'ra-data-local-forage-posts',
+            ]);
+            (localforage.getItem as jest.Mock).mockResolvedValue([
+                { id: 1, title: 'updated' },
+            ]);
+            const dataProvider = localForageDataProvider({ defaultData });
+
+            const posts = await dataProvider.getList('posts', listParams);
+            const comments = await dataProvider.getList('comments', listParams);
+
+            expect(posts.data).toEqual([{ id: 1, title: 'updated' }]);
+            expect(comments.data).toEqual(defaultData.comments);
+        });
+
+        it('does not restore the default data of a resource emptied by the user', async () => {
+            (localforage.keys as jest.Mock).mockResolvedValue([
+                'ra-data-local-forage-posts',
+            ]);
+            (localforage.getItem as jest.Mock).mockResolvedValue([]);
+            const dataProvider = localForageDataProvider({ defaultData });
+
+            const posts = await dataProvider.getList('posts', listParams);
+
+            expect(posts.total).toEqual(0);
+        });
+    });
 });

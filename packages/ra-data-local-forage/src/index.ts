@@ -82,7 +82,8 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
 
     const initializeProvider = async () => {
         const localForageData = await getLocalForageData();
-        data = localForageData ?? defaultData;
+        // Each resource is persisted under its own key, so a resource that was never modified has no key
+        data = { ...defaultData, ...localForageData };
 
         baseDataProvider = fakeRestProvider(
             data,
