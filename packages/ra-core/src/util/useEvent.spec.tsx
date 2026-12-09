@@ -38,4 +38,24 @@ describe('useEvent', () => {
         expect(screen.getByText('Parent 2')).not.toBeNull();
         expect(screen.getByText('Child 1')).not.toBeNull();
     });
+
+    it('should be callable by DOM events fired during the commit in which the component mounts', () => {
+        const onBlur = jest.fn();
+        const Input = () => {
+            const handleBlur = useEvent(onBlur);
+            return <input aria-label="input" autoFocus onBlur={handleBlur} />;
+        };
+        // Blur the input while React autofocuses it, i.e. before the layout
+        // effects of Input have run (browser extensions or the browser
+        // itself can do this).
+        const blurOnFocus = (event: FocusEvent) =>
+            (event.target as HTMLElement).blur();
+        document.addEventListener('focusin', blurOnFocus);
+        try {
+            render(<Input />);
+        } finally {
+            document.removeEventListener('focusin', blurOnFocus);
+        }
+        expect(onBlur).toHaveBeenCalledTimes(1);
+    });
 });

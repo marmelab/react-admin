@@ -14,9 +14,9 @@ const useLayoutEffect =
 export const useEvent = <Args extends unknown[], Return>(
     fn: (...args: Args) => Return
 ): ((...args: Args) => Return) => {
-    const ref = React.useRef<(...args: Args) => Return>(() => {
-        throw new Error('Cannot call an event handler while rendering.');
-    });
+    // Initialize the ref with fn so the handler works for DOM events fired
+    // before the layout effect runs (e.g. a blur while React autofocuses an input)
+    const ref = React.useRef<(...args: Args) => Return>(fn);
 
     useLayoutEffect(() => {
         ref.current = fn;
