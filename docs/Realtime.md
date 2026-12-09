@@ -305,7 +305,7 @@ yarn add @react-admin/ra-realtime
 
 You will need a data provider that supports real-time subscriptions. Check out the [Data Provider Requirements](./RealtimeDataProvider.md) section for more information.
 
-## I18N
+### I18N
 
 This module uses specific translations for displaying notifications. As for all translations in react-admin, it's possible to customize the messages.
 

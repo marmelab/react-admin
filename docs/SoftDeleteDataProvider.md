@@ -5,7 +5,7 @@ title: "Soft Delete Setup"
 
 # Soft Delete Setup
 
-The soft delete feature is an [Enterprise Edition add-on](https://react-admin-ee.marmelab.com/documentation/ra-soft-delete) that allows you to "delete" records without actually removing them from your database. 
+The soft delete feature is an [Enterprise Edition add-on](https://react-admin-ee.marmelab.com/documentation/ra-soft-delete) that allows you to "delete" records without actually removing them from your database.
 
 Use it to:
 
@@ -26,7 +26,7 @@ yarn add @react-admin/ra-soft-delete
 
 You will need an active Enterprise Edition license to use this package. Please refer to the [Enterprise Edition documentation](https://react-admin-ee.marmelab.com) for more details.
 
-## Data Provider 
+## Data Provider
 
 ### Methods
 
@@ -187,7 +187,7 @@ export const dataProvider = addSoftDeleteInPlace(
 
 You can also write your own implementation. Feel free to look at these builders source code for inspiration. You can find it under your `node_modules` folder, e.g. at `node_modules/@react-admin/ra-core-ee/src/soft-delete/dataProvider/addSoftDeleteBasedOnResource.ts`.
 
-### Query and Mutation Hooks 
+### Query and Mutation Hooks
 
 Each data provider verb has its own hook so you can use them in custom components:
 
