@@ -179,6 +179,7 @@ React-admin provides one mutation hook for each of the Data Provider write metho
 Mutation hooks are:
 
 * [`useCreate`](./useCreate.md) calls `dataProvider.create()`
+* [`useCreateMany`](./useCreateMany.md) calls `dataProvider.createMany()`
 * [`useUpdate`](./useUpdate.md) calls `dataProvider.update()`
 * [`useUpdateMany`](./useUpdateMany.md) calls `dataProvider.updateMany()`
 * [`useDelete`](./useDelete.md) calls `dataProvider.delete()`
@@ -663,6 +664,8 @@ As you can see in this example, you need to tweak the notification for undoable 
 
 The following hooks accept a `mutationMode` option:
 
+* [`useCreate`](./useCreate.md)
+* [`useCreateMany`](./useCreateMany.md)
 * [`useUpdate`](./useUpdate.md)
 * [`useUpdateMany`](./useUpdateMany.md)
 * [`useDelete`](./useDelete.md)

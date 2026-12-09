@@ -64,6 +64,31 @@ describe('ra-data-fakerest', () => {
         });
     });
 
+    describe('createMany', () => {
+        it('should create the records and return them with their id', async () => {
+            const dataProvider = fakerestDataProvider({
+                posts: [{ id: 0, title: 'Hello, world!' }],
+            });
+            const { data } = await dataProvider.createMany!('posts', {
+                data: [{ title: 'FooBar' }, { title: 'Goodbye, world!' }],
+            });
+            expect(data).toEqual([
+                { id: 1, title: 'FooBar' },
+                { id: 2, title: 'Goodbye, world!' },
+            ]);
+            expect(
+                await dataProvider.getMany('posts', { ids: [1, 2] })
+            ).toEqual({ data });
+        });
+        it('should create the collection when it does not exist', async () => {
+            const dataProvider = fakerestDataProvider({});
+            const { data } = await dataProvider.createMany!('posts', {
+                data: [{ title: 'FooBar' }],
+            });
+            expect(data).toEqual([{ id: 0, title: 'FooBar' }]);
+        });
+    });
+
     describe('delay', () => {
         // Measuring the actual response time is unreliable on loaded CI
         // machines, so we check the duration passed to setTimeout instead.

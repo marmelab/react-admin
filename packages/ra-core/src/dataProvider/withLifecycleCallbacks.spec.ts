@@ -1,4 +1,5 @@
 import expect from 'expect';
+import { combineDataProviders } from './combineDataProviders';
 import { testDataProvider } from './testDataProvider';
 
 import { withLifecycleCallbacks } from './withLifecycleCallbacks';
@@ -491,6 +492,167 @@ describe('withLifecycleCallbacks', () => {
         });
     });
 
+    describe('beforeCreateMany', () => {
+        it('should update the createMany parameters', async () => {
+            const params = {
+                data: [{ title: 'foo' }, { title: 'bar' }],
+            };
+            const base = {
+                createMany: jest.fn(() =>
+                    Promise.resolve({ data: [{ id: 1 }, { id: 2 }] })
+                ),
+            };
+            const dataProvider = withLifecycleCallbacks(base, [
+                {
+                    resource: 'posts',
+                    beforeCreateMany: jest.fn(params =>
+                        Promise.resolve({ ...params, meta: 'foo' })
+                    ),
+                },
+            ]);
+
+            await dataProvider.createMany('posts', params);
+
+            expect(base.createMany).toHaveBeenCalledWith('posts', {
+                ...params,
+                meta: 'foo',
+            });
+        });
+    });
+
+    describe('afterCreateMany', () => {
+        it('should update the createMany result', async () => {
+            const base = {
+                createMany: jest.fn((resource, { data }) =>
+                    Promise.resolve({
+                        data: data.map((record, index) => ({
+                            id: index + 1,
+                            ...record,
+                        })),
+                    })
+                ),
+            };
+            const dataProvider = withLifecycleCallbacks(base, [
+                {
+                    resource: 'posts',
+                    afterCreateMany: jest.fn(result =>
+                        Promise.resolve({ ...result, meta: 'foo' })
+                    ),
+                },
+            ]);
+
+            const result = await dataProvider.createMany('posts', {
+                data: [{ title: 'foo' }, { title: 'bar' }],
+            });
+
+            expect(result).toEqual({
+                data: [
+                    { id: 1, title: 'foo' },
+                    { id: 2, title: 'bar' },
+                ],
+                meta: 'foo',
+            });
+        });
+    });
+
+    describe('createMany', () => {
+        it('should call the callbacks in order and skip the create callbacks', async () => {
+            const calls: string[] = [];
+            const track = (name: string) =>
+                jest.fn(async value => {
+                    calls.push(name);
+                    return value;
+                });
+            const base = {
+                createMany: jest.fn(async (resource, { data }) => {
+                    calls.push('createMany');
+                    return {
+                        data: data.map((record, index) => ({
+                            id: index + 1,
+                            ...record,
+                        })),
+                    };
+                }),
+            };
+            const dataProvider = withLifecycleCallbacks(base, [
+                {
+                    resource: 'posts',
+                    beforeCreate: track('beforeCreate'),
+                    afterCreate: track('afterCreate'),
+                    beforeCreateMany: track('beforeCreateMany'),
+                    afterCreateMany: track('afterCreateMany'),
+                    beforeSave: track('beforeSave'),
+                    afterSave: track('afterSave'),
+                },
+            ]);
+
+            await dataProvider.createMany('posts', {
+                data: [{ title: 'foo' }, { title: 'bar' }],
+            });
+
+            expect(calls).toEqual([
+                'beforeCreateMany',
+                'beforeSave',
+                'beforeSave',
+                'createMany',
+                'afterCreateMany',
+                'afterSave',
+                'afterSave',
+            ]);
+        });
+        it('should be added when createMany is a method of a class instance', async () => {
+            class BaseDataProvider {
+                prefix = 'created ';
+                async createMany(resource, { data }) {
+                    return {
+                        data: data.map((record, index) => ({
+                            id: index + 1,
+                            title: this.prefix + record.title,
+                        })),
+                    };
+                }
+            }
+            const dataProvider = withLifecycleCallbacks(
+                new BaseDataProvider() as any,
+                [
+                    {
+                        resource: 'posts',
+                        beforeCreateMany: jest.fn(async params => params),
+                    },
+                ]
+            );
+
+            const result = await dataProvider.createMany('posts', {
+                data: [{ title: 'foo' }],
+            });
+
+            expect(result).toEqual({
+                data: [{ id: 1, title: 'created foo' }],
+            });
+        });
+        it.each([
+            ['does not implement it', testDataProvider()],
+            [
+                'sets it to undefined',
+                testDataProvider({ createMany: undefined }),
+            ],
+            [
+                'comes from combineDataProviders',
+                combineDataProviders(() =>
+                    testDataProvider({
+                        createMany: async () => ({ data: [] }),
+                    })
+                ),
+            ],
+        ])('should not be added when the dataProvider %s', (_, base) => {
+            const dataProvider = withLifecycleCallbacks(base, [
+                { resource: 'posts', beforeCreateMany: jest.fn() },
+            ]);
+
+            expect(dataProvider.createMany).toBeUndefined();
+        });
+    });
+
     describe('beforeUpdate', () => {
         it('should update the update parameters', async () => {
             const params = {
@@ -628,6 +790,32 @@ describe('withLifecycleCallbacks', () => {
                 data: { ...params.data, foo: 'bar' },
             });
         });
+        it('should update the createMany data parameter', async () => {
+            const base = {
+                createMany: jest.fn(() =>
+                    Promise.resolve({ data: [{ id: 1 }, { id: 2 }] })
+                ),
+            };
+            const dataProvider = withLifecycleCallbacks(base, [
+                {
+                    resource: 'posts',
+                    beforeSave: jest.fn(data =>
+                        Promise.resolve({ ...data, foo: 'bar' })
+                    ),
+                },
+            ]);
+
+            await dataProvider.createMany('posts', {
+                data: [{ title: 'foo' }, { title: 'bar' }],
+            });
+
+            expect(base.createMany).toHaveBeenCalledWith('posts', {
+                data: [
+                    { title: 'foo', foo: 'bar' },
+                    { title: 'bar', foo: 'bar' },
+                ],
+            });
+        });
         it('should update the update data parameter', async () => {
             const params = {
                 id: 1,
@@ -704,6 +892,40 @@ describe('withLifecycleCallbacks', () => {
 
             expect(result).toEqual({
                 data: { id: 1, title: 'foo', foo: 'bar' },
+            });
+        });
+        it('should alter the createMany result data', async () => {
+            const base = {
+                createMany: jest.fn((resource, { data }) =>
+                    Promise.resolve({
+                        data: data.map((record, index) => ({
+                            id: index + 1,
+                            ...record,
+                        })),
+                    })
+                ),
+            };
+            const dataProvider = withLifecycleCallbacks(base, [
+                {
+                    resource: 'posts',
+                    afterSave: jest.fn(record =>
+                        Promise.resolve({
+                            ...record,
+                            foo: 'bar',
+                        })
+                    ),
+                },
+            ]);
+
+            const result = await dataProvider.createMany('posts', {
+                data: [{ title: 'foo' }, { title: 'bar' }],
+            });
+
+            expect(result).toEqual({
+                data: [
+                    { id: 1, title: 'foo', foo: 'bar' },
+                    { id: 2, title: 'bar', foo: 'bar' },
+                ],
             });
         });
         it('should alter the update result data', async () => {

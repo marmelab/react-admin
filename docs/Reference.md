@@ -269,6 +269,7 @@ title: "Index"
 * [`useCreate`](./useCreate.md)
 * [`useCreateContext`](./useCreateContext.md)
 * [`useCreateController`](./useCreateController.md)
+* [`useCreateMany`](./useCreateMany.md)
 
 **- D -**
 

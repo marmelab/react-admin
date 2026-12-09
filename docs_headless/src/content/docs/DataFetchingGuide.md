@@ -39,7 +39,7 @@ const dataProvider = {
 }
 ```
 
-**Tip**: A Data Provider can have [additional methods](./Actions.md#calling-custom-methods) beyond these 9. For example, you can add custom methods for non-REST API endpoints, tree structure manipulations, or realtime updates.
+**Tip**: A Data Provider can have [additional methods](./Actions.md#calling-custom-methods) beyond these 9. For example, you can add custom methods for non-REST API endpoints, tree structure manipulations, or realtime updates. It can also implement the optional [`createMany`](./DataProviderWriting.md#createmany) method to create several records in a single call.
 
 The Data Provider is a key part of ra-core's architecture. By standardizing the Data Provider interface, ra-core can offer powerful features, like reference handling, optimistic updates, and data management for CRUD components.
 
@@ -64,6 +64,7 @@ If you need to call the Data Provider directly from your components, you can use
 * [`useGetMany`](./useGetMany.md)
 * [`useGetManyReference`](./useGetManyReference.md)
 * [`useCreate`](./useCreate.md)
+* [`useCreateMany`](./useCreateMany.md)
 * [`useUpdate`](./useUpdate.md)
 * [`useUpdateMany`](./useUpdateMany.md)
 * [`useDelete`](./useDelete.md)

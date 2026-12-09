@@ -207,6 +207,15 @@ export default (data, loggingEnabled = false, delay?: Delay): DataProvider => {
                     },
                     delay
                 );
+            case 'createMany':
+                return delayed(
+                    {
+                        data: params.data.map(record =>
+                            database.addOne(resource, cleanupData(record))
+                        ),
+                    },
+                    delay
+                );
             case 'delete':
                 return delayed(
                     { data: database.removeOne(resource, params.id) },
@@ -228,7 +237,7 @@ export default (data, loggingEnabled = false, delay?: Delay): DataProvider => {
      */
     const handle = async (type, resource, params): Promise<any> => {
         const collection = database.getCollection(resource);
-        if (!collection && type !== 'create') {
+        if (!collection && !['create', 'createMany'].includes(type)) {
             throw new UndefinedResourceError(
                 `Undefined collection "${resource}"`
             );
@@ -257,6 +266,8 @@ export default (data, loggingEnabled = false, delay?: Delay): DataProvider => {
         updateMany: (resource, params) =>
             handle('updateMany', resource, params),
         create: (resource, params) => handle('create', resource, params),
+        createMany: (resource, params) =>
+            handle('createMany', resource, params),
         delete: (resource, params) => handle('delete', resource, params),
         deleteMany: (resource, params) =>
             handle('deleteMany', resource, params),

@@ -79,7 +79,7 @@ const dataProvider = withLifecycleCallbacks(
         data.user_id = data.userId;
         return data;
       },
-      // executed after create, update and updateMany
+      // executed after create, createMany, update and updateMany
       afterSave: async (record, dataProvider) => {
         // update the author's nb_posts
         const { total } = await dataProvider.getList("users", {
@@ -187,6 +187,7 @@ const exampleLifecycleCallback = {
   beforeGetMany : /* a single function, or array or functions : async (params, dataProvider, resource) => params */,
   beforeGetManyReference: /* a single function, or array or functions : async (params, dataProvider, resource) => params */,
   beforeCreate: /* a single function, or array or functions : async (params, dataProvider, resource) => params */,
+  beforeCreateMany: /* a single function, or array or functions : async (params, dataProvider, resource) => params */,
   beforeUpdate: /* a single function, or array or functions : async (params, dataProvider, resource) => params */,
   beforeUpdateMany: /* a single function, or array or functions : async (params, dataProvider, resource) => params */,
   beforeDelete: /* a single function, or array or functions : async (params, dataProvider, resource) => params */,
@@ -197,6 +198,7 @@ const exampleLifecycleCallback = {
   afterGetMany: /* a single function, or array or functions : async (result, dataProvider, resource) => result */,
   afterGetManyReference: /* a single function, or array or functions : async (result, dataProvider, resource) => result */,
   afterCreate: /* a single function, or array or functions : async (result, dataProvider, resource) => result */,
+  afterCreateMany: /* a single function, or array or functions : async (result, dataProvider, resource) => result */,
   afterUpdate: /* a single function, or array or functions : async (result, dataProvider, resource) => result */,
   afterUpdateMany: /* a single function, or array or functions : async (result, dataProvider, resource) => result */,
   afterDelete: /* a single function, or array or functions : async (result, dataProvider, resource) => result */,
@@ -212,7 +214,7 @@ The callbacks have different parameters:
 
 ### Before callbacks
 
-The `beforeGetList`, `beforeGetOne`, `beforeGetMany `, `beforeGetManyReference`, `beforeCreate`, `beforeUpdate`, `beforeUpdateMany`, `beforeDelete`, and `beforeDeleteMany` callbacks receive the following arguments:
+The `beforeGetList`, `beforeGetOne`, `beforeGetMany `, `beforeGetManyReference`, `beforeCreate`, `beforeCreateMany`, `beforeUpdate`, `beforeUpdateMany`, `beforeDelete`, and `beforeDeleteMany` callbacks receive the following arguments:
 
 - `params`: the parameters passed to the dataProvider method
 - `dataProvider`: the dataProvider itself, so you can call other dataProvider methods
@@ -220,11 +222,13 @@ The `beforeGetList`, `beforeGetOne`, `beforeGetMany `, `beforeGetManyReference`,
 
 ### After callbacks 
 
-The `afterGetList`, `afterGetOne`, `afterGetMany `, `afterGetManyReference`, `afterCreate`, `afterUpdate`, `afterUpdateMany`, `afterDelete`, and `afterDeleteMany` callbacks receive the following arguments:
+The `afterGetList`, `afterGetOne`, `afterGetMany `, `afterGetManyReference`, `afterCreate`, `afterCreateMany`, `afterUpdate`, `afterUpdateMany`, `afterDelete`, and `afterDeleteMany` callbacks receive the following arguments:
 
 - `response`: the response returned by the dataProvider method
 - `dataProvider`: the dataProvider itself, so you can call other dataProvider methods
 - `resource`: the resource the callback is applied on (useful when using wildcard resource)
+
+**Tip**: [`createMany`](./DataProviderWriting.md#createmany) is an optional dataProvider method. The `beforeCreateMany` and `afterCreateMany` callbacks are only executed when the dataProvider implements it. Otherwise, [`useCreateMany`](./useCreateMany.md) calls `create` for each record, which executes the `beforeCreate` and `afterCreate` callbacks instead. To run the same logic in both cases, use the `beforeSave` and `afterSave` callbacks.
 
 ### `afterRead` 
 
@@ -249,11 +253,13 @@ const postLifecycleCallbacks = {
 
 ### `beforeSave`
 
-Called before any dataProvider method that saves data (`create`, `update`, `updateMany`), letting you modify the records before they are sent to the backend. It receives the following arguments:
+Called before any dataProvider method that saves data (`create`, `createMany`, `update`, `updateMany`), letting you modify the records before they are sent to the backend. It receives the following arguments:
 
 - `data`: the record update to be sent to the backend (often, a diff of the record)
 - `dataProvider`: the dataProvider itself, so you can call other dataProvider methods
 - `resource`: the resource the callback is applied on (useful when using wildcard resource)
+
+For `createMany`, the callback is called once for each record to create.
 
 ```jsx
 const postLifecycleCallbacks = {
@@ -267,7 +273,7 @@ const postLifecycleCallbacks = {
 
 ### `afterSave`
 
-Called after any dataProvider method that saves data (`create`, `update`, `updateMany`), letting you update related records. It receives the following arguments:
+Called after any dataProvider method that saves data (`create`, `createMany`, `update`, `updateMany`), letting you update related records. It receives the following arguments:
 
 - `record`: the record returned by the backend 
 - `dataProvider`: the dataProvider itself, so you can call other dataProvider methods
@@ -276,7 +282,7 @@ Called after any dataProvider method that saves data (`create`, `update`, `updat
 ```jsx
 const postLifecycleCallback = {
   resource: "posts",
-  // executed after create, update and updateMany
+  // executed after create, createMany, update and updateMany
   afterSave: async (record, dataProvider) => {
     // update the author's nb_posts
     const { total } = await dataProvider.getList("users", {
@@ -293,7 +299,7 @@ const postLifecycleCallback = {
 }
 ```
 
-For methods that return many records (`updateMany`), the callback is called once for each record.
+For methods that return many records (`createMany`, `updateMany`), the callback is called once for each record.
 
 ## Limitations
 

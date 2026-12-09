@@ -1,4 +1,6 @@
 import {
+    CreateManyParams,
+    CreateManyResult,
     CreateParams,
     CreateResult,
     DataProvider,
@@ -30,6 +32,7 @@ import {
  * @typedef {Object} ResourceCallbacks
  * @property {string} resource The resource name
  * @property {AfterCreate} [afterCreate] A callback (or array of callbacks) executed after create
+ * @property {AfterCreateMany} [afterCreateMany] A callback (or array of callbacks) executed after createMany
  * @property {AfterDelete} [afterDelete] A callback (or array of callbacks) executed after delete
  * @property {AfterDeleteMany} [afterDeleteMany] A callback (or array of callbacks) executed after deleteMany
  * @property {AfterGetList} [afterGetList] A callback (or array of callbacks) executed after getList
@@ -37,17 +40,18 @@ import {
  * @property {AfterGetManyReference} [afterGetManyReference] A callback (or array of callbacks) executed after getManyReference
  * @property {AfterGetOne} [afterGetOne] A callback (or array of callbacks) executed after getOne
  * @property {AfterRead} [afterRead] A callback (or array of callbacks) executed after read (getList, getMany, getManyReference, getOne)
- * @property {AfterSave} [afterSave] A callback (or array of callbacks) executed after save (create, update, updateMany)
+ * @property {AfterSave} [afterSave] A callback (or array of callbacks) executed after save (create, createMany, update, updateMany)
  * @property {AfterUpdate} [afterUpdate] A callback (or array of callbacks) executed after update
  * @property {AfterUpdateMany} [afterUpdateMany] A callback (or array of callbacks) executed after updateMany
  * @property {BeforeCreate} [beforeCreate] A callback (or array of callbacks) executed before create
+ * @property {BeforeCreateMany} [beforeCreateMany] A callback (or array of callbacks) executed before createMany
  * @property {BeforeDelete} [beforeDelete] A callback (or array of callbacks) executed before delete
  * @property {BeforeDeleteMany} [beforeDeleteMany] A callback (or array of callbacks) executed before deleteMany
  * @property {BeforeGetList} [beforeGetList] A callback (or array of callbacks) executed before getList
  * @property {BeforeGetMany} [beforeGetMany] A callback (or array of callbacks) executed before getMany
  * @property {BeforeGetManyReference} [beforeGetManyReference] A callback (or array of callbacks) executed before getManyReference
  * @property {BeforeGetOne} [beforeGetOne] A callback (or array of callbacks) executed before getOne
- * @property {BeforeSave} [beforeSave] A callback (or array of callbacks) executed before save (create, update, updateMany)
+ * @property {BeforeSave} [beforeSave] A callback (or array of callbacks) executed before save (create, createMany, update, updateMany)
  * @property {BeforeUpdate} [beforeUpdate] A callback (or array of callbacks) executed before update
  * @property {BeforeUpdateMany} [beforeUpdateMany] A callback (or array of callbacks) executed before updateMany
  *
@@ -72,7 +76,7 @@ import {
  *         data.user_id = data.userId;
  *         return data;
  *       },
- *       // executed after create, update and updateMany
+ *       // executed after create, createMany, update and updateMany
  *       afterSave: async (record, dataProvider, resource) => {
  *         // update the author's nb_posts
  *         const { total } = await dataProvider.getList("users", {
@@ -361,6 +365,61 @@ export const withLifecycleCallbacks = <T extends DataProvider = DataProvider>(
             return result;
         },
 
+        // createMany is optional: only wrap it when the dataProvider implements it.
+        // `in` rules out proxy-based dataProviders, which return a function for any property
+        ...('createMany' in dataProvider &&
+            dataProvider.createMany && {
+                createMany: async function <RecordType extends RaRecord = any>(
+                    resource: string,
+                    params: CreateManyParams<RecordType>
+                ) {
+                    let newParams = params;
+
+                    newParams = await applyCallbacks({
+                        name: 'beforeCreateMany',
+                        params: newParams,
+                        dataProvider,
+                        handlers,
+                        resource,
+                    });
+                    newParams.data = await Promise.all(
+                        newParams.data.map(data =>
+                            applyCallbacks({
+                                name: 'beforeSave',
+                                params: data,
+                                dataProvider,
+                                handlers,
+                                resource,
+                            })
+                        )
+                    );
+                    let result = await dataProvider.createMany!<RecordType>(
+                        resource,
+                        newParams
+                    );
+                    result = await applyCallbacks({
+                        name: 'afterCreateMany',
+                        params: result,
+                        dataProvider,
+                        handlers,
+                        resource,
+                    });
+                    result.data = await Promise.all(
+                        result.data.map(record =>
+                            applyCallbacks({
+                                name: 'afterSave',
+                                params: record,
+                                dataProvider,
+                                handlers,
+                                resource,
+                            })
+                        )
+                    );
+
+                    return result;
+                },
+            }),
+
         delete: async function <RecordType extends RaRecord = any>(
             resource: string,
             params: DeleteParams<RecordType>
@@ -530,6 +589,7 @@ export type ResourceCallbacksValue<V> =
 export type ResourceCallbacks<T extends RaRecord = any> = {
     resource: string;
     afterCreate?: ResourceCallbacksValue<CreateResult<T>>;
+    afterCreateMany?: ResourceCallbacksValue<CreateManyResult<T>>;
     afterDelete?: ResourceCallbacksValue<DeleteResult<T>>;
     afterDeleteMany?: ResourceCallbacksValue<DeleteManyResult<T>>;
     afterGetList?: ResourceCallbacksValue<GetListResult<T>>;
@@ -539,6 +599,7 @@ export type ResourceCallbacks<T extends RaRecord = any> = {
     afterUpdate?: ResourceCallbacksValue<UpdateResult<T>>;
     afterUpdateMany?: ResourceCallbacksValue<UpdateManyResult<T>>;
     beforeCreate?: ResourceCallbacksValue<CreateParams<T>>;
+    beforeCreateMany?: ResourceCallbacksValue<CreateManyParams<T>>;
     beforeDelete?: ResourceCallbacksValue<DeleteParams<T>>;
     beforeDeleteMany?: ResourceCallbacksValue<DeleteManyParams<T>>;
     beforeGetList?: ResourceCallbacksValue<GetListParams>;
@@ -553,7 +614,7 @@ export type ResourceCallbacks<T extends RaRecord = any> = {
     /**
      * Modify the data before it is sent to the dataProvider.
      *
-     * Used in create, update, and updateMany
+     * Used in create, createMany, update, and updateMany
      *
      * Note: This callback doesn't modify the record itself, but the data argument
      * (which may be a diff, especially when called with updateMany).
@@ -568,7 +629,7 @@ export type ResourceCallbacks<T extends RaRecord = any> = {
     /**
      * Use the record after it is returned by the dataProvider.
      *
-     * Used in create, update, and updateMany
+     * Used in create, createMany, update, and updateMany
      */
     afterSave?: ResourceCallbacksValue<T>;
 };

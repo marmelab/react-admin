@@ -4,6 +4,7 @@ import { render, act, screen } from '@testing-library/react';
 import expect from 'expect';
 
 import { useDataProvider } from './useDataProvider';
+import { combineDataProviders } from './combineDataProviders';
 import { CoreAdminContext } from '../core';
 import { GetListResult } from '../types';
 
@@ -56,6 +57,22 @@ const UseGetCustom = () => {
     if (error) return <div data-testid="error">{error.message}</div>;
     if (data) return <div data-testid="data">{JSON.stringify(data)}</div>;
     return <div data-testid="loading">loading</div>;
+};
+
+const UseCreateMany = () => {
+    const [data, setData] = useState();
+    const [error, setError] = useState<Error>();
+    const dataProvider = useDataProvider();
+    useEffect(() => {
+        dataProvider
+            .createMany?.('posts', { data: [{ title: 'foo' }] })
+            .then(res => setData(res.data))
+            .catch(e => setError(e));
+    }, [dataProvider]);
+    if (!dataProvider.createMany) return <div>createMany is missing</div>;
+    if (error) return <div>{error.message}</div>;
+    if (data) return <div>{JSON.stringify(data)}</div>;
+    return <div>loading</div>;
 };
 
 describe('useDataProvider', () => {
@@ -367,6 +384,11 @@ describe('useDataProvider', () => {
                             filter: { id: 1 },
                         })) as any
                     );
+                    doSomethingWithResult(
+                        await dataProvider.createMany!('posts', {
+                            data: [{ title: 'foo' }],
+                        })
+                    );
                 }
                 callDataProvider();
             }, [dataProvider]);
@@ -377,6 +399,7 @@ describe('useDataProvider', () => {
             getList: () => Promise.reject({ status: 401 }),
             getOne: () => Promise.reject({ status: 401 }),
             getManyReference: () => Promise.reject({ status: 401 }),
+            createMany: () => Promise.reject({ status: 401 }),
         };
         render(
             <CoreAdminContext
@@ -400,7 +423,62 @@ describe('useDataProvider', () => {
             { data: [] },
             { data: {} },
             { data: [] },
+            { data: [] },
         ]);
+    });
+
+    it.each([
+        ['an object', createMany => ({ createMany })],
+        [
+            'combineDataProviders',
+            createMany => combineDataProviders(() => ({ createMany }) as any),
+        ],
+    ])('should call createMany on %s', async (_, getDataProvider) => {
+        const createMany = jest.fn(() =>
+            Promise.resolve({ data: [{ id: 1, title: 'foo' }] })
+        );
+        render(
+            <CoreAdminContext dataProvider={getDataProvider(createMany)}>
+                <UseCreateMany />
+            </CoreAdminContext>
+        );
+        await screen.findByText('[{"id":1,"title":"foo"}]');
+        expect(createMany).toHaveBeenCalledWith('posts', {
+            data: [{ title: 'foo' }],
+        });
+    });
+
+    it('should validate the createMany response in development environment', async () => {
+        process.env = {
+            ...originalEnv,
+            NODE_ENV: 'development',
+        };
+        const consoleError = jest
+            .spyOn(console, 'error')
+            .mockImplementation(() => {});
+        const createMany = jest.fn(() =>
+            Promise.resolve({ data: [{ title: 'foo' }] })
+        );
+        render(
+            <CoreAdminContext dataProvider={{ createMany }}>
+                <UseCreateMany />
+            </CoreAdminContext>
+        );
+        await screen.findByText('ra.notification.data_provider_error');
+        consoleError.mockRestore();
+        process.env = originalEnv;
+    });
+
+    it.each([
+        ['missing', {}],
+        ['undefined', { createMany: undefined }],
+    ])('should not expose createMany when it is %s', (_, dataProvider) => {
+        render(
+            <CoreAdminContext dataProvider={dataProvider}>
+                <UseCreateMany />
+            </CoreAdminContext>
+        );
+        screen.getByText('createMany is missing');
     });
 
     it('should allow prefetching', async () => {
