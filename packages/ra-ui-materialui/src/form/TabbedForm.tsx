@@ -110,6 +110,7 @@ const sanitizeRestProps = ({
     shouldFocusError,
     shouldUnregister,
     shouldUseNativeValidation,
+    submitOnlyInputs,
     validate,
     warnWhenUnsavedChanges,
     ...rest
