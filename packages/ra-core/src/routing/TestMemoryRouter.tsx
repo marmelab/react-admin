@@ -6,8 +6,9 @@ import {
     Location,
     useNavigate,
     NavigateFunction,
+    MemoryRouterProps,
 } from 'react-router-dom';
-import type { InitialEntry } from '@remix-run/router';
+import { routerProviderFutureProps } from './adapters/reactRouterFutureProps';
 
 const UseLocation = ({
     locationCallback,
@@ -49,7 +50,7 @@ export const TestMemoryRouter = ({
     locationCallback?: (l: Location) => void;
     navigateCallback?: (n: NavigateFunction) => void;
     basename?: string;
-    initialEntries?: InitialEntry[];
+    initialEntries?: MemoryRouterProps['initialEntries'];
     initialIndex?: number;
 }) => {
     const router = createMemoryRouter(
@@ -80,11 +81,5 @@ export const TestMemoryRouter = ({
             ...rest,
         }
     );
-    return (
-        <RouterProvider
-            router={router}
-            // @ts-expect-error react-router types are not up-to-date
-            future={{ v7_startTransition: false, v7_relativeSplatPath: false }}
-        />
-    );
+    return <RouterProvider router={router} {...routerProviderFutureProps} />;
 };
