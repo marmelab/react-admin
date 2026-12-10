@@ -62,7 +62,10 @@ export default (
     // restart the render before committing it, so that children never see
     // the previous perPage.
     // @see https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
-    if (initialPagination.perPage !== prevPerPage) {
+    if (
+        initialPagination.perPage !== prevPerPage &&
+        !(Number.isNaN(initialPagination.perPage) && Number.isNaN(prevPerPage))
+    ) {
         setPrevPerPage(initialPagination.perPage);
         setPerPage(initialPagination.perPage || 25);
     }

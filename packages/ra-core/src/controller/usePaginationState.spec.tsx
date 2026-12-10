@@ -78,6 +78,18 @@ describe('usePaginationState', () => {
         expect(result.current.pagination).toEqual({ page: 1, perPage: 25 });
     });
 
+    it('should not loop infinitely when the perPage prop is NaN', () => {
+        const { result, rerender } = renderHook(
+            ({ perPage }: { perPage?: number }) =>
+                usePaginationState({ page: 2, perPage }),
+            { initialProps: { perPage: NaN } }
+        );
+
+        rerender({ perPage: NaN });
+
+        expect(result.current.page).toEqual(2);
+    });
+
     it('should provide a setPagination function to update the pagination state (page + perPage)', () => {
         const all: any[] = [];
         const { result } = renderHook(() => {
