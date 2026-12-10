@@ -228,7 +228,9 @@ The `afterGetList`, `afterGetOne`, `afterGetMany `, `afterGetManyReference`, `af
 - `dataProvider`: the dataProvider itself, so you can call other dataProvider methods
 - `resource`: the resource the callback is applied on (useful when using wildcard resource)
 
-**Tip**: [`createMany`](./DataProviderWriting.md#createmany) is an optional dataProvider method. The `beforeCreateMany` and `afterCreateMany` callbacks are only executed when the dataProvider implements it. Otherwise, [`useCreateMany`](./useCreateMany.md) calls `create` for each record, which executes the `beforeCreate` and `afterCreate` callbacks instead. To run the same logic in both cases, use the `beforeSave` and `afterSave` callbacks.
+**Tip**: `createMany` also executes the `beforeCreate` and `afterCreate` callbacks, once for each record, so you don't have to repeat their logic in `beforeCreateMany` and `afterCreateMany`. In that case, these callbacks receive the params and the response for a single record (`{ data, meta }` and `{ data }`), and only the `data` they return is used.
+
+**Tip**: [`createMany`](./DataProviderWriting.md#createmany) is an optional dataProvider method. The `beforeCreateMany` and `afterCreateMany` callbacks are only executed when the dataProvider implements it. Otherwise, [`useCreateMany`](./useCreateMany.md) calls `create` for each record, which doesn't execute them. As a consequence, don't rely on these two callbacks for logic that must always run: put it in `beforeCreate`, `afterCreate`, `beforeSave`, or `afterSave`, which are executed for each record in both cases.
 
 ### `afterRead` 
 

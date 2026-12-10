@@ -173,7 +173,7 @@ Otherwise, `useCreateMany` calls `dataProvider.create()` once for each record, i
 
 **Tip**: Data providers built with [`combineDataProviders`](./DataProviders.md#combining-data-providers) always use the fallback, even when the combined data providers implement `createMany`. The same goes for a custom data provider built with a JavaScript `Proxy` whose target has no `createMany` method.
 
-**Tip**: When using [`withLifecycleCallbacks`](./withLifecycleCallbacks.md), a data provider implementing `createMany` triggers the `beforeCreateMany` and `afterCreateMany` callbacks, while the fallback triggers the `beforeCreate` and `afterCreate` callbacks for each record. The `beforeSave` and `afterSave` callbacks are executed for each record in both cases.
+**Tip**: When using [`withLifecycleCallbacks`](./withLifecycleCallbacks.md), the `beforeCreate`, `afterCreate`, `beforeSave`, and `afterSave` callbacks are executed for each record, whether the data provider implements `createMany` or not. The `beforeCreateMany` and `afterCreateMany` callbacks are only executed when the data provider implements `createMany`.
 
 ## `mutationMode`
 

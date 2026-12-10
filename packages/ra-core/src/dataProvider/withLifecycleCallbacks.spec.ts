@@ -462,6 +462,40 @@ describe('withLifecycleCallbacks', () => {
                 meta: 'foo',
             });
         });
+        it('should update the data of each record passed to createMany', async () => {
+            const base = {
+                createMany: jest.fn(() =>
+                    Promise.resolve({ data: [{ id: 1 }, { id: 2 }] })
+                ),
+            };
+            const dataProvider = withLifecycleCallbacks(base, [
+                {
+                    resource: 'posts',
+                    beforeCreate: jest.fn(params =>
+                        Promise.resolve({
+                            ...params,
+                            data: {
+                                ...params.data,
+                                locale: params.meta.locale,
+                            },
+                        })
+                    ),
+                },
+            ]);
+
+            await dataProvider.createMany('posts', {
+                data: [{ title: 'foo' }, { title: 'bar' }],
+                meta: { locale: 'fr' },
+            });
+
+            expect(base.createMany).toHaveBeenCalledWith('posts', {
+                data: [
+                    { title: 'foo', locale: 'fr' },
+                    { title: 'bar', locale: 'fr' },
+                ],
+                meta: { locale: 'fr' },
+            });
+        });
     });
 
     describe('afterCreate', () => {
@@ -488,6 +522,39 @@ describe('withLifecycleCallbacks', () => {
 
             expect(result).toEqual({
                 data: { id: 1, title: 'foo', foo: 'bar' },
+            });
+        });
+        it('should update each record returned by createMany', async () => {
+            const base = {
+                createMany: jest.fn((resource, { data }) =>
+                    Promise.resolve({
+                        data: data.map((record, index) => ({
+                            id: index + 1,
+                            ...record,
+                        })),
+                    })
+                ),
+            };
+            const dataProvider = withLifecycleCallbacks(base, [
+                {
+                    resource: 'posts',
+                    afterCreate: jest.fn(result =>
+                        Promise.resolve({
+                            data: { ...result.data, foo: 'bar' },
+                        })
+                    ),
+                },
+            ]);
+
+            const result = await dataProvider.createMany('posts', {
+                data: [{ title: 'foo' }, { title: 'bar' }],
+            });
+
+            expect(result).toEqual({
+                data: [
+                    { id: 1, title: 'foo', foo: 'bar' },
+                    { id: 2, title: 'bar', foo: 'bar' },
+                ],
             });
         });
     });
@@ -556,7 +623,7 @@ describe('withLifecycleCallbacks', () => {
     });
 
     describe('createMany', () => {
-        it('should call the callbacks in order and skip the create callbacks', async () => {
+        it('should call the callbacks in order', async () => {
             const calls: string[] = [];
             const track = (name: string) =>
                 jest.fn(async value => {
@@ -587,16 +654,16 @@ describe('withLifecycleCallbacks', () => {
             ]);
 
             await dataProvider.createMany('posts', {
-                data: [{ title: 'foo' }, { title: 'bar' }],
+                data: [{ title: 'foo' }],
             });
 
             expect(calls).toEqual([
                 'beforeCreateMany',
-                'beforeSave',
+                'beforeCreate',
                 'beforeSave',
                 'createMany',
                 'afterCreateMany',
-                'afterSave',
+                'afterCreate',
                 'afterSave',
             ]);
         });

@@ -277,7 +277,7 @@ dataProvider.createMany('posts', {
 // }
 ```
 
-**Note**: If your data provider already has a custom `createMany` method, make sure it follows this interface. React-admin validates its response in development, and [`withLifecycleCallbacks`](./withLifecycleCallbacks.md) applies the `beforeSave` and `afterSave` callbacks to `params.data` and to the returned records.
+**Note**: If your data provider already has a custom `createMany` method, make sure it follows this interface. React-admin validates its response in development, and [`withLifecycleCallbacks`](./withLifecycleCallbacks.md) executes the `beforeCreate`, `beforeSave`, `afterCreate`, and `afterSave` callbacks for each record.
 
 ## `update`
 

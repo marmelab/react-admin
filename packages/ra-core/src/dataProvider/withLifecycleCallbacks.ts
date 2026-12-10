@@ -31,7 +31,7 @@ import {
  *
  * @typedef {Object} ResourceCallbacks
  * @property {string} resource The resource name
- * @property {AfterCreate} [afterCreate] A callback (or array of callbacks) executed after create
+ * @property {AfterCreate} [afterCreate] A callback (or array of callbacks) executed after create, and after createMany for each record
  * @property {AfterCreateMany} [afterCreateMany] A callback (or array of callbacks) executed after createMany
  * @property {AfterDelete} [afterDelete] A callback (or array of callbacks) executed after delete
  * @property {AfterDeleteMany} [afterDeleteMany] A callback (or array of callbacks) executed after deleteMany
@@ -43,7 +43,7 @@ import {
  * @property {AfterSave} [afterSave] A callback (or array of callbacks) executed after save (create, createMany, update, updateMany)
  * @property {AfterUpdate} [afterUpdate] A callback (or array of callbacks) executed after update
  * @property {AfterUpdateMany} [afterUpdateMany] A callback (or array of callbacks) executed after updateMany
- * @property {BeforeCreate} [beforeCreate] A callback (or array of callbacks) executed before create
+ * @property {BeforeCreate} [beforeCreate] A callback (or array of callbacks) executed before create, and before createMany for each record
  * @property {BeforeCreateMany} [beforeCreateMany] A callback (or array of callbacks) executed before createMany
  * @property {BeforeDelete} [beforeDelete] A callback (or array of callbacks) executed before delete
  * @property {BeforeDeleteMany} [beforeDeleteMany] A callback (or array of callbacks) executed before deleteMany
@@ -383,15 +383,22 @@ export const withLifecycleCallbacks = <T extends DataProvider = DataProvider>(
                         resource,
                     });
                     newParams.data = await Promise.all(
-                        newParams.data.map(data =>
-                            applyCallbacks({
-                                name: 'beforeSave',
-                                params: data,
+                        newParams.data.map(async data => {
+                            const createParams = await applyCallbacks({
+                                name: 'beforeCreate',
+                                params: { ...newParams, data },
                                 dataProvider,
                                 handlers,
                                 resource,
-                            })
-                        )
+                            });
+                            return applyCallbacks({
+                                name: 'beforeSave',
+                                params: createParams.data,
+                                dataProvider,
+                                handlers,
+                                resource,
+                            });
+                        })
                     );
                     let result = await dataProvider.createMany!<RecordType>(
                         resource,
@@ -405,15 +412,22 @@ export const withLifecycleCallbacks = <T extends DataProvider = DataProvider>(
                         resource,
                     });
                     result.data = await Promise.all(
-                        result.data.map(record =>
-                            applyCallbacks({
-                                name: 'afterSave',
-                                params: record,
+                        result.data.map(async record => {
+                            const createResult = await applyCallbacks({
+                                name: 'afterCreate',
+                                params: { data: record },
                                 dataProvider,
                                 handlers,
                                 resource,
-                            })
-                        )
+                            });
+                            return applyCallbacks({
+                                name: 'afterSave',
+                                params: createResult.data,
+                                dataProvider,
+                                handlers,
+                                resource,
+                            });
+                        })
                     );
 
                     return result;
