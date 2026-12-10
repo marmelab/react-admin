@@ -206,16 +206,15 @@ export const useAugmentedForm = <RecordType = any>(
     const handleSubmit = useCallback(
         async (values, event) => {
             let errors;
-            let finalValues = sanitizeEmptyValues
+            const sanitizedValues = sanitizeEmptyValues
                 ? sanitizeValues(values, record)
                 : values;
-            if (submitOnlyInputs) {
-                const { mount, array } = formRef.current.control._names;
-                finalValues = getInputValues(finalValues, record, [
-                    ...mount,
-                    ...array,
-                ]);
-            }
+            const finalValues = submitOnlyInputs
+                ? getInputValues(sanitizedValues, record, [
+                      ...formRef.current.control._names.mount,
+                      ...formRef.current.control._names.array,
+                  ])
+                : sanitizedValues;
             if (onSubmit) {
                 errors = await onSubmit(finalValues, event);
             }
