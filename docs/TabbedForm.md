@@ -687,7 +687,7 @@ const formState = useFormState(); // ❌ should deconstruct the formState
 
 ![dynamic tab label](./img/FormTab-dynamic-label.png)
 
-To achieve that, create a custom commponent that renders a `<TabbedForm.Tab>` with a dynamic `label`:
+To achieve that, create a custom component that renders a `<TabbedForm.Tab>` with a dynamic `label`:
 
 ```jsx
 const ReviewsFormTab = props => {
