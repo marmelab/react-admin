@@ -23,11 +23,17 @@ export type DataProviderMatcher = (resource: string) => DataProvider;
  */
 export const combineDataProviders = (
     dataProviderMatcher: DataProviderMatcher
-): DataProvider =>
-    new Proxy(defaultDataProvider, {
+): DataProvider => {
+    // Properties set on the combined dataProvider (e.g. supportAbortSignal)
+    // must not be written to the shared defaultDataProvider
+    const properties: Record<string | symbol, unknown> = {};
+    return new Proxy(defaultDataProvider, {
         get: (target, name) => {
             if (name === 'then') {
                 return null;
+            }
+            if (Object.prototype.hasOwnProperty.call(properties, name)) {
+                return properties[name];
             }
             return (resource, ...params) => {
                 if (typeof name === 'symbol') {
@@ -36,4 +42,9 @@ export const combineDataProviders = (
                 return dataProviderMatcher(resource)[name](resource, ...params);
             };
         },
+        set: (target, name, value) => {
+            properties[name] = value;
+            return true;
+        },
     });
+};
