@@ -3,7 +3,15 @@ title: "<ReferenceOneInputBase>"
 ---
 Use `<ReferenceOneInputBase>` in an `<EditBase>` or `<CreateBase>` view to edit one-to-one relationships, e.g. to edit the details of a book in the book edition view.
 
-This feature requires a valid is an [Enterprise Edition](https://marmelab.com/ra-enterprise/) subscription.
+## Installation
+
+```bash
+npm install --save @react-admin/ra-core-ee
+# or
+yarn add @react-admin/ra-core-ee
+```
+
+You will need an active Enterprise Edition license to use this package. Please refer to the [Enterprise Edition documentation](https://react-admin-ee.marmelab.com) for more details.
 
 ## Usage
 
@@ -239,10 +247,10 @@ For instance, to pass a custom meta:
 
 ## Limitations
 
--   `<ReferenceOneInputBase>` cannot be used inside an `<ArrayInput>` or a `<ReferenceManyInputBase>`.
--   `<ReferenceOneInputBase>` cannot have a `<ReferenceManyInputBase>` or a `<ReferenceManyToManyInputBase>` as one of its children.
--   `<ReferenceOneInputBase>` does not support server side validation.
--   `<ReferenceOneInputBase>` does not support optimistic nor undoable mutations.
+- `<ReferenceOneInputBase>` cannot be used inside an `<ArrayInput>` or a `<ReferenceManyInputBase>`.
+- `<ReferenceOneInputBase>` cannot have a `<ReferenceManyInputBase>` or a `<ReferenceManyToManyInputBase>` as one of its children.
+- `<ReferenceOneInputBase>` does not support server side validation.
+- `<ReferenceOneInputBase>` does not support optimistic nor undoable mutations.
 
 ## Changing An Item's Value Programmatically
 
