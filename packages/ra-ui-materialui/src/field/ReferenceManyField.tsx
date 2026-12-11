@@ -55,6 +55,14 @@ import { Offline } from '../Offline';
  * <ReferenceManyField filter={{ is_published: true }} reference="comments" target="post_id">
  *    ...
  * </ReferenceManyField>
+ *
+ * The `filter` prop is a permanent filter. To set initial filter values that
+ * users can change or remove, use the `filterDefaultValues` prop instead.
+ *
+ * @example
+ * <ReferenceManyField filterDefaultValues={{ is_published: true }} reference="comments" target="post_id">
+ *    ...
+ * </ReferenceManyField>
  */
 export const ReferenceManyField = <
     RecordType extends RaRecord = RaRecord,
