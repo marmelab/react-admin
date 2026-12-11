@@ -236,6 +236,54 @@ export const InputBasedValidation = () => (
     </Wrapper>
 );
 
+export const SubmitOnlyInputs = () => {
+    const [updateData, setUpdateData] = React.useState<any>();
+    const dataProvider = React.useMemo(
+        () =>
+            testDataProvider({
+                getOne: () => Promise.resolve({ data }),
+                update: (_resource, params) => {
+                    setUpdateData(params.data);
+                    return Promise.resolve({
+                        data: { ...params.previousData, ...params.data },
+                    });
+                },
+            } as any),
+        []
+    );
+    return (
+        <AdminContext
+            i18nProvider={{
+                translate: (x, options) => options?._ ?? x,
+                changeLocale: () => Promise.resolve(),
+                getLocale: () => 'en',
+            }}
+            dataProvider={dataProvider}
+            defaultTheme="light"
+        >
+            <ResourceContextProvider value="books">
+                <Edit
+                    id={1}
+                    mutationMode="pessimistic"
+                    redirect={false}
+                    sx={{ width: 600 }}
+                >
+                    <SimpleForm submitOnlyInputs>
+                        <TextInput source="title" />
+                        <TextInput source="author" />
+                    </SimpleForm>
+                </Edit>
+                <Typography variant="body2" sx={{ mt: 2 }}>
+                    Data sent to dataProvider.update():
+                </Typography>
+                <pre data-testid="update-data">
+                    {JSON.stringify(updateData, null, 2)}
+                </pre>
+            </ResourceContextProvider>
+        </AdminContext>
+    );
+};
+
 export const Controlled = () => {
     const [record, setRecord] = React.useState({} as any);
     return (

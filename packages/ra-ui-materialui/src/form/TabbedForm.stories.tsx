@@ -12,7 +12,7 @@ import { AdminContext } from '../AdminContext';
 import { Edit } from '../detail';
 import { NumberInput, TextInput } from '../input';
 import { TabbedForm } from './TabbedForm';
-import { Stack } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
 import { Route, Routes } from 'react-router';
 
 export default { title: 'ra-ui-materialui/forms/TabbedForm' };
@@ -141,6 +141,68 @@ export const Validate = () => (
         </TabbedForm>
     </Wrapper>
 );
+
+export const SubmitOnlyInputs = () => {
+    const [updateData, setUpdateData] = React.useState<any>();
+    const dataProvider = React.useMemo(
+        () =>
+            testDataProvider({
+                // @ts-ignore
+                getOne: () => Promise.resolve({ data }),
+                update: (_resource, params) => {
+                    setUpdateData(params.data);
+                    return Promise.resolve({
+                        data: { ...params.previousData, ...params.data },
+                    });
+                },
+            }),
+        []
+    );
+    return (
+        <TestMemoryRouter initialEntries={['/books/1']}>
+            <AdminContext
+                i18nProvider={{
+                    translate: (x, options) => options?._ ?? x,
+                    changeLocale: () => Promise.resolve(),
+                    getLocale: () => 'en',
+                }}
+                dataProvider={dataProvider}
+                defaultTheme="light"
+            >
+                <ResourceContextProvider value="books">
+                    <Routes>
+                        <Route
+                            path="/books/:id/*"
+                            element={
+                                <Edit
+                                    mutationMode="pessimistic"
+                                    redirect={false}
+                                    sx={{ width: 600 }}
+                                >
+                                    <TabbedForm submitOnlyInputs>
+                                        <TabbedForm.Tab label="main">
+                                            <TextInput source="title" />
+                                        </TabbedForm.Tab>
+                                        <TabbedForm.Tab label="details">
+                                            <TextInput source="author" />
+                                            <NumberInput source="year" />
+                                        </TabbedForm.Tab>
+                                    </TabbedForm>
+                                </Edit>
+                            }
+                        />
+                    </Routes>
+                    <Typography variant="body2" sx={{ mt: 2 }}>
+                        Data sent to dataProvider.update():
+                    </Typography>
+                    <pre data-testid="update-data">
+                        {JSON.stringify(updateData, null, 2)}
+                    </pre>
+                </ResourceContextProvider>
+            </AdminContext>
+        </TestMemoryRouter>
+    );
+};
 
 const zodSchema = z.object({
     title: z.string().min(5),

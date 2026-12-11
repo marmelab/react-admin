@@ -120,6 +120,7 @@ const sanitizeRestProps = ({
     shouldFocusError,
     shouldUnregister,
     shouldUseNativeValidation,
+    submitOnlyInputs,
     warnWhenUnsavedChanges,
     ...props
 }: SimpleFormProps) => props;

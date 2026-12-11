@@ -20,7 +20,11 @@ import { AdminContext } from '../AdminContext';
 import { TabbedForm } from './TabbedForm';
 import { TabbedFormClasses } from './TabbedFormView';
 import { TextInput } from '../input';
-import { EncodedPaths, MultipleTabs } from './TabbedForm.stories';
+import {
+    EncodedPaths,
+    MultipleTabs,
+    SubmitOnlyInputs,
+} from './TabbedForm.stories';
 import { TabbedFormTabs } from './TabbedFormTabs';
 
 describe('<TabbedForm />', () => {
@@ -49,6 +53,23 @@ describe('<TabbedForm />', () => {
         expect(tabs.length).toEqual(2);
         const titleInput = await screen.findByLabelText('Title');
         expect(titleInput).toBeVisible();
+    });
+
+    it('should send the values of the inputs of all tabs to the dataProvider when using submitOnlyInputs', async () => {
+        render(<SubmitOnlyInputs />);
+        fireEvent.change(await screen.findByLabelText('Title'), {
+            target: { value: 'Anna Karenina' },
+        });
+        fireEvent.click(screen.getByLabelText('ra.action.save'));
+        await waitFor(() =>
+            expect(
+                JSON.parse(screen.getByTestId('update-data').textContent!)
+            ).toEqual({
+                title: 'Anna Karenina',
+                author: 'Leo Tolstoy',
+                year: 1869,
+            })
+        );
     });
 
     it('should set the style of an inactive Tab button with errors', async () => {
