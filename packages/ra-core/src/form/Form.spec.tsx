@@ -18,6 +18,7 @@ import {
     InputLevelValidation,
     ZodResolver,
     SanitizeEmptyValues,
+    SubmitOnlyInputs,
     NullValue,
     InNonDataRouter,
     ServerSideValidation,
@@ -777,6 +778,79 @@ describe('Form', () => {
                     '{\n  "id": 1,\n  "field1": null,\n  "field6": null,\n  "field11": null,\n  "field16": null\n}'
                 )
             );
+        });
+    });
+
+    describe('submitOnlyInputs', () => {
+        const expectSubmittedData = (expected: any) =>
+            waitFor(() =>
+                expect(
+                    JSON.parse(screen.getByTestId('result').textContent!)
+                ).toEqual(expected)
+            );
+
+        it('should not submit the record properties that have no input', async () => {
+            render(<SubmitOnlyInputs />);
+            fireEvent.change(screen.getByLabelText('title'), {
+                target: { value: 'Anna Karenina' },
+            });
+            fireEvent.click(screen.getByText('Submit'));
+            await expectSubmittedData({
+                status: 'draft',
+                title: 'Anna Karenina',
+                author: { first_name: 'Leo', last_name: 'Tolstoy' },
+            });
+        });
+
+        it('should submit the values changed without input', async () => {
+            render(<SubmitOnlyInputs />);
+            fireEvent.click(screen.getByText('Set language to Russian'));
+            fireEvent.click(screen.getByText('Submit'));
+            await expectSubmittedData({
+                status: 'draft',
+                title: 'War and Peace',
+                author: { first_name: 'Leo', last_name: 'Tolstoy' },
+                language: 'Russian',
+            });
+        });
+
+        it('should submit all the values when the record has no id', async () => {
+            render(
+                <SubmitOnlyInputs
+                    record={{
+                        title: 'War and Peace',
+                        author: { first_name: 'Leo', last_name: 'Tolstoy' },
+                        language: 'English',
+                    }}
+                />
+            );
+            fireEvent.change(screen.getByLabelText('title'), {
+                target: { value: 'Anna Karenina' },
+            });
+            fireEvent.click(screen.getByText('Submit'));
+            await expectSubmittedData({
+                status: 'draft',
+                title: 'Anna Karenina',
+                author: { first_name: 'Leo', last_name: 'Tolstoy' },
+                language: 'English',
+            });
+        });
+
+        it('should submit the entire record by default', async () => {
+            render(<SubmitOnlyInputs submitOnlyInputs={false} />);
+            fireEvent.change(screen.getByLabelText('title'), {
+                target: { value: 'Anna Karenina' },
+            });
+            fireEvent.click(screen.getByText('Submit'));
+            await expectSubmittedData({
+                status: 'draft',
+                id: 1,
+                title: 'Anna Karenina',
+                author: { first_name: 'Leo', last_name: 'Tolstoy' },
+                year: 1869,
+                language: 'English',
+                created_at: '2025-03-12T08:15:00.000Z',
+            });
         });
     });
 
