@@ -30,7 +30,6 @@ import {
 import { setSubmissionErrors } from './validation/setSubmissionErrors';
 import { useNotifyIsFormInvalid } from './validation/useNotifyIsFormInvalid';
 import { sanitizeEmptyValues as sanitizeValues } from './sanitizeEmptyValues';
-import { getInputValues } from './getInputValues';
 import {
     getRecordFromLocation,
     useRecordFromLocation,
@@ -45,7 +44,6 @@ import { ignoreValuesWithoutInput } from './ignoreValuesWithoutInput';
  * - form initialization based on RecordContext
  * - validation based on a validate function
  * - sanitization of empty values
- * - removal of the record properties that have no input
  * - notification on invalid form
  * - stop form submission event propagation
  */
@@ -61,7 +59,6 @@ export const useAugmentedForm = <RecordType = any>(
         reValidateMode = 'onChange',
         onSubmit,
         sanitizeEmptyValues,
-        submitOnlyInputs,
         validate,
         disableInvalidFormNotification,
         allowedLocationFields,
@@ -206,15 +203,9 @@ export const useAugmentedForm = <RecordType = any>(
     const handleSubmit = useCallback(
         async (values, event) => {
             let errors;
-            const sanitizedValues = sanitizeEmptyValues
+            const finalValues = sanitizeEmptyValues
                 ? sanitizeValues(values, record)
                 : values;
-            const finalValues = submitOnlyInputs
-                ? getInputValues(sanitizedValues, record, [
-                      ...formRef.current.control._names.mount,
-                      ...formRef.current.control._names.array,
-                  ])
-                : sanitizedValues;
             if (onSubmit) {
                 errors = await onSubmit(finalValues, event);
             }
@@ -225,7 +216,7 @@ export const useAugmentedForm = <RecordType = any>(
                 setSubmissionErrors(errors, formRef.current.setError);
             }
         },
-        [onSubmit, saveContext, sanitizeEmptyValues, submitOnlyInputs, record]
+        [onSubmit, saveContext, sanitizeEmptyValues, record]
     );
 
     const formHandleSubmit = useCallback(
@@ -272,7 +263,6 @@ export interface UseFormOwnProps<RecordType = any> {
     record?: Partial<RaRecord>;
     onSubmit?: SubmitHandler<FieldValues> | SaveHandler<RecordType>;
     sanitizeEmptyValues?: boolean;
-    submitOnlyInputs?: boolean;
     disableInvalidFormNotification?: boolean;
     allowedLocationFields?: string[];
     disablePrefillFromLocation?: boolean;
