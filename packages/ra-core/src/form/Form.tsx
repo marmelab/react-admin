@@ -144,5 +144,6 @@ export interface FormOwnProps<RecordType = any> {
     onSubmit?: SubmitHandler<FieldValues> | SaveHandler<RecordType>;
     warnWhenUnsavedChanges?: boolean;
     sanitizeEmptyValues?: boolean;
+    submitOnlyInputs?: boolean;
     disableInvalidFormNotification?: boolean;
 }

@@ -1,12 +1,16 @@
 import * as React from 'react';
 import expect from 'expect';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ResourceContextProvider, testDataProvider } from 'ra-core';
 
 import { AdminContext } from '../AdminContext';
 import { SimpleForm } from './SimpleForm';
 import { TextInput } from '../input';
-import { GlobalValidation, InputBasedValidation } from './SimpleForm.stories';
+import {
+    GlobalValidation,
+    InputBasedValidation,
+    SubmitOnlyInputs,
+} from './SimpleForm.stories';
 
 describe('<SimpleForm />', () => {
     it('should embed a form with given component children', () => {
@@ -40,6 +44,21 @@ describe('<SimpleForm />', () => {
             </AdminContext>
         );
         expect(screen.queryByLabelText('ra.action.save')).not.toBeNull();
+    });
+
+    describe('submitOnlyInputs', () => {
+        it('should not send the record properties that have no input to the dataProvider', async () => {
+            render(<SubmitOnlyInputs />);
+            fireEvent.change(await screen.findByLabelText('Title'), {
+                target: { value: 'Anna Karenina' },
+            });
+            fireEvent.click(screen.getByLabelText('ra.action.save'));
+            await waitFor(() =>
+                expect(
+                    JSON.parse(screen.getByTestId('update-data').textContent!)
+                ).toEqual({ title: 'Anna Karenina', author: 'Leo Tolstoy' })
+            );
+        });
     });
 
     describe('validation', () => {

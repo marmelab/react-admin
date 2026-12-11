@@ -2,6 +2,7 @@ import * as React from 'react';
 import {
     useController,
     UseControllerProps,
+    useFormContext,
     useFormState,
 } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -168,6 +169,64 @@ export const SanitizeEmptyValues = () => {
             </pre>
         </CoreAdminContext>
     );
+};
+
+const SetLanguageButton = () => {
+    const { setValue } = useFormContext();
+    return (
+        <button
+            type="button"
+            onClick={() =>
+                setValue('language', 'Russian', { shouldDirty: true })
+            }
+        >
+            Set language to Russian
+        </button>
+    );
+};
+
+export const SubmitOnlyInputs = ({
+    record = {
+        id: 1,
+        title: 'War and Peace',
+        author: { first_name: 'Leo', last_name: 'Tolstoy' },
+        year: 1869,
+        language: 'English',
+        created_at: '2025-03-12T08:15:00.000Z',
+    },
+    submitOnlyInputs = true,
+}: {
+    record?: Partial<RaRecord>;
+    submitOnlyInputs?: boolean;
+}) => {
+    const [submittedData, setSubmittedData] = React.useState<any>();
+    return (
+        <CoreAdminContext>
+            <Form
+                onSubmit={data => setSubmittedData(data)}
+                record={record}
+                defaultValues={{ status: 'draft' }}
+                submitOnlyInputs={submitOnlyInputs}
+            >
+                <Input source="title" />
+                <Input source="author.first_name" />
+                <SetLanguageButton />
+                <button type="submit">Submit</button>
+            </Form>
+            <pre data-testid="result">
+                {JSON.stringify(submittedData, null, 2)}
+            </pre>
+        </CoreAdminContext>
+    );
+};
+
+SubmitOnlyInputs.args = {
+    submitOnlyInputs: true,
+};
+
+SubmitOnlyInputs.argTypes = {
+    submitOnlyInputs: { control: 'boolean' },
+    record: { control: false },
 };
 
 export const NullValue = () => {

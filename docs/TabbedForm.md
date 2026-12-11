@@ -89,6 +89,7 @@ Here are all the props you can set on the `<TabbedForm>` component:
 | `noValidate`              | Optional | `boolean`          | -       | Set to `true` to disable the browser's default validation. |
 | `onSubmit`                | Optional | `function`         | `save`  | A callback to call when the form is submitted.             |
 | `sanitize EmptyValues`    | Optional | `boolean`          | -       | Set to `true` to remove empty values from the form state.  |
+| `submitOnlyInputs`        | Optional | `boolean`          | -       | Set to `true` to submit only the values of the inputs when editing a record. |
 | `sx`                      | Optional | `object`           | -       | Custom styles                                              |
 | `toolbar`                 | Optional | `element`          | -       | The toolbar component.                                     |
 | `validate`                | Optional | `function`         | -       | A function to validate the form values.                    |
@@ -266,6 +267,74 @@ For the previous example, the data sent to the `dataProvider` will be:
 **Note** Even with `sanitizeEmptyValues` set to `true`, deeply nested fields won't be set to `null` nor removed. If you need to sanitize those fields, use [the `transform` prop](./Edit.md#transform) of `<Edit>` or `<Create>` components.
 
 If you need a more fine-grained control over the sanitization, you can use [the `transform` prop](./Edit.md#transform) of `<Edit>` or `<Create>` components, or [the `parse` prop](./Inputs.md#parse) of individual inputs.
+
+## `submitOnlyInputs`
+
+By default, an edition form submits the entire record: the values of its inputs, and the record properties that have no input (the `id`, the creation date, the computed properties, etc.).
+
+For instance, consider the following form, used to edit the record `{ id: 123, title: 'Hello', body: 'Lorem ipsum', views: 10, created_at: '2026-01-01' }`:
+
+```jsx
+const PostEdit = () => (
+    <Edit>
+        <TabbedForm>
+            <TabbedForm.Tab label="summary">
+                <TextInput source="title" />
+                <TextInput source="body" />
+            </TabbedForm.Tab>
+        </TabbedForm>
+    </Edit>
+);
+```
+
+When the user changes the title, the data sent to `dataProvider.update()` is:
+
+```jsx
+{
+    id: 123,
+    title: 'Hello, world!',
+    body: 'Lorem ipsum',
+    views: 10,
+    created_at: '2026-01-01',
+}
+```
+
+This can be a problem if your API rejects the properties that it considers read-only, or if it checks permissions for each property.
+
+Set the `submitOnlyInputs` prop to remove from the submitted data the record properties that the form doesn't edit:
+
+```jsx
+const PostEdit = () => (
+    <Edit>
+        <TabbedForm submitOnlyInputs>
+            <TabbedForm.Tab label="summary">
+                <TextInput source="title" />
+                <TextInput source="body" />
+            </TabbedForm.Tab>
+        </TabbedForm>
+    </Edit>
+);
+```
+
+For the previous example, the data sent to the `dataProvider` will be:
+
+```jsx
+{
+    title: 'Hello, world!',
+    body: 'Lorem ipsum',
+}
+```
+
+With `submitOnlyInputs`, the form submits:
+
+- the value of each input, even when the user didn't change it,
+- the values that differ from the record, e.g. the form [`defaultValues`](#defaultvalues) or the values changed with react-hook-form's `setValue()`.
+
+**Tip**: `submitOnlyInputs` works on the top-level properties of the record. If the form only contains an input for `author.name`, it submits the entire `author` object. The same goes for the arrays edited with [`<ArrayInput>`](./ArrayInput.md).
+
+**Note**: `submitOnlyInputs` only affects the forms editing an existing record, i.e. a record with an `id`. Creation forms always submit all their values.
+
+**Note**: Your `dataProvider.update()` method must support partial updates to use this prop. If your API replaces the entire record with the data it receives (as many APIs do on an HTTP `PUT`), it would erase the properties that the form doesn't submit.
 
 ## `syncWithLocation`
 
