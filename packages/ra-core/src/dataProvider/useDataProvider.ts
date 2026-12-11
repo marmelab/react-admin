@@ -75,7 +75,12 @@ import { populateQueryCache } from './populateQueryCache';
  * }
  */
 
-const arrayReturnTypes = ['getList', 'getMany', 'getManyReference'];
+const arrayReturnTypes = [
+    'getList',
+    'getMany',
+    'getManyReference',
+    'createMany',
+];
 
 export const useDataProvider = <
     TDataProvider extends DataProvider = DataProvider,
@@ -94,6 +99,10 @@ export const useDataProvider = <
                 }
                 if (name === 'supportAbortSignal') {
                     return dataProvider.supportAbortSignal;
+                }
+                // createMany is optional: let callers detect that it is missing
+                if (name === 'createMany' && !dataProvider.createMany) {
+                    return;
                 }
                 return (...args) => {
                     const type = name.toString();

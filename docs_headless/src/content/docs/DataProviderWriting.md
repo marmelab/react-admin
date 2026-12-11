@@ -36,6 +36,8 @@ const dataProvider = {
 }
 ```
 
+A data provider can also implement the optional [`createMany`](#createmany) method to create several records in a single call.
+
 To call the data provider, ra-core combines a *method* (e.g. `getOne`), a *resource* (e.g. 'posts') and a set of *parameters*.
 
 **Tip**: In comparison, HTTP requests require a *verb* (e.g. 'GET'), an *url* (e.g. 'http://myapi.com/posts'), a list of *headers* (like `Content-Type`) and a *body*.
@@ -235,6 +237,44 @@ dataProvider.create('posts', { data: { title: "hello, world" } })
 //     data: { id: 450, title: "hello, world" }
 // }
 ```
+
+## `createMany`
+
+Ra-core calls `dataProvider.createMany()` to create several records at once.
+
+This method is optional. If the data provider doesn't implement it, [`useCreateMany`](./useCreateMany.md) calls `dataProvider.create()` once for each record instead. Implement `createMany` if your API can create several records in a single call.
+
+**Interface**
+
+```tsx
+interface CreateManyParams {
+    data: Partial<Record>[];
+    meta?: any;
+}
+
+interface CreateManyResult {
+    data: Record[];
+}
+function createMany(resource: string, params: CreateManyParams): Promise<CreateManyResult>
+```
+
+**Example**
+
+```jsx
+// create two posts
+dataProvider.createMany('posts', {
+    data: [{ title: "hello, world" }, { title: "foo bar" }],
+})
+.then(response => console.log(response));
+// {
+//     data: [
+//         { id: 450, title: "hello, world" },
+//         { id: 451, title: "foo bar" },
+//     ]
+// }
+```
+
+**Note**: If your data provider already has a custom `createMany` method, make sure it follows this interface. Ra-core validates its response in development, and [`withLifecycleCallbacks`](./withLifecycleCallbacks.md) executes the `beforeCreate`, `beforeSave`, `afterCreate`, and `afterSave` callbacks for each record.
 
 ## `update`
 

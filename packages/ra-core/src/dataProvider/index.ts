@@ -21,6 +21,7 @@ export * from './useGetManyAggregate';
 export * from './useGetManyReference';
 export * from './useGetRecordId';
 export * from './useCreate';
+export * from './useCreateMany';
 export * from './useUpdate';
 export * from './useUpdateMany';
 export * from './useDelete';

@@ -74,6 +74,7 @@ export default defineConfig({
                         'dataproviderwriting',
                         'fetchjson',
                         'usecreate',
+                        'usecreatemany',
                         'usedataprovider',
                         'usedelete',
                         'usedeletemany',

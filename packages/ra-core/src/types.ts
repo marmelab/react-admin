@@ -134,6 +134,14 @@ export type DataProvider<ResourceType extends string = string> = {
         params: CreateParams
     ) => Promise<CreateResult<ResultRecordType>>;
 
+    createMany?: <
+        RecordType extends Omit<RaRecord, 'id'> = any,
+        ResultRecordType extends RaRecord = RecordType & { id: Identifier },
+    >(
+        resource: ResourceType,
+        params: CreateManyParams
+    ) => Promise<CreateManyResult<ResultRecordType>>;
+
     delete: <RecordType extends RaRecord = any>(
         resource: ResourceType,
         params: DeleteParams<RecordType>
@@ -242,6 +250,15 @@ export interface CreateResult<RecordType extends RaRecord = any> {
     meta?: any;
 }
 
+export interface CreateManyParams<T = any> {
+    data: Partial<T>[];
+    meta?: any;
+}
+export interface CreateManyResult<RecordType extends RaRecord = any> {
+    data: RecordType[];
+    meta?: any;
+}
+
 export interface DeleteParams<RecordType extends RaRecord = any> {
     id: RecordType['id'];
     previousData?: RecordType;
@@ -263,6 +280,7 @@ export interface DeleteManyResult<RecordType extends RaRecord = any> {
 
 export type DataProviderResult<RecordType extends RaRecord = any> =
     | CreateResult<RecordType>
+    | CreateManyResult<RecordType>
     | DeleteResult<RecordType>
     | DeleteManyResult
     | GetListResult<RecordType>

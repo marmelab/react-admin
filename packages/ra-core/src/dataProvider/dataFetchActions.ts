@@ -13,6 +13,7 @@ export const fetchActionsWithArrayOfIdentifiedRecordsResponse = [
     'getList',
     'getMany',
     'getManyReference',
+    'createMany',
 ];
 export const fetchActionsWithArrayOfRecordsResponse = [
     ...fetchActionsWithArrayOfIdentifiedRecordsResponse,
