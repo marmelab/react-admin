@@ -34,7 +34,7 @@ export default App;
 
 ### defaultData
 
-By default, the data provider starts with no resource. To set default data if the IndexedDB is empty, pass a JSON object as the `defaultData` argument:
+By default, the data provider starts with no resource. To set default data for the resources that have no data in IndexedDB yet, pass a JSON object as the `defaultData` argument:
 
 ```js
 const dataProvider = localForageDataProvider({
