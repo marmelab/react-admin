@@ -1082,6 +1082,8 @@ Built-in stores are:
 - `memoryStore`: stores data in memory
 - `localStorageStore`: stores data in `localStorage`
 
+You can also write your own store. Check the [Writing a custom store](./Store.md#writing-a-custom-store) section for details.
+
 For instance, you can store the user preferences in memory, e.g. for tests, or for apps that should not persist user data between sessions:
 
 ```tsx
