@@ -6,7 +6,15 @@ Use `<ReferenceManyInputBase>` in an edition or creation views to edit one-to-ma
 
 `<ReferenceManyInputBase>` fetches the related records, and renders them in a sub-form. When users add, remove of update related records, the `<ReferenceManyInputBase>` component stores these changes locally. When the users actually submit the form, `<ReferenceManyInputBase>` computes a diff with the existing relationship, and sends the related changes (additions, deletions, and updates) to the server.
 
-This feature requires a valid is an [Enterprise Edition](https://marmelab.com/ra-enterprise/) subscription.
+## Installation
+
+```bash
+npm install --save @react-admin/ra-core-ee
+# or
+yarn add @react-admin/ra-core-ee
+```
+
+You will need an active Enterprise Edition license to use this package. Please refer to the [Enterprise Edition documentation](https://react-admin-ee.marmelab.com) for more details.
 
 ## Usage
 
@@ -244,13 +252,12 @@ const ProductEdit = () => (
 
 ## Limitations
 
--   `<ReferenceManyInputBase>` cannot be used inside an `<ArrayInputBase>` or a `<ReferenceOneInputBase>`.
--   `<ReferenceManyInputBase>` cannot be used with `undoable` mutations in a `<CreateBase>` view.
--   `<ReferenceManyInputBase>` cannot have a `<ReferenceOneInputBase>` or a `<ReferenceManyToManyInputBase>` as one of its children.
--   `<ReferenceManyInputBase>` does not support server side validation.
+- `<ReferenceManyInputBase>` cannot be used inside an `<ArrayInputBase>` or a `<ReferenceOneInputBase>`.
+- `<ReferenceManyInputBase>` cannot be used with `undoable` mutations in a `<CreateBase>` view.
+- `<ReferenceManyInputBase>` cannot have a `<ReferenceOneInputBase>` or a `<ReferenceManyToManyInputBase>` as one of its children.
+- `<ReferenceManyInputBase>` does not support server side validation.
 
 ## Changing An Item's Value Programmatically
-
 
 You can leverage `react-hook-form`'s [`setValue`](https://react-hook-form.com/docs/useform/setvalue) method to change an item's value programmatically.
 

@@ -58,7 +58,8 @@ Additional props are passed to [the `useForm` hook](https://react-hook-form.com/
 `<SimpleForm>` renders its children (usually Input components) row by row. It uses a [Material UI `<Stack>`](https://mui.com/material-ui/react-stack/).
 
 ```jsx
-import { Create, SimpleForm, TextInput, RichTextInput, NumberInput } from 'react-admin';
+import { Create, SimpleForm, TextInput, NumberInput } from 'react-admin';
+import { RichTextInput } from 'ra-input-rich-text';
 
 export const PostCreate = () => (
     <Create>
@@ -653,8 +654,9 @@ By default, `<SimpleForm>` updates the current record (via `dataProvider.update(
 
 ```diff
 // in src/posts/PostCreate.js
--import { Create, SimpleForm, TextInput, RichTextInput, NumberInput } from 'react-admin';
-+import { Create, TextInput, RichTextInput, NumberInput } from 'react-admin';
+-import { Create, SimpleForm, TextInput, NumberInput } from 'react-admin';
++import { Create, TextInput, NumberInput } from 'react-admin';
+ import { RichTextInput } from 'ra-input-rich-text';
 +import { SimpleFormWithRevision } from "@react-admin/ra-history";
 
 export const PostCreate = () => (
@@ -758,7 +760,8 @@ export default OrderEdit;
 `<SimpleForm>` renders its children in a Material UI `<Stack>`, and renders a toolbar with a `<SaveButton>`. If you want to build a custom form layout, you can use [the `<Form>` component](./Form.md) instead.
 
 ```jsx
-import { Create, Form, TextInput, RichTextInput, SaveButton } from 'react-admin';
+import { Create, Form, TextInput, SaveButton } from 'react-admin';
+import { RichTextInput } from 'ra-input-rich-text';
 import { Grid } from '@mui/material';
 
 export const PostCreate = () => (

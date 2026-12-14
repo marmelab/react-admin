@@ -165,6 +165,69 @@ describe('<DateField />', () => {
         });
     });
 
+    describe('date strings without time', () => {
+        afterEach(() => {
+            jest.restoreAllMocks();
+        });
+
+        it('should format them in UTC to avoid showing the previous day in negative time zones', () => {
+            const toLocaleDateString = jest.spyOn(
+                Date.prototype,
+                'toLocaleDateString'
+            );
+            render(
+                <DateField
+                    record={{ id: 123, foo: '2017-04-23' }}
+                    source="foo"
+                    locales="en-US"
+                />
+            );
+            expect(toLocaleDateString).toHaveBeenCalledWith('en-US', {
+                timeZone: 'UTC',
+            });
+        });
+
+        it('should format them in UTC when options are passed', () => {
+            const toLocaleDateString = jest.spyOn(
+                Date.prototype,
+                'toLocaleDateString'
+            );
+            render(
+                <DateField
+                    record={{ id: 123, foo: '2017-04-23' }}
+                    source="foo"
+                    locales="en-US"
+                    options={{ year: 'numeric', month: 'long', day: 'numeric' }}
+                />
+            );
+            expect(toLocaleDateString).toHaveBeenCalledWith('en-US', {
+                timeZone: 'UTC',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+            });
+            expect(screen.queryByText('April 23, 2017')).not.toBeNull();
+        });
+
+        it('should let the options override the time zone', () => {
+            const toLocaleDateString = jest.spyOn(
+                Date.prototype,
+                'toLocaleDateString'
+            );
+            render(
+                <DateField
+                    record={{ id: 123, foo: '2017-04-23' }}
+                    source="foo"
+                    locales="en-US"
+                    options={{ timeZone: 'America/New_York' }}
+                />
+            );
+            expect(toLocaleDateString).toHaveBeenCalledWith('en-US', {
+                timeZone: 'America/New_York',
+            });
+        });
+    });
+
     describe('locales', () => {
         it('should use the locales props as an argument to toLocaleString', () => {
             const { queryByText } = render(

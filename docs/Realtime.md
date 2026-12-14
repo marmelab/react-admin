@@ -60,7 +60,7 @@ For instance, include a `<ListLiveUpdate>` within a `<List>` to have a list refr
 import {
     List,
     DataTable,
-    Datefield,
+    DateField,
 } from 'react-admin';
 +import { ListLiveUpdate } from '@react-admin/ra-realtime';
 
@@ -305,7 +305,7 @@ yarn add @react-admin/ra-realtime
 
 You will need a data provider that supports real-time subscriptions. Check out the [Data Provider Requirements](./RealtimeDataProvider.md) section for more information.
 
-## I18N
+### I18N
 
 This module uses specific translations for displaying notifications. As for all translations in react-admin, it's possible to customize the messages.
 
@@ -324,7 +324,7 @@ import {
     RaRealTimeTranslationMessages,
 } from '@react-admin/ra-realtime';
 
-/* TranslationMessages extends the defaut translation
+/* TranslationMessages extends the default translation
  * Type from react-admin (BaseTranslationMessages)
  * and the ra-realtime translation Type (RaRealTimeTranslationMessages)
  */

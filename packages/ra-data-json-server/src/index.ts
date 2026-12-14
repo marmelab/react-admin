@@ -102,7 +102,7 @@ export default (apiUrl, httpClient = fetchUtils.fetchJson): DataProvider => ({
     getOne: async (resource, params) => {
         let url = `${apiUrl}/${resource}/${encodeId(params.id)}`;
         if (params?.meta?.embed) {
-            url += `?_embed=${params.meta.embed}`;
+            url += `?${stringify({ _embed: params.meta.embed })}`;
         }
         const { json } = await httpClient(url, { signal: params?.signal });
         return { data: json };

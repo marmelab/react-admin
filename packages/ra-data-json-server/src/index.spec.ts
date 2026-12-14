@@ -20,6 +20,39 @@ describe('Data JSON Server Client', () => {
                 expect.any(Object)
             );
         });
+
+        it('should embed a single resource', async () => {
+            const httpClient = jest.fn().mockResolvedValue({ json: { id: 1 } });
+            const client = jsonServerClient(
+                'http://localhost:3000',
+                httpClient
+            );
+
+            await client.getOne('posts', { id: 1, meta: { embed: 'author' } });
+
+            expect(httpClient).toHaveBeenCalledWith(
+                'http://localhost:3000/posts/1?_embed=author',
+                expect.any(Object)
+            );
+        });
+
+        it('should send one _embed parameter per embedded resource', async () => {
+            const httpClient = jest.fn().mockResolvedValue({ json: { id: 1 } });
+            const client = jsonServerClient(
+                'http://localhost:3000',
+                httpClient
+            );
+
+            await client.getOne('posts', {
+                id: 1,
+                meta: { embed: ['author', 'comments'] },
+            });
+
+            expect(httpClient).toHaveBeenCalledWith(
+                'http://localhost:3000/posts/1?_embed=author&_embed=comments',
+                expect.any(Object)
+            );
+        });
     });
     describe('update', () => {
         it('should escape id in path', async () => {

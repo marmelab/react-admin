@@ -6,7 +6,68 @@ This component allows adding or removing relationships between two resources sha
 
 **Note**: The `<ReferenceManyToManyInputBase>` cannot currently display multiple records with the same id from the end reference resource even though they might have different properties in the associative table.
 
-This feature requires a valid is an [Enterprise Edition](https://marmelab.com/ra-enterprise/) subscription.
+## Installation
+
+```bash
+npm install --save @react-admin/ra-core-ee
+# or
+yarn add @react-admin/ra-core-ee
+```
+
+You will need an active Enterprise Edition license to use this package. Please refer to the [Enterprise Edition documentation](https://react-admin-ee.marmelab.com) for more details.
+
+### I18N
+
+This component uses specific translations for displaying notifications. As for all translations in react-admin, it's possible to customize the messages.
+
+To create your own translations, you can use the TypeScript types to see the structure and see which keys are overridable.
+
+Here is an example of how to customize translations in your app:
+
+```tsx
+import polyglotI18nProvider from 'ra-i18n-polyglot';
+import englishMessages from 'ra-language-english';
+import frenchMessages from 'ra-language-french';
+import {
+    raRelationshipsLanguageEnglish,
+    raRelationshipsLanguageFrench,
+    type RaRelationshipsTranslationMessages,
+} from '@react-admin/ra-core-ee';
+import { CoreAdmin, mergeTranslations, type TranslationMessages as BaseTranslationMessages } from 'ra-core';
+
+/* TranslationMessages extends the default translation
+ * Type from ra-core (BaseTranslationMessages)
+ * and the ra-Relationships translation Type (RaRelationshipsTranslationMessages)
+ */
+interface TranslationMessages
+    extends RaRelationshipsTranslationMessages,
+        BaseTranslationMessages {}
+
+const customEnglishMessages: TranslationMessages = mergeTranslations(
+    englishMessages,
+    raRelationshipsLanguageEnglish, 
+    {
+        'ra-relationships': {
+            referenceManyToManyInput: {
+                saveError: 'Server error: your changes were not completely saved',
+            },
+        },
+    }
+);
+
+const i18nCustomProvider = polyglotI18nProvider(locale => {
+    if (locale === 'fr') {
+        return mergeTranslations(frenchMessages, raRelationshipsLanguageFrench);
+    }
+    return customEnglishMessages;
+}, 'en');
+
+export const MyApp = () => (
+    <CoreAdmin i18nProvider={i18nCustomProvider}>
+        ...
+    </CoreAdmin>
+);
+```
 
 ## Usage
 
@@ -113,7 +174,7 @@ const BandEdit = () => (
 
 ## `children`
 
-`<ReferenceManyToManyInputBase>` expects an _select_ component as child, i.e. a component working inside a `ChoiceContext`. 
+`<ReferenceManyToManyInputBase>` expects an _select_ component as child, i.e. a component working inside a `ChoiceContext`.
 
 ```tsx
 import { EditBase, Form, ReferenceInputBase, required } from 'ra-core';
@@ -344,16 +405,16 @@ You can specify the columns to use in the associative using the `using` prop.
 
 ## Limitations
 
--   `<ReferenceManyToManyInputBase>` cannot be used inside an `<ArrayInputBase>`, a `<ReferenceOneInputBase>` or a `<ReferenceManyInputBase>`.
--   `<ReferenceManyToManyInputBase>` does not support server side validation.
+- `<ReferenceManyToManyInputBase>` cannot be used inside an `<ArrayInputBase>`, a `<ReferenceOneInputBase>` or a `<ReferenceManyInputBase>`.
+- `<ReferenceManyToManyInputBase>` does not support server side validation.
 
 ## `dataProvider` Calls
 
 When rendered, `<ReferenceManyToManyInputBase>` fetches the `dataProvider` three times in a row:
 
--   once to get the records of the associative resource (`performances` in this case), using a `getManyReference()` call
--   once to get the records of the reference resource (`venues` in this case), using a `getMany()` call.
--   once to get the possible values of the reference resource (`venues` in this case) to show as suggestions in the input, using a `getList()` call
+- once to get the records of the associative resource (`performances` in this case), using a `getManyReference()` call
+- once to get the records of the reference resource (`venues` in this case), using a `getMany()` call.
+- once to get the possible values of the reference resource (`venues` in this case) to show as suggestions in the input, using a `getList()` call
 
 For instance, if the user edits the band of id `123`, `<ReferenceManyToManyInputBase>` first issues the following query to the `dataProvider`:
 
@@ -436,57 +497,4 @@ dataProvider.create('performances', {
 dataProvider.create('performances', {
     data: { band_id: 123, venue_id: 3 },
 });
-```
-
-## I18N
-
-This component uses specific translations for displaying notifications. As for all translations in react-admin, it's possible to customize the messages.
-
-To create your own translations, you can use the TypeScript types to see the structure and see which keys are overridable.
-
-Here is an example of how to customize translations in your app:
-
-```tsx
-import polyglotI18nProvider from 'ra-i18n-polyglot';
-import englishMessages from 'ra-language-english';
-import frenchMessages from 'ra-language-french';
-import {
-    raRelationshipsLanguageEnglish,
-    raRelationshipsLanguageFrench,
-    type RaRelationshipsTranslationMessages,
-} from '@react-admin/ra-core-ee';
-import { CoreAdmin, mergeTranslations, type TranslationMessages as BaseTranslationMessages } from 'ra-core';
-
-/* TranslationMessages extends the default translation
- * Type from ra-core (BaseTranslationMessages)
- * and the ra-Relationships translation Type (RaRelationshipsTranslationMessages)
- */
-interface TranslationMessages
-    extends RaRelationshipsTranslationMessages,
-        BaseTranslationMessages {}
-
-const customEnglishMessages: TranslationMessages = mergeTranslations(
-    englishMessages,
-    raRelationshipsLanguageEnglish, 
-    {
-        'ra-relationships': {
-            referenceManyToManyInput: {
-                saveError: 'Server error: your changes were not completely saved',
-            },
-        },
-    }
-);
-
-const i18nCustomProvider = polyglotI18nProvider(locale => {
-    if (locale === 'fr') {
-        return mergeTranslations(frenchMessages, raRelationshipsLanguageFrench);
-    }
-    return customEnglishMessages;
-}, 'en');
-
-export const MyApp = () => (
-    <CoreAdmin i18nProvider={i18nCustomProvider}>
-        ...
-    </CoreAdmin>
-);
 ```

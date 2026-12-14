@@ -23,7 +23,7 @@ yarn add @react-admin/ra-core-ee
 
 This package supports various realtime infrastructures ([Mercure](https://mercure.rocks/), [API Platform](https://api-platform.com/docs/admin/real-time-mercure/#real-time-updates-with-mercure), [supabase](https://supabase.com/), [Socket.IO](https://socket.io/), [Ably](https://ably.com/), and many more) thanks to the same _adapter_ approach as for CRUD methods. In fact, the `dataProvider` is used to implement the realtime communication (see the [Data Provider Requirements](#data-provider-requirements) section for more information).
 
-## I18N
+### I18N
 
 The realtime features use specific translation messages (for notifications, buttons, dialogs, etc.). `@react-admin/ra-core-ee` provides English and French translations for these messages. Use `getEnglishTranslations` and `getFrenchTranslations` to add them to your [`i18nProvider`](./TranslationSetup.md):
 
@@ -254,18 +254,177 @@ export const NewMessageForm = () => {
 
 To enable real-time features, the `dataProvider` must implement three new methods:
 
-- `subscribe(topic, callback)`
-- `unsubscribe(topic, callback)`
-- `publish(topic, event)` (optional - publication is often done server-side)
+- `subscribe(topic, callback)`: call `callback(event)` for each event published on `topic`
+- `unsubscribe(topic, callback)`: stop calling `callback` for events published on `topic`
+- `publish(topic, event)`: send `event` to all subscribers of `topic` (optional - publication is often done server-side)
 
 These methods should return an empty Promise resolved when the action was acknowledged by the real-time bus.
 
 In addition, to support the lock features, the `dataProvider` must implement 4 more methods:
 
-- `lock(resource, { id, identity, meta })`
-- `unlock(resource, { id, identity, meta })`
-- `getLock(resource, { id, meta })`
-- `getLocks(resource, { meta })`
+- `lock(resource, { id, identity, meta })`: lock the record `id` for `identity`
+- `unlock(resource, { id, identity, meta })`: release the lock `identity` holds on the record `id`
+- `getLock(resource, { id, meta })`: get the current lock on the record `id`, if any
+- `getLocks(resource, { meta })`: get all the current locks on `resource`
+
+```tsx
+const dataProviderWithRealtime: DataProvider & RealTimeDataProvider & LocksDataProvider = {
+    ...dataProvider,
+
+    subscribe: async (topic: string, callback: SubscriptionCallback) => {
+        // call callback(event) each time an event is published on topic
+        // ...
+        return { data: null };
+    },
+    unsubscribe: async (topic: string, callback: SubscriptionCallback) => {
+        // stop calling callback for the events published on topic
+        // ...
+        return { data: null };
+    },
+    publish: async (topic: string, event: Event) => {
+        const { type, payload } = event;
+        // ...
+        return { data: null };
+    },
+
+    lock: async (resource: string, params: LockParams): Promise<LockResult> => {
+        const { id, identity, meta } = params;
+        // ...
+        return { data: lock };
+    },
+    unlock: async (resource: string, params: UnlockParams) => {
+        const { id, identity, meta } = params;
+        // ...
+        return { data: lock };
+    },
+    getLock: async (resource: string, params: GetLockParams): Promise<GetLockResult> => {
+        const { id, meta } = params;
+        // ...
+        return { data: lock }; // or { data: undefined } if the record isn't locked
+    },
+    getLocks: async (resource: string, params: GetLocksParams): Promise<GetLocksResult> => {
+        const { meta } = params;
+        // ...
+        return { data: locks };
+    },
+};
+```
+
+**Tip**: `useLockCallbacks`, `useLockOnMount`, `useLockOnCall` and `<LockOnMount>` default `identity` to the `id` returned by `authProvider.getIdentity()`.
+
+**Tip**: `lock` should resolve with the existing lock when the same identity already holds it, and reject when someone else holds it (`ErrorLockedBySomeoneElse`). `unlock` should reject when there is no lock (`ErrorNoExistingLock`) or someone else holds it (`ErrorCannotUnlock`).
+
+Existing implementations that add some of these methods to your data provider:
+
+- Real-time methods (`subscribe`, `unsubscribe`, `publish`): [Supabase](#supabase-adapter), [API-Platform](#api-platform-adapter), [Mercure](#mercure-adapter)
+- Lock methods (`lock`, `unlock`, `getLock`, `getLocks`): [a lock resource](#locks-based-on-a-lock-resource)
+
+Combine a real-time adapter with the lock adapter to get all of them.
+
+You can also [write your own](#writing-a-custom-adapter).
+
+### Topic And Event Format
+
+A `topic` is a string naming a real-time channel, e.g. a chat room or a record. Built-in components use `resource/[name]` and `resource/[name]/[id]` ([CRUD events](#crud-events)), and `lock/[name]` and `lock/[name]/[id]` ([lock events](#lock-events)). Use any other topic for your own events.
+
+An `event` is an object with a `type` and an optional `payload`. Other fields (e.g. `topic`, `date`) are passed as is to subscribers:
+
+```js
+{
+    type: 'created',
+    payload: 'New message',
+}
+```
+
+CRUD events use the types `'created'`, `'updated'` and `'deleted'` (the `EventType` enum).
+
+### CRUD Events
+
+Realtime components subscribe to two topics per resource. When a record changes, your `dataProvider` must call the callbacks of every topic concerned (topics are matched exactly). It may map these topics to your backend's own channels, as the [Supabase adapter](#supabase-adapter) does.
+
+#### Record Topic: `resource/[name]/[id]`
+
+Components showing a single record subscribe to this topic: [`useGetOneLive`](./useGetOneLive.md) and [`useSubscribeToRecord`](./useSubscribeToRecord.md). They expect an event when the record is updated or deleted.
+
+For instance, when post 123 is updated, subscribers of `resource/posts/123` should receive:
+
+```js
+{
+    type: 'updated', // or 'deleted'
+    payload: { ids: [123] },
+}
+```
+
+#### List Topic: `resource/[name]`
+
+Components showing several records subscribe to this topic: [`useGetListLive`](./useGetListLive.md), [`<ListLiveUpdate>`](./ListLiveUpdate.md) and [`useSubscribeToRecordList`](./useSubscribeToRecordList.md). They expect an event when any record of the resource is created, updated, or deleted.
+
+For instance, when post 123 is created, subscribers of `resource/posts` should receive:
+
+```js
+{
+    type: 'created', // or 'updated', 'deleted'
+    payload: { ids: [123] },
+}
+```
+
+So an update or a deletion reaches both topics, and a creation only the list topic.
+
+### Lock Events
+
+To show locks in real time, your `dataProvider` must send an event on both `lock/[name]/[id]` and `lock/[name]` each time a record is locked or unlocked.
+
+When a record is locked:
+
+```js
+{ type: 'created' }
+```
+
+When a record is unlocked:
+
+```js
+{ type: 'deleted' }
+```
+
+[`useGetLockLive`](./useGetLockLive.md), [`useGetLocksLive`](./useGetLocksLive.md) and [`<WithLocks>`](./WithLocks.md) refetch the locks on either event (`payload` ignored by default). [`addLocksMethodsBasedOnALockResource`](#locks-based-on-a-lock-resource) can publish these events from the client.
+
+### Lock Format
+
+A `lock` prevents concurrent editing of the same record. It stores:
+
+- the resource (`resource`)
+- the record id (`recordId`)
+- the locker identity (`identity`)
+- the time at which the lock was acquired (`createdAt`)
+
+Example:
+
+```js
+{
+    resource: 'posts',
+    recordId: 123,
+    identity: 'julien',
+    createdAt: '2023-01-02T21:36:35.133Z',
+}
+```
+
+`identity` and `createdAt` are optional. If your API stores locks as records, a lock also has an `id`.
+
+The `dataProvider.getLock()` and `dataProvider.getLocks()` methods should return these locks.
+
+As for the mutation methods (`dataProvider.lock()`, `dataProvider.unlock()`), they expect the following parameters:
+
+- `resource`: the resource name (e.g. `'posts'`)
+- `params`: an object containing the following
+  - `id`: the record id (e.g. `123`)
+  - `identity`: an identifier (string or number) corresponding to the identity of the locker (e.g. `'julien'`). This could be an authentication token for instance.
+  - `meta`: an object that will be forwarded to the dataProvider (optional)
+
+Example:
+
+```js
+dataProvider.lock('posts', { id: 123, identity: 'julien' });
+```
 
 ### Supabase Adapter
 
@@ -380,7 +539,7 @@ const realTimeDataProvider = addRealTimeMethodsBasedOnApiPlatform(
     // The API-Platform Mercure Hub URL
     'https://localhost/.well-known/mercure',
     // JWT token to authenticate against the API-Platform Mercure Hub
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtZXJjdXJlIjp7InB1Ymxpc2giOlsiKiJdfX0.obDjwCgqtPuIvwBlTxUEmibbBf0zypKCNzNKP7Op2UM',
+    'your.jwt.token',
     // The topic URL used by API-Platform (without a slash at the end)
     'https://localhost',
 );
@@ -422,12 +581,29 @@ function myTransformTopicFromRaRealtime(topic: string): string {
 const realTimeDataProvider = addRealTimeMethodsBasedOnApiPlatform(
     dataProvider,
     'https://localhost/.well-known/mercure',
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtZXJjdXJlIjp7InB1Ymxpc2giOlsiKiJdfX0.obDjwCgqtPuIvwBlTxUEmibbBf0zypKCNzNKP7Op2UM',
+    'your.jwt.token',
     'https://localhost',
     // Pass the custom transformTopicFromRaRealtime function here
     myTransformTopicFromRaRealtime,
 );
 ```
+
+By default, the adapter speaks the Mercure 0.x protocol and subscribes with the `topic` parameter. If the Mercure hub of your API Platform is a Mercure 1.0 hub, pass `'1.0'` as the 6th argument. The adapter then subscribes with the `match` parameter, and converts topics containing a URI template (like `/greetings/{id}`) into a URL pattern (`/greetings/:id`) sent with the `match_urlpattern` parameter.
+
+```ts
+const realTimeDataProvider = addRealTimeMethodsBasedOnApiPlatform(
+    dataProvider,
+    'https://localhost/.well-known/mercure',
+    'your.jwt.token',
+    'https://localhost',
+    // Use the default transformTopicFromRaRealtime function
+    undefined,
+    // Subscribe with the `match` parameters of the Mercure 1.0 protocol
+    '1.0',
+);
+```
+
+**Tip**: Mercure 1.0 hubs no longer read the `mercure.subscribe` JWT claim. The token must grant the `subscribe` action with the `authorization_details` claim instead. Check the [Mercure upgrade guide](https://github.com/dunglas/mercure/blob/main/docs/UPGRADE.md) for details.
 
 ### Mercure Adapter
 
@@ -443,7 +619,7 @@ const realTimeDataProvider = addRealTimeMethodsBasedOnMercure(
     // Mercure hub URL
     'http://path.to.my.api/.well-known/mercure',
     // JWT token to authenticate against the Mercure Hub
-    'eyJhbGciOiJIUzI1NiJ9.eyJtZXJjdXJlIjp7InB1Ymxpc2giOlsiKiJdLCJzdWJzY3JpYmUiOlsiKiJdfX0.SWKHNF9wneXTSjBg81YN5iH8Xb2iTf_JwhfUY5Iyhsw',
+    'your.jwt.token',
 );
 
 const App = () => (
@@ -451,144 +627,21 @@ const App = () => (
 );
 ```
 
-## Writing a Custom Adapter
+By default, the adapter speaks the Mercure 0.x protocol and subscribes with the `topic` parameter. If your hub is a Mercure 1.0 hub, pass `'1.0'` as the 5th argument to subscribe with the `match` parameter instead:
 
-If you're using another transport for real-time messages (WebSockets, long polling, GraphQL subscriptions, etc.), you'll have to implement `subscribe`, `unsubscribe`, and `publish` yourself in your `dataProvider`. As an example, here is an implementation using a local variable, that `@react-admin/ra-core-ee` uses in tests:
-
-```ts
-let subscriptions = [];
-
-const dataProvider = {
-    // regular dataProvider methods like getList, getOne, etc,
-    // ...
-    subscribe: async (topic, subscriptionCallback) => {
-        subscriptions.push({ topic, subscriptionCallback });
-        return Promise.resolve({ data: null });
-    },
-
-    unsubscribe: async (topic, subscriptionCallback) => {
-        subscriptions = subscriptions.filter(
-            (subscription) =>
-                subscription.topic !== topic ||
-                subscription.subscriptionCallback !== subscriptionCallback,
-        );
-        return Promise.resolve({ data: null });
-    },
-
-    publish: (topic, event) => {
-        if (!topic) {
-            return Promise.reject(new Error('missing topic'));
-        }
-        if (!event.type) {
-            return Promise.reject(new Error('missing event type'));
-        }
-        subscriptions.map(
-            (subscription) =>
-                topic === subscription.topic &&
-                subscription.subscriptionCallback(event),
-        );
-        return Promise.resolve({ data: null });
-    },
-};
+```tsx
+const realTimeDataProvider = addRealTimeMethodsBasedOnMercure(
+    dataProvider,
+    'http://path.to.my.api/.well-known/mercure',
+    'your.jwt.token',
+    // The prefix used for each topic (without a slash at the end)
+    'http://localhost/mercure',
+    // Subscribe with the `match` parameter of the Mercure 1.0 protocol
+    '1.0',
+);
 ```
 
-You can check the behavior of the real-time components by using the default console logging provided in `addRealTimeMethodsInLocalBrowser`.
-
-### Topic And Event Format
-
-You've noticed that all the `dataProvider` real-time methods expect a `topic` as the first argument. A `topic` is just a string, identifying a particular real-time channel. Topics can be used e.g. to dispatch messages to different rooms in a chat application or to identify changes related to a particular record.
-
-Most realtime components deal with CRUD logic, so `@react-admin/ra-core-ee` subscribes to special topics named `resource/[name]` and `resource/[name]/[id]`. For your own events, use any `topic` you want.
-
-The `event` is the name of the message sent from publishers to subscribers. An `event` should be a JavaScript object with a `type` and a `payload` field.
-
-Here is an example event:
-
-```js
-{
-    type: 'created',
-    payload: 'New message',
-}
-```
-
-For CRUD operations, `@react-admin/ra-core-ee` expects events to use the types 'created', 'updated', and 'deleted'.
-
-### CRUD Events
-
-Realtime features have deep integration with `ra-core`, where most of the logic concerns Creation, Update or Deletion (CRUD) of records. To enable this integration, your real-time backend should publish the following events:
-
-- when a new record is created:
-
-```js
-{
-    topic: `resource/${resource}`,
-    event: {
-        type: 'created',
-        payload: { ids: [id]},
-    },
-}
-```
-
-- when a record is updated:
-
-```js
-{
-    topic: `resource/${resource}/id`,
-    event: {
-        type: 'updated',
-        payload: { ids: [id]},
-    },
-}
-{
-    topic: `resource/${resource}`,
-    event: {
-        type: 'updated',
-        payload: { ids: [id]},
-    },
-}
-```
-
-- when a record is deleted:
-
-```js
-{
-    topic: `resource/${resource}/id`,
-    event: {
-        type: 'deleted',
-        payload: { ids: [id]},
-    },
-}
-{
-    topic: `resource/${resource}`,
-    event: {
-        type: 'deleted',
-        payload: { ids: [id]},
-    },
-}
-```
-
-### Lock Format
-
-A `lock` stores the record that is locked, the identity of the locker, and the time at which the lock was acquired. It is used to prevent concurrent editing of the same record. A typical lock looks like this:
-
-```js
-{
-    resource: 'posts',
-    recordId: 123,
-    identity: 'julien',
-    createdAt: '2023-01-02T21:36:35.133Z',
-}
-```
-
-The `dataProvider.getLock()` and `dataProvider.getLocks()` methods should return these locks.
-
-As for the mutation methods (`dataProvider.lock()`, `dataProvider.unlock()`), they expect the following parameters:
-
-- `resource`: the resource name (e.g. `'posts'`)
-- `params`: an object containing the following
-    - `id`: the record id (e.g. `123`)
-    - `identity`: an identifier (string or number) corresponding to the identity of the locker (e.g. `'julien'`). This could be an authentication token for instance.
-    - `meta`: an object that will be forwarded to the dataProvider (optional)
+**Tip**: Mercure 1.0 hubs no longer read the `mercure.publish` and `mercure.subscribe` JWT claims. The token must grant the `publish` and `subscribe` actions with the `authorization_details` claim instead. Check the [Mercure upgrade guide](https://github.com/dunglas/mercure/blob/main/docs/UPGRADE.md) for details.
 
 ### Locks Based On A Lock Resource
 
@@ -624,6 +677,59 @@ const App = () => (
     <CoreAdmin dataProvider={dataProviderWithLocks}>{/* ... */}</CoreAdmin>
 );
 ```
+
+`addLocksMethodsBasedOnALockResource` accepts two optional arguments: the name of the locks resource (`'locks'` by default), and whether to publish [lock events](#lock-events) after each `lock()` and `unlock()` (`false` by default). Publishing requires the original `dataProvider` to implement `publish()`:
+
+```tsx
+const dataProviderWithLocks = addLocksMethodsBasedOnALockResource(
+    realTimeDataProvider, // a dataProvider with real-time methods
+    'locks',
+    true,
+);
+```
+
+## Writing a Custom Adapter
+
+If you're using another transport for real-time messages (WebSockets, long polling, GraphQL subscriptions, etc.), you'll have to implement `subscribe`, `unsubscribe`, and `publish` yourself in your `dataProvider`. As an example, here is an implementation using a local variable, that `@react-admin/ra-core-ee` uses in tests:
+
+```ts
+let subscriptions: Subscriptions = [];
+
+const dataProvider: DataProvider & RealTimeDataProvider = {
+    // regular dataProvider methods like getList, getOne, etc,
+    // ...
+    subscribe: async (topic, subscriptionCallback) => {
+        subscriptions.push({ topic, subscriptionCallback });
+        return Promise.resolve({ data: null });
+    },
+
+    unsubscribe: async (topic, subscriptionCallback) => {
+        subscriptions = subscriptions.filter(
+            (subscription) =>
+                subscription.topic !== topic ||
+                subscription.subscriptionCallback !== subscriptionCallback,
+        );
+        return Promise.resolve({ data: null });
+    },
+
+    publish: (topic, event) => {
+        if (!topic) {
+            return Promise.reject(new Error('missing topic'));
+        }
+        if (!event.type) {
+            return Promise.reject(new Error('missing event type'));
+        }
+        subscriptions.map(
+            (subscription) =>
+                topic === subscription.topic &&
+                subscription.subscriptionCallback(event),
+        );
+        return Promise.resolve({ data: null });
+    },
+};
+```
+
+You can check the behavior of the real-time components by using the default console logging provided in `addRealTimeMethodsInLocalBrowser`.
 
 ## Calling the `dataProvider` Methods Directly
 

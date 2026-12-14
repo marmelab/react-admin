@@ -17,7 +17,8 @@ storybook_path: ra-core-form-form--basic
 Use `<Form>` to build completely custom form layouts. Don't forget to include a submit button (or react-admin's [`<SaveButton>`](./SaveButton.md)) to actually save the record.
 
 ```jsx
-import { Create, Form, TextInput, RichTextInput, SaveButton } from 'react-admin';
+import { Create, Form, TextInput, SaveButton } from 'react-admin';
+import { RichTextInput } from 'ra-input-rich-text';
 import { Grid } from '@mui/material';
 
 export const PostCreate = () => (

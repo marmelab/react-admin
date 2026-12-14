@@ -1,3 +1,4 @@
+/* eslint-disable eqeqeq */
 import fakeRestProvider from 'ra-data-fakerest';
 import {
     CreateParams,
@@ -81,7 +82,8 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
 
     const initializeProvider = async () => {
         const localForageData = await getLocalForageData();
-        data = localForageData ?? defaultData;
+        // Each resource is persisted under its own key, so a resource that was never modified has no key
+        data = { ...defaultData, ...localForageData };
 
         baseDataProvider = fakeRestProvider(
             data,
@@ -175,8 +177,9 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
                 throw new Error('The dataProvider is not initialized.');
             }
 
+            // Loose equality, as in FakeRest: an id read from the URL is a string
             const index = data[resource].findIndex(
-                (record: { id: any }) => record.id === params.id
+                (record: { id: any }) => record.id == params.id
             );
             data[resource][index] = {
                 ...data[resource][index],
@@ -197,7 +200,7 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
                     throw new Error('The dataProvider is not initialized.');
                 }
                 const index = data[resource].findIndex(
-                    (record: { id: Identifier }) => record.id === id
+                    (record: { id: Identifier }) => record.id == id
                 );
                 data[resource][index] = {
                     ...data[resource][index],
@@ -244,7 +247,7 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
                 throw new Error('The dataProvider is not initialized.');
             }
             const index = data[resource].findIndex(
-                (record: { id: any }) => record.id === params.id
+                (record: { id: any }) => record.id == params.id
             );
             pullAt(data[resource], [index]);
             updateLocalForage(resource);
@@ -264,7 +267,7 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
                     throw new Error('The dataProvider is not initialized.');
                 }
                 return data[resource].findIndex(
-                    (record: any) => record.id === id
+                    (record: any) => record.id == id
                 );
             });
             pullAt(data[resource], indexes);

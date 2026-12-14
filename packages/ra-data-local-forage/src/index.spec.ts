@@ -97,4 +97,122 @@ describe('ra-data-local-forage', () => {
             ).rejects.toThrow(`Invalid resource key: ${unsafeKey}`);
         }
     );
+
+    describe('with numeric ids passed as strings', () => {
+        const getDataProvider = () =>
+            localForageDataProvider({
+                defaultData: {
+                    posts: [
+                        { id: 1, title: 'first' },
+                        { id: 2, title: 'second' },
+                        { id: 3, title: 'third' },
+                    ],
+                },
+            });
+
+        it('persists update', async () => {
+            const dataProvider = getDataProvider();
+
+            await dataProvider.update('posts', {
+                id: '1',
+                data: { title: 'updated' },
+                previousData: { id: 1, title: 'first' },
+            });
+
+            expect(localforage.setItem).toHaveBeenCalledWith(
+                'ra-data-local-forage-posts',
+                [
+                    { id: 1, title: 'updated' },
+                    { id: 2, title: 'second' },
+                    { id: 3, title: 'third' },
+                ]
+            );
+        });
+
+        it('persists updateMany', async () => {
+            const dataProvider = getDataProvider();
+
+            await dataProvider.updateMany('posts', {
+                ids: ['1', '3'],
+                data: { title: 'updated' },
+            });
+
+            expect(localforage.setItem).toHaveBeenCalledWith(
+                'ra-data-local-forage-posts',
+                [
+                    { id: 1, title: 'updated' },
+                    { id: 2, title: 'second' },
+                    { id: 3, title: 'updated' },
+                ]
+            );
+        });
+
+        it('persists delete', async () => {
+            const dataProvider = getDataProvider();
+
+            await dataProvider.delete('posts', {
+                id: '2',
+                previousData: { id: 2, title: 'second' },
+            });
+
+            expect(localforage.setItem).toHaveBeenCalledWith(
+                'ra-data-local-forage-posts',
+                [
+                    { id: 1, title: 'first' },
+                    { id: 3, title: 'third' },
+                ]
+            );
+        });
+
+        it('persists deleteMany', async () => {
+            const dataProvider = getDataProvider();
+
+            await dataProvider.deleteMany('posts', { ids: ['1', '3'] });
+
+            expect(localforage.setItem).toHaveBeenCalledWith(
+                'ra-data-local-forage-posts',
+                [{ id: 2, title: 'second' }]
+            );
+        });
+    });
+
+    describe('defaultData', () => {
+        const defaultData = {
+            posts: [{ id: 1, title: 'first' }],
+            comments: [{ id: 1, post_id: 1, body: 'Sensational!' }],
+        };
+        const listParams = {
+            pagination: { page: 1, perPage: 10 },
+            sort: { field: 'id', order: 'ASC' as const },
+            filter: {},
+        };
+
+        it('uses the default data of resources that were never persisted', async () => {
+            (localforage.keys as jest.Mock).mockResolvedValue([
+                'ra-data-local-forage-posts',
+            ]);
+            (localforage.getItem as jest.Mock).mockResolvedValue([
+                { id: 1, title: 'updated' },
+            ]);
+            const dataProvider = localForageDataProvider({ defaultData });
+
+            const posts = await dataProvider.getList('posts', listParams);
+            const comments = await dataProvider.getList('comments', listParams);
+
+            expect(posts.data).toEqual([{ id: 1, title: 'updated' }]);
+            expect(comments.data).toEqual(defaultData.comments);
+        });
+
+        it('does not restore the default data of a resource emptied by the user', async () => {
+            (localforage.keys as jest.Mock).mockResolvedValue([
+                'ra-data-local-forage-posts',
+            ]);
+            (localforage.getItem as jest.Mock).mockResolvedValue([]);
+            const dataProvider = localForageDataProvider({ defaultData });
+
+            const posts = await dataProvider.getList('posts', listParams);
+
+            expect(posts.total).toEqual(0);
+        });
+    });
 });

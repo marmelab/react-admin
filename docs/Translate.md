@@ -12,11 +12,11 @@ The `<Translate>` component renders a translated message based on a translation 
 The component will look up the translation for the `i18nKey` in the `i18nProvider` and render it. If not found, it will render the `children` prop.
 
 ```tsx
-import { Translate, useRecord, useUpdate } from 'react-admin';
+import { Translate, useRecordContext, useUpdate } from 'react-admin';
 
 const MarkAsUnreadButton = () => {
-    const record = useRecord();
-    const update = useUpdate();
+    const record = useRecordContext();
+    const [update] = useUpdate();
     const handleClick = () => {
         update('messages', { id: record.id, data: { isRead: false } });
     };
@@ -25,7 +25,7 @@ const MarkAsUnreadButton = () => {
             <Translate i18nKey="my.messages.actions.mark_as_unread">
                 Mark as Unread
             </Translate>
-        </button>;
+        </button>
     );
 }
 ```

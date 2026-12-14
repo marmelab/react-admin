@@ -6010,13 +6010,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@remix-run/router@npm:1.23.4":
-  version: 1.23.4
-  resolution: "@remix-run/router@npm:1.23.4"
-  checksum: ef17eb2a606c125f09c55683585099725421af1c11f1c1d1c3841fe4eea3f99eb56b26ecbb17429a173c704ecae336c37e0d74855faa9330667433ef4f419436
-  languageName: node
-  linkType: hard
-
 "@rolldown/binding-android-arm-eabi@npm:1.2.15":
   version: 1.2.15
   resolution: "@rolldown/binding-android-arm-eabi@npm:1.2.15"
@@ -11300,13 +11293,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"data-generator-retail@npm:^5.0.0, data-generator-retail@npm:^5.15.7, data-generator-retail@workspace:examples/data-generator":
+"data-generator-retail@npm:^5.0.0, data-generator-retail@npm:^5.15.8, data-generator-retail@workspace:examples/data-generator":
   version: 0.0.0-use.local
   resolution: "data-generator-retail@workspace:examples/data-generator"
   dependencies:
     "@faker-js/faker": "npm:^10.0.0"
     date-fns: "npm:^3.6.0"
-    ra-core: "npm:^5.15.7"
+    ra-core: "npm:^5.15.8"
     typescript: "npm:^5.1.3"
     zshy: "npm:^0.5.0"
   peerDependencies:
@@ -11579,8 +11572,8 @@ __metadata:
     react: "npm:^19.0.0"
     react-admin: "npm:^5.0.0"
     react-dom: "npm:^19.0.0"
-    react-router: "npm:^7.18.3"
-    react-router-dom: "npm:^7.18.3"
+    react-router: "npm:^7.18.7"
+    react-router-dom: "npm:^7.18.7"
     rollup-plugin-visualizer: "npm:^7.0.1"
     typescript: "npm:^5.1.3"
     vite: "npm:^8.1.5"
@@ -11784,14 +11777,14 @@ __metadata:
   linkType: hard
 
 "dompurify@npm:^3.4.17":
-  version: 3.4.17
-  resolution: "dompurify@npm:3.4.17"
+  version: 3.5.1
+  resolution: "dompurify@npm:3.5.1"
   dependencies:
     "@types/trusted-types": "npm:^2.0.7"
   dependenciesMeta:
     "@types/trusted-types":
       optional: true
-  checksum: 6a12251ef5e700fc91b6d96d33e9f8b5fd590c55276f632cf42d182c5808e9f48d5bef435ab26eac235dfcc05ed8fe95e1c8308dcc502bf1050e561f14d0361a
+  checksum: 5c61504ed2f7ecb45b5f095926dcc0df1fd1115874269707b7c1adf72a12d30a94b6a8a3d5696822b7e0aa8e85e1da1322b0d86d1f7f7050ad486403cd5a1d81
   languageName: node
   linkType: hard
 
@@ -20680,7 +20673,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"ra-core@npm:^5.15.7, ra-core@workspace:packages/ra-core":
+"ra-core@npm:^5.15.8, ra-core@workspace:packages/ra-core":
   version: 0.0.0-use.local
   resolution: "ra-core@workspace:packages/ra-core"
   dependencies:
@@ -20707,8 +20700,8 @@ __metadata:
     react-error-boundary: "npm:^4.0.13"
     react-hook-form: "npm:^7.72.0"
     react-is: "npm:^18.2.0 || ^19.0.0"
-    react-router: "npm:^6.28.1"
-    react-router-dom: "npm:^6.28.1"
+    react-router: "npm:^7.18.7"
+    react-router-dom: "npm:^7.18.7"
     typescript: "npm:^5.1.3"
     yup: "npm:^0.32.11"
     zod: "npm:^4.3.6"
@@ -20723,14 +20716,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"ra-data-fakerest@npm:^5.15.7, ra-data-fakerest@workspace:packages/ra-data-fakerest":
+"ra-data-fakerest@npm:^5.15.8, ra-data-fakerest@workspace:packages/ra-data-fakerest":
   version: 0.0.0-use.local
   resolution: "ra-data-fakerest@workspace:packages/ra-data-fakerest"
   dependencies:
     "@types/jest": "npm:^29.5.2"
     expect: "npm:^27.4.6"
     fakerest: "npm:^4.0.1"
-    ra-core: "npm:^5.15.7"
+    ra-core: "npm:^5.15.8"
     typescript: "npm:^5.1.3"
     zshy: "npm:^0.5.0"
   peerDependencies:
@@ -20747,7 +20740,7 @@ __metadata:
     graphql-ast-types-browser: "npm:~1.0.2"
     lodash: "npm:~4.18.1"
     pluralize: "npm:~7.0.0"
-    ra-data-graphql: "npm:^5.15.7"
+    ra-data-graphql: "npm:^5.15.8"
     typescript: "npm:^5.1.3"
     zshy: "npm:^0.5.0"
   peerDependencies:
@@ -20756,7 +20749,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"ra-data-graphql@npm:^5.0.0, ra-data-graphql@npm:^5.15.7, ra-data-graphql@workspace:packages/ra-data-graphql":
+"ra-data-graphql@npm:^5.0.0, ra-data-graphql@npm:^5.15.8, ra-data-graphql@workspace:packages/ra-data-graphql":
   version: 0.0.0-use.local
   resolution: "ra-data-graphql@workspace:packages/ra-data-graphql"
   dependencies:
@@ -20778,7 +20771,7 @@ __metadata:
   resolution: "ra-data-json-server@workspace:packages/ra-data-json-server"
   dependencies:
     "@marmelab/query-string": "npm:^7.1.4"
-    ra-core: "npm:^5.15.7"
+    ra-core: "npm:^5.15.8"
     typescript: "npm:^5.1.3"
     zshy: "npm:^0.5.0"
   languageName: unknown
@@ -20790,7 +20783,7 @@ __metadata:
   dependencies:
     localforage: "npm:^1.7.1"
     lodash: "npm:~4.18.1"
-    ra-data-fakerest: "npm:^5.15.7"
+    ra-data-fakerest: "npm:^5.15.8"
     typescript: "npm:^5.1.3"
     zshy: "npm:^0.5.0"
   peerDependencies:
@@ -20798,12 +20791,12 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"ra-data-local-storage@npm:^5.0.0, ra-data-local-storage@npm:^5.15.7, ra-data-local-storage@workspace:packages/ra-data-local-storage":
+"ra-data-local-storage@npm:^5.0.0, ra-data-local-storage@npm:^5.15.8, ra-data-local-storage@workspace:packages/ra-data-local-storage":
   version: 0.0.0-use.local
   resolution: "ra-data-local-storage@workspace:packages/ra-data-local-storage"
   dependencies:
     lodash: "npm:~4.18.1"
-    ra-data-fakerest: "npm:^5.15.7"
+    ra-data-fakerest: "npm:^5.15.8"
     typescript: "npm:^5.1.3"
     zshy: "npm:^0.5.0"
   peerDependencies:
@@ -20816,7 +20809,7 @@ __metadata:
   resolution: "ra-data-simple-rest@workspace:packages/ra-data-simple-rest"
   dependencies:
     "@marmelab/query-string": "npm:^7.1.4"
-    ra-core: "npm:^5.15.7"
+    ra-core: "npm:^5.15.8"
     typescript: "npm:^5.1.3"
     zshy: "npm:^0.5.0"
   peerDependencies:
@@ -20831,9 +20824,9 @@ __metadata:
     i18next: "npm:^23.5.1"
     i18next-resources-to-backend: "npm:^1.1.4"
     lodash: "npm:^4.17.21"
-    ra-core: "npm:^5.15.7"
-    ra-language-english: "npm:^5.15.7"
-    ra-language-french: "npm:^5.15.7"
+    ra-core: "npm:^5.15.8"
+    ra-language-english: "npm:^5.15.8"
+    ra-language-french: "npm:^5.15.8"
     react-i18next: "npm:^14.1.1"
     typescript: "npm:^5.1.3"
     zshy: "npm:^0.5.0"
@@ -20842,18 +20835,18 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"ra-i18n-polyglot@npm:^5.0.0, ra-i18n-polyglot@npm:^5.15.7, ra-i18n-polyglot@workspace:packages/ra-i18n-polyglot":
+"ra-i18n-polyglot@npm:^5.0.0, ra-i18n-polyglot@npm:^5.15.8, ra-i18n-polyglot@workspace:packages/ra-i18n-polyglot":
   version: 0.0.0-use.local
   resolution: "ra-i18n-polyglot@workspace:packages/ra-i18n-polyglot"
   dependencies:
     node-polyglot: "npm:^2.2.2"
-    ra-core: "npm:^5.15.7"
+    ra-core: "npm:^5.15.8"
     typescript: "npm:^5.1.3"
     zshy: "npm:^0.5.0"
   languageName: unknown
   linkType: soft
 
-"ra-input-rich-text@npm:^5.0.0, ra-input-rich-text@npm:^5.15.7, ra-input-rich-text@workspace:packages/ra-input-rich-text":
+"ra-input-rich-text@npm:^5.0.0, ra-input-rich-text@npm:^5.15.8, ra-input-rich-text@workspace:packages/ra-input-rich-text":
   version: 0.0.0-use.local
   resolution: "ra-input-rich-text@workspace:packages/ra-input-rich-text"
   dependencies:
@@ -20873,10 +20866,10 @@ __metadata:
     "@tiptap/starter-kit": "npm:^3.20.4"
     "@tiptap/suggestion": "npm:^3.20.4"
     clsx: "npm:^2.1.1"
-    data-generator-retail: "npm:^5.15.7"
-    ra-core: "npm:^5.15.7"
-    ra-data-fakerest: "npm:^5.15.7"
-    ra-ui-materialui: "npm:^5.15.7"
+    data-generator-retail: "npm:^5.15.8"
+    ra-core: "npm:^5.15.8"
+    ra-data-fakerest: "npm:^5.15.8"
+    ra-ui-materialui: "npm:^5.15.8"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-hook-form: "npm:^7.72.0"
@@ -20892,21 +20885,21 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"ra-language-english@npm:^5.0.0, ra-language-english@npm:^5.15.7, ra-language-english@workspace:packages/ra-language-english":
+"ra-language-english@npm:^5.0.0, ra-language-english@npm:^5.15.8, ra-language-english@workspace:packages/ra-language-english":
   version: 0.0.0-use.local
   resolution: "ra-language-english@workspace:packages/ra-language-english"
   dependencies:
-    ra-core: "npm:^5.15.7"
+    ra-core: "npm:^5.15.8"
     typescript: "npm:^5.1.3"
     zshy: "npm:^0.5.0"
   languageName: unknown
   linkType: soft
 
-"ra-language-french@npm:^5.0.0, ra-language-french@npm:^5.15.7, ra-language-french@workspace:packages/ra-language-french":
+"ra-language-french@npm:^5.0.0, ra-language-french@npm:^5.15.8, ra-language-french@workspace:packages/ra-language-french":
   version: 0.0.0-use.local
   resolution: "ra-language-french@workspace:packages/ra-language-french"
   dependencies:
-    ra-core: "npm:^5.15.7"
+    ra-core: "npm:^5.15.8"
     typescript: "npm:^5.1.3"
     zshy: "npm:^0.5.0"
   languageName: unknown
@@ -20924,13 +20917,13 @@ __metadata:
     inflection: "npm:^3.0.0"
     lodash: "npm:~4.18.1"
     papaparse: "npm:^5.3.0"
-    ra-data-local-storage: "npm:^5.15.7"
+    ra-data-local-storage: "npm:^5.15.8"
     react: "npm:^18.3.1"
-    react-admin: "npm:^5.15.7"
+    react-admin: "npm:^5.15.8"
     react-dom: "npm:^18.3.1"
     react-dropzone: "npm:^14.2.3"
-    react-router: "npm:^6.22.0"
-    react-router-dom: "npm:^6.22.0"
+    react-router: "npm:^7.18.7"
+    react-router-dom: "npm:^7.18.7"
     typescript: "npm:^5.1.3"
     zshy: "npm:^0.5.0"
   peerDependencies:
@@ -20982,7 +20975,7 @@ __metadata:
   dependencies:
     "@tanstack/history": "npm:^1.0.0"
     "@tanstack/react-router": "npm:^1.143.11"
-    ra-core: "npm:^5.15.7"
+    ra-core: "npm:^5.15.8"
     typescript: "npm:^5.1.3"
     zshy: "npm:^0.5.0"
   peerDependencies:
@@ -20994,7 +20987,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"ra-ui-materialui@npm:^5.15.7, ra-ui-materialui@workspace:packages/ra-ui-materialui":
+"ra-ui-materialui@npm:^5.15.8, ra-ui-materialui@workspace:packages/ra-ui-materialui":
   version: 0.0.0-use.local
   resolution: "ra-ui-materialui@workspace:packages/ra-ui-materialui"
   dependencies:
@@ -21023,9 +21016,9 @@ __metadata:
     inflection: "npm:^3.0.0"
     jsonexport: "npm:^3.2.0"
     lodash: "npm:~4.18.1"
-    ra-core: "npm:^5.15.7"
-    ra-i18n-polyglot: "npm:^5.15.7"
-    ra-language-english: "npm:^5.15.7"
+    ra-core: "npm:^5.15.8"
+    ra-i18n-polyglot: "npm:^5.15.8"
+    ra-language-english: "npm:^5.15.8"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-dropzone: "npm:^14.2.3"
@@ -21033,8 +21026,8 @@ __metadata:
     react-hook-form: "npm:^7.72.0"
     react-hotkeys-hook: "npm:^5.1.0"
     react-is: "npm:^18.2.0 || ^19.0.0"
-    react-router: "npm:^6.28.1"
-    react-router-dom: "npm:^6.28.1"
+    react-router: "npm:^7.18.7"
+    react-router-dom: "npm:^7.18.7"
     react-transition-group: "npm:^4.4.5"
     typescript: "npm:^5.1.3"
     zshy: "npm:^0.5.0"
@@ -21128,8 +21121,8 @@ __metadata:
     react-cropper: "npm:^2.3.3"
     react-dom: "npm:^18.3.1"
     react-error-boundary: "npm:^4.0.3"
-    react-router: "npm:^6.28.1"
-    react-router-dom: "npm:^6.28.1"
+    react-router: "npm:^7.18.7"
+    react-router-dom: "npm:^7.18.7"
     rollup-plugin-visualizer: "npm:^7.0.1"
     typescript: "npm:^5.1.3"
     vite: "npm:^8.1.5"
@@ -21194,7 +21187,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"react-admin@npm:^5.0.0, react-admin@npm:^5.14.1, react-admin@npm:^5.15.7, react-admin@npm:^5.3.0, react-admin@workspace:packages/react-admin":
+"react-admin@npm:^5.0.0, react-admin@npm:^5.14.1, react-admin@npm:^5.15.8, react-admin@npm:^5.3.0, react-admin@workspace:packages/react-admin":
   version: 0.0.0-use.local
   resolution: "react-admin@workspace:packages/react-admin"
   dependencies:
@@ -21206,16 +21199,16 @@ __metadata:
     "@tanstack/react-query": "npm:^5.90.2"
     "@tanstack/react-query-devtools": "npm:^5.91.3"
     "@tanstack/react-query-persist-client": "npm:^5.90.2"
-    data-generator-retail: "npm:^5.15.7"
+    data-generator-retail: "npm:^5.15.8"
     expect: "npm:^27.4.6"
-    ra-core: "npm:^5.15.7"
-    ra-data-fakerest: "npm:^5.15.7"
-    ra-i18n-polyglot: "npm:^5.15.7"
-    ra-language-english: "npm:^5.15.7"
-    ra-ui-materialui: "npm:^5.15.7"
+    ra-core: "npm:^5.15.8"
+    ra-data-fakerest: "npm:^5.15.8"
+    ra-i18n-polyglot: "npm:^5.15.8"
+    ra-language-english: "npm:^5.15.8"
+    ra-ui-materialui: "npm:^5.15.8"
     react-hook-form: "npm:^7.72.0"
-    react-router: "npm:^6.28.1"
-    react-router-dom: "npm:^6.28.1"
+    react-router: "npm:^7.18.7"
+    react-router-dom: "npm:^7.18.7"
     typescript: "npm:^5.1.3"
     zshy: "npm:^0.5.0"
   peerDependencies:
@@ -21425,20 +21418,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-router-dom@npm:^6.22.0, react-router-dom@npm:^6.28.1":
-  version: 6.30.6
-  resolution: "react-router-dom@npm:6.30.6"
-  dependencies:
-    "@remix-run/router": "npm:1.23.4"
-    react-router: "npm:6.30.6"
-  peerDependencies:
-    react: ">=16.8"
-    react-dom: ">=16.8"
-  checksum: 57dbb2ae4ac787f78c4d10b764c1c5223635378033e33dda4e0a4417144ae847fb43dc98008075951826258287c27c67729ca713c90957cf2ecf9055561bdc2e
-  languageName: node
-  linkType: hard
-
-"react-router-dom@npm:^7.18.3":
+"react-router-dom@npm:^7.18.7":
   version: 7.18.7
   resolution: "react-router-dom@npm:7.18.7"
   dependencies:
@@ -21450,18 +21430,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-router@npm:6.30.6, react-router@npm:^6.22.0, react-router@npm:^6.28.1":
-  version: 6.30.6
-  resolution: "react-router@npm:6.30.6"
-  dependencies:
-    "@remix-run/router": "npm:1.23.4"
-  peerDependencies:
-    react: ">=16.8"
-  checksum: d101388d92a44e159ef30dd2402a7f7b6aace8f837bb42aed1f8a6b3a4eff769d1822bf69382f0acb85a790628dac081c22bedb2bca12707e0e5e91427010fc3
-  languageName: node
-  linkType: hard
-
-"react-router@npm:7.18.7, react-router@npm:^7.18.3":
+"react-router@npm:7.18.7, react-router@npm:^7.18.7":
   version: 7.18.7
   resolution: "react-router@npm:7.18.7"
   dependencies:
@@ -23225,17 +23194,17 @@ __metadata:
     jsonexport: "npm:^3.2.0"
     little-state-machine: "npm:^4.8.1"
     lodash: "npm:~4.18.1"
-    ra-data-fakerest: "npm:^5.15.7"
-    ra-i18n-polyglot: "npm:^5.15.7"
-    ra-input-rich-text: "npm:^5.15.7"
-    ra-language-english: "npm:^5.15.7"
-    ra-language-french: "npm:^5.15.7"
+    ra-data-fakerest: "npm:^5.15.8"
+    ra-i18n-polyglot: "npm:^5.15.8"
+    ra-input-rich-text: "npm:^5.15.8"
+    ra-language-english: "npm:^5.15.8"
+    ra-language-french: "npm:^5.15.8"
     react: "npm:^18.3.1"
-    react-admin: "npm:^5.15.7"
+    react-admin: "npm:^5.15.8"
     react-dom: "npm:^18.3.1"
     react-hook-form: "npm:^7.72.0"
-    react-router: "npm:^6.28.1"
-    react-router-dom: "npm:^6.28.1"
+    react-router: "npm:^7.18.7"
+    react-router-dom: "npm:^7.18.7"
     react-simple-animate: "npm:^3.5.3"
     typescript: "npm:^5.1.3"
     vite: "npm:^8.1.5"
@@ -24152,8 +24121,8 @@ __metadata:
   linkType: hard
 
 "terser@npm:^5.17.4":
-  version: 5.46.0
-  resolution: "terser@npm:5.46.0"
+  version: 5.51.4
+  resolution: "terser@npm:5.51.4"
   dependencies:
     "@jridgewell/source-map": "npm:^0.3.3"
     acorn: "npm:^8.15.0"
@@ -24161,7 +24130,7 @@ __metadata:
     source-map-support: "npm:~0.5.20"
   bin:
     terser: bin/terser
-  checksum: 93ad468f13187c4f66b609bbfc00a6aee752007779ca3157f2c1ee063697815748d6010fd449a16c30be33213748431d5f54cc0224ba6a3fbbf5acd3582a4356
+  checksum: eae8fe3d3c7f3f214df468141ce85f6e9be99d34ce21500e335bb48e432f323b15058be9142f04f030c749e6f3db159d6c05e060f88a164e057887716df47785
   languageName: node
   linkType: hard
 
@@ -26114,8 +26083,8 @@ __metadata:
   linkType: hard
 
 "ws@npm:^7.2.0":
-  version: 7.5.13
-  resolution: "ws@npm:7.5.13"
+  version: 7.5.14
+  resolution: "ws@npm:7.5.14"
   peerDependencies:
     bufferutil: ^4.0.1
     utf-8-validate: ^5.0.2
@@ -26124,7 +26093,7 @@ __metadata:
       optional: true
     utf-8-validate:
       optional: true
-  checksum: e223726bbda5768ed58ec9252d04eda7018ef380ea122bb94e595a4d7a02b5baeb423933936576fddb8fa51b642375f7ae814bf0f6f5d9a3ce290566578a8c5a
+  checksum: cdd7bf9a34d35d836c39992bfd22993d33c56c43c8bdbf523958b5517c5654aa500381a41fd71f164996b079fccba67ee60135e87c9c1a1d2fbf30127760e31e
   languageName: node
   linkType: hard
 
