@@ -15,7 +15,7 @@ const deepRemoveKey = (target, path) => {
     }
 
     const deepKey = paths[0];
-    if (target[deepKey] === undefined) {
+    if (target[deepKey] == null || typeof target[deepKey] !== 'object') {
         return target;
     }
     const deep = deepRemoveKey(target[deepKey], paths.slice(1).join('.'));

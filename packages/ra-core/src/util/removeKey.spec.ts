@@ -73,4 +73,10 @@ describe('removeKey', () => {
             },
         });
     });
+
+    it('returns target unchanged when an intermediate deep key is null or primitive', () => {
+        const withNull = { foo: null, bar: 'baz' };
+        expect(removeKey(withNull, 'foo.nested')).toEqual(withNull);
+        expect(removeKey(withNull, 'bar.nested')).toEqual(withNull);
+    });
 });
