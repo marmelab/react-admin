@@ -1082,8 +1082,6 @@ Built-in stores are:
 - `memoryStore`: stores data in memory
 - `localStorageStore`: stores data in `localStorage`
 
-You can also [write your own store](./Store.md#writing-a-custom-store).
-
 For instance, you can store the user preferences in memory, e.g. for tests, or for apps that should not persist user data between sessions:
 
 ```tsx
@@ -1096,7 +1094,7 @@ const App = () => (
 );
 ```
 
-Check the [Preferences documentation](./Store.md) for more details.
+Check the [Preferences documentation](./Store.md) for more details, including how to [write your own store](./Store.md#writing-a-custom-store).
 
 ## `theme`
 
