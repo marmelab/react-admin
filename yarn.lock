@@ -13999,15 +13999,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"graphql-ast-types-browser@npm:~1.0.2":
-  version: 1.0.2
-  resolution: "graphql-ast-types-browser@npm:1.0.2"
-  peerDependencies:
-    graphql: ^0.11.7
-  checksum: 67c469067cda11f6d082330614bece7bd130566d57fc9e76480516ca35fa39c0c5259dda650bb3167602f134bb29a622f9df3a6ce37d8c0162dcd2400dd95b63
-  languageName: node
-  linkType: hard
-
 "graphql-http@npm:^1.22.4":
   version: 1.23.0
   resolution: "graphql-http@npm:1.23.0"
@@ -20737,7 +20728,6 @@ __metadata:
   dependencies:
     "@apollo/client": "npm:^3.3.19"
     graphql: "npm:^15.6.0"
-    graphql-ast-types-browser: "npm:~1.0.2"
     lodash: "npm:~4.18.1"
     pluralize: "npm:~7.0.0"
     ra-data-graphql: "npm:^5.15.8"

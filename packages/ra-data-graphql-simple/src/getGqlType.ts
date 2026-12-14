@@ -5,7 +5,7 @@ import {
     TypeKind,
     TypeNode,
 } from 'graphql';
-import * as gqlTypes from 'graphql-ast-types-browser';
+import * as gqlTypes from './gqlTypes';
 
 export const getGqlType = (
     type: IntrospectionType | IntrospectionListTypeRef | IntrospectionTypeRef
