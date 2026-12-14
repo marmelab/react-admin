@@ -109,6 +109,10 @@ export default (apiUrl, httpClient = fetchUtils.fetchJson): DataProvider => ({
     },
 
     getMany: async (resource, params) => {
+        // stringify() omits a key whose value is an empty array, which would return every record
+        if (params.ids.length === 0) {
+            return { data: [] };
+        }
         const query = {
             id: params.ids,
             _embed: params?.meta?.embed,
