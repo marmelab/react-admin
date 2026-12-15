@@ -471,3 +471,56 @@ dataProvider.create('performances', {
     data: { band_id: 123, venue_id: 3 },
 });
 ```
+
+## I18N
+
+This component uses specific translations for displaying notifications. As for all translations in react-admin, it's possible to customize the messages.
+
+To create your own translations, you can use the TypeScript types to see the structure and see which keys are overridable.
+
+Here is an example of how to customize translations in your app:
+
+```tsx
+import polyglotI18nProvider from 'ra-i18n-polyglot';
+import englishMessages from 'ra-language-english';
+import frenchMessages from 'ra-language-french';
+import {
+    raRelationshipsLanguageEnglish,
+    raRelationshipsLanguageFrench,
+    type RaRelationshipsTranslationMessages,
+} from '@react-admin/ra-relationships';
+import { Admin, mergeTranslations, type TranslationMessages as BaseTranslationMessages } from 'react-admin';
+
+/* TranslationMessages extends the default translation
+ * Type from react-admin (BaseTranslationMessages)
+ * and the ra-relationships translation Type (RaRelationshipsTranslationMessages)
+ */
+interface TranslationMessages
+    extends RaRelationshipsTranslationMessages,
+        BaseTranslationMessages {}
+
+const customEnglishMessages: TranslationMessages = mergeTranslations(
+    englishMessages,
+    raRelationshipsLanguageEnglish,
+    {
+        'ra-relationships': {
+            referenceManyToManyInput: {
+                saveError: 'Server error: your changes were not completely saved',
+            },
+        },
+    }
+);
+
+const i18nCustomProvider = polyglotI18nProvider(locale => {
+    if (locale === 'fr') {
+        return mergeTranslations(frenchMessages, raRelationshipsLanguageFrench);
+    }
+    return customEnglishMessages;
+}, 'en');
+
+export const MyApp = () => (
+    <Admin i18nProvider={i18nCustomProvider}>
+        ...
+    </Admin>
+);
+```

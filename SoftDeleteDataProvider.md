@@ -5,7 +5,7 @@ title: "Soft Delete Setup"
 
 # Soft Delete Setup
 
-The soft delete feature is an [Enterprise Edition add-on](https://react-admin-ee.marmelab.com/documentation/ra-soft-delete) that allows you to "delete" records without actually removing them from your database. 
+The soft delete feature is an [Enterprise Edition add-on](https://react-admin-ee.marmelab.com/documentation/ra-soft-delete) that allows you to "delete" records without actually removing them from your database.
 
 Use it to:
 
@@ -26,7 +26,58 @@ yarn add @react-admin/ra-soft-delete
 
 You will need an active Enterprise Edition license to use this package. Please refer to the [Enterprise Edition documentation](https://react-admin-ee.marmelab.com) for more details.
 
-## Data Provider 
+### I18N
+
+The soft delete features use specific translation messages (for notifications, buttons, dialogs, etc.). `@react-admin/ra-soft-delete` provides English and French translations for these messages. Add them to your [`i18nProvider`](./TranslationSetup.md):
+
+```tsx
+import { Admin, mergeTranslations } from 'react-admin';
+import polyglotI18nProvider from 'ra-i18n-polyglot';
+import englishMessages from 'ra-language-english';
+import frenchMessages from 'ra-language-french';
+import {
+    raSoftDeleteLanguageEnglish,
+    raSoftDeleteLanguageFrench,
+} from '@react-admin/ra-soft-delete';
+
+const i18nProvider = polyglotI18nProvider(
+    locale =>
+        locale === 'fr'
+            ? mergeTranslations(frenchMessages, raSoftDeleteLanguageFrench)
+            : mergeTranslations(englishMessages, raSoftDeleteLanguageEnglish),
+    'en',
+    [
+        { locale: 'en', name: 'English' },
+        { locale: 'fr', name: 'Français' },
+    ]
+);
+
+export const MyApp = () => (
+    <Admin i18nProvider={i18nProvider}>
+        ...
+    </Admin>
+);
+```
+
+To customize the messages, merge your own translations on top of the default ones. Use the `RaSoftDeleteTranslationMessages` type to see which keys are available:
+
+```tsx
+import { mergeTranslations, type TranslationMessages } from 'react-admin';
+import englishMessages from 'ra-language-english';
+import {
+    raSoftDeleteLanguageEnglish,
+    type RaSoftDeleteTranslationMessages,
+} from '@react-admin/ra-soft-delete';
+
+const customEnglishMessages: TranslationMessages & RaSoftDeleteTranslationMessages =
+    mergeTranslations(
+        englishMessages,
+        raSoftDeleteLanguageEnglish,
+        { 'ra-soft-delete': { action: { soft_delete: 'Move to trash' } } }
+    );
+```
+
+## Data Provider
 
 ### Methods
 
@@ -187,7 +238,7 @@ export const dataProvider = addSoftDeleteInPlace(
 
 You can also write your own implementation. Feel free to look at these builders source code for inspiration. You can find it under your `node_modules` folder, e.g. at `node_modules/@react-admin/ra-core-ee/src/soft-delete/dataProvider/addSoftDeleteBasedOnResource.ts`.
 
-### Query and Mutation Hooks 
+### Query and Mutation Hooks
 
 Each data provider verb has its own hook so you can use them in custom components:
 

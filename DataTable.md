@@ -1016,7 +1016,7 @@ export const PostList = () => (
 | `disableSort`     | Optional   | boolean                   | `false`    | Set to true to disable sort.                                                                            |
 | `field`           | Optional   | Component                 | -          | The field component to use for the column.                                                              |
 | `headerClassName` | Optional   | string                    | -          | The class name of the header cell.                                                                      |
-| `label`           | Optional   | string                    | -          | The column label, displayed in the header.                                                              |
+| `label`           | Optional   | ReactNode                 | -          | The column label, displayed in the header.                                                              |
 | `render`          | Optional   | (record) => ReactNode     | -          | A function to render the column content.                                                                |
 | `sortByOrder`     | Optional   | `"ASC"` &#124; `"DESC"`   | `"ASC"`    | The order to use for sorting the column.                                                                |
 | `source`          | Optional   | string                    | -          | The source of the column, used for sorting and to read the data from the record when there is no child. |
@@ -1214,6 +1214,8 @@ You can use a React element for the label:
 />
 ```
 
+This also lets you add buttons to the table header, as explained in [Header Buttons](#header-buttons).
+
 ### `render`
 
 To define a custom rendering function, you can pass a `render` prop to `<DataTable.Col>`. This function receives the current record as an argument and should return a React element.
@@ -1350,6 +1352,26 @@ Refer to the [`<NumberField>`](./NumberField.md) documentation for more details.
 </video>
 
 You don't need to do anything for this to work, as it's enabled by default.
+
+## Header Buttons
+
+[`<DataTable.Col label>`](#label) accepts a React element, so you can use it to render buttons in the table header. For instance, to add a "Create" button on top of the actions column:
+
+```tsx
+import { CreateButton, DataTable, DateField, EditButton } from 'react-admin';
+
+const PostTable = () => (
+    <DataTable>
+        <DataTable.Col source="title" />
+        <DataTable.Col source="published_at" field={DateField} />
+        <DataTable.Col label={<CreateButton />}>
+            <EditButton />
+        </DataTable.Col>
+    </DataTable>
+);
+```
+
+This is particularly useful when there is no toolbar above the `<DataTable>`, e.g. in a [`<ReferenceManyField>`](./ReferenceManyField.md#adding-or-editing-a-related-record).
 
 ## Hiding or Reordering Columns
 
