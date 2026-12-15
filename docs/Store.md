@@ -164,6 +164,89 @@ const App = () => (
 
 This way, each time the application is loaded, the store will be reset to an empty state.
 
+## Writing A Custom Store
+
+If the built-in stores don't fit your needs (e.g. to keep preferences in `sessionStorage`, or to synchronize them with a server), you can write your own store and pass it to the `<Admin store>` prop. A store is an object with the following methods:
+
+| Method | Description |
+| --- | --- |
+| `setup()` | Called when the app mounts |
+| `teardown()` | Called when the app unmounts |
+| `getItem(key, defaultValue?)` | Returns the value of the key, or the default value |
+| `setItem(key, value)` | Sets the value of the key |
+| `removeItem(key)` | Removes the key |
+| `removeItems(keyPrefix)` | Removes the keys starting with the prefix |
+| `reset()` | Removes all the keys. Called when the user logs out |
+| `subscribe(key, callback)` | Calls `callback` with the new value when the key changes. Returns an unsubscribe function |
+| `listItems(keyPrefix?)` | Optional. Returns the items, or those whose key starts with the prefix |
+
+When writing a store, keep in mind that:
+
+- `getItem` must be **synchronous**, so that components can use the stored value from their first render. To persist preferences on a server, keep a copy in memory and synchronize it in the background.
+- Every change must **notify the subscribers** of the key (with `undefined` when the key is removed), otherwise components using [`useStore`](./useStore.md) won't re-render.
+- `setup()` runs after the first render, so `getItem` and `setItem` may be called **before `setup()`**.
+
+For instance, here is a store keeping preferences in `sessionStorage`, i.e. until the user closes the tab:
+
+```tsx
+import type { Store } from 'react-admin';
+
+type Subscription = { key: string; callback: (value: any) => void };
+
+export const sessionStorageStore = (prefix = 'RaStore.'): Store => {
+    const subscriptions = new Set<Subscription>();
+    const publish = (key: string, value: any) =>
+        subscriptions.forEach(s => s.key === key && s.callback(value));
+
+    const store: Store = {
+        setup: () => {},
+        teardown: () => {},
+        getItem: (key, defaultValue) => {
+            const value = sessionStorage.getItem(prefix + key);
+            return value == null ? defaultValue : JSON.parse(value);
+        },
+        setItem: (key, value) => {
+            if (value === undefined) return store.removeItem(key);
+            sessionStorage.setItem(prefix + key, JSON.stringify(value));
+            publish(key, value);
+        },
+        removeItem: key => {
+            sessionStorage.removeItem(prefix + key);
+            publish(key, undefined);
+        },
+        removeItems: keyPrefix =>
+            Object.keys(sessionStorage)
+                .filter(key => key.startsWith(prefix + keyPrefix))
+                .forEach(key => store.removeItem(key.slice(prefix.length))),
+        reset: () => store.removeItems(''),
+        subscribe: (key, callback) => {
+            const subscription = { key, callback };
+            subscriptions.add(subscription);
+            return () => subscriptions.delete(subscription);
+        },
+    };
+    return store;
+};
+```
+
+Use it like the built-in stores: `<Admin store={sessionStorageStore()}>`.
+
+**Tip**: To change only part of the behavior of a built-in store, override some of its methods. For instance, this store keeps the theme and the locale when the user logs out:
+
+```tsx
+import { localStorageStore, type Store } from 'react-admin';
+
+const baseStore = localStorageStore();
+
+const store: Store = {
+    ...baseStore,
+    reset: () =>
+        Object.keys(baseStore.listItems!())
+            .filter(key => !['theme', 'locale'].includes(key))
+            .forEach(key => baseStore.removeItem(key)),
+};
+```
+
 ## Testing Components Using The Store
 
 The react-admin Store is persistent. This means that if a unit test modifies an item in the store, the value will be changed for the next test. This will cause random test failures when you use `useStore()` in your tests, or any feature depending on the store (e.g. `<DataTable>` row selection, sidebar state, language selection).

@@ -908,7 +908,7 @@ const App = () => (
 );
 ```
 
-Check the [Preferences documentation](./Store.md) for more details.
+Check the [Preferences documentation](./Store.md) for more details, including how to [write your own store](./Store.md#writing-a-custom-store).
 
 ## `title`
 
