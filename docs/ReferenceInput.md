@@ -294,7 +294,7 @@ You can override this default by specifying the `optionText` prop in the child c
 
 ## `queryOptions`
 
-Use the `queryOptions` prop to pass options to the `dataProvider.getList()` query that fetches the possible choices.
+Use the `queryOptions` prop to pass options to the `dataProvider.getList()` query that fetches the possible choices and to the `dataProvider.getMany()` query that fetches the current reference record. In particular, `meta` is passed to both queries.
 
 For instance, to pass [a custom `meta`](./Actions.md#meta-parameter):
 
@@ -309,6 +309,24 @@ For instance, to pass [a custom `meta`](./Actions.md#meta-parameter):
 ```
 
 {% endraw %}
+
+### Using a field other than `id` as the value
+
+`<ReferenceInput>` passes the current form value to `dataProvider.getMany()` as an `id`. Setting `optionValue` on the child input changes the field used by the choices, but it does not change how `<ReferenceInput>` fetches the current record. If the form stores another field, such as a `login` or `name`, your dataProvider must interpret those `ids` as values of that field and return the matching records.
+
+You can use `queryOptions.meta` to tell the dataProvider to apply this behavior only to a specific reference input:
+
+```jsx
+<ReferenceInput
+    source="owner"
+    reference="users"
+    queryOptions={{ meta: { referenceKey: 'login' } }}
+>
+    <AutocompleteInput optionValue="login" />
+</ReferenceInput>
+```
+
+This lets the dataProvider handle the request differently when `meta.referenceKey` is present. If the resource uses a custom primary key everywhere, see [the custom identifiers FAQ](./FAQ.md#can-i-have-custom-identifiersprimary-keys-for-my-resources) instead.
 
 ## `sort`
 
