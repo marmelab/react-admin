@@ -1,5 +1,6 @@
 export * from './FilterContext';
 export * from './InfiniteListBase';
+export * from './InfinitePaginationBase';
 export * from './InfinitePaginationContext';
 export * from './ListBase';
 export * from './ListContext';
@@ -13,6 +14,7 @@ export * from './RecordsIterator';
 export * from './useExpanded';
 export * from './useFilterContext';
 export * from './useInfiniteListController';
+export * from './useInfinitePagination';
 export * from './useInfinitePaginationContext';
 export * from './useList';
 export * from './useListContext';
