@@ -85,11 +85,13 @@ const DateFieldImpl = <
                 ? date.toLocaleString(locales, options)
                 : date.toLocaleString();
         } else if (showDate) {
-            // If input is a date string (e.g. '2022-02-15') without time and time zone,
-            // force timezone to UTC to fix issue with people in negative time zones
-            // who may see a different date when calling toLocaleDateString().
+            // A date string without time (e.g. '2022-02-15') may be parsed as midnight UTC.
+            // Format it in UTC, otherwise people in negative time zones see the previous day.
+            // Date strings parsed in local time (e.g. '2022/02/15') are not at midnight UTC.
             const dateOptions =
-                typeof value === 'string' && value.length <= 10
+                typeof value === 'string' &&
+                value.length <= 10 &&
+                isMidnightUTC(date)
                     ? { timeZone: 'UTC', ...options }
                     : options;
             dateString = toLocaleStringSupportsLocales
@@ -134,6 +136,8 @@ const defaultTransform = value =>
         : typeof value === 'string' || typeof value === 'number'
           ? new Date(value)
           : undefined;
+
+const isMidnightUTC = (date: Date) => date.getTime() % 86_400_000 === 0;
 
 const toLocaleStringSupportsLocales = (() => {
     // from https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/toLocaleString

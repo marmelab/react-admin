@@ -226,6 +226,59 @@ describe('<DateField />', () => {
                 timeZone: 'America/New_York',
             });
         });
+
+        it('should format them in UTC when transform returns a date at midnight UTC', () => {
+            const toLocaleDateString = jest.spyOn(
+                Date.prototype,
+                'toLocaleDateString'
+            );
+            render(
+                <DateField
+                    record={{ id: 123, foo: '04-23-17' }}
+                    source="foo"
+                    locales="en-US"
+                    transform={value =>
+                        new Date(
+                            value.replace(
+                                /(\d{2})-(\d{2})-(\d{2})/,
+                                '20$3-$1-$2'
+                            )
+                        )
+                    }
+                />
+            );
+            expect(toLocaleDateString).toHaveBeenCalledWith('en-US', {
+                timeZone: 'UTC',
+            });
+        });
+
+        it('should not format them in UTC when they are parsed in local time', () => {
+            render(
+                <DateField
+                    record={{ id: 123, foo: '2017/04/23' }}
+                    source="foo"
+                    locales="en-US"
+                    options={{ year: 'numeric', month: 'long', day: 'numeric' }}
+                />
+            );
+            expect(screen.queryByText('April 23, 2017')).not.toBeNull();
+        });
+
+        it('should not format them in UTC when transform returns a date in local time', () => {
+            render(
+                <DateField
+                    record={{ id: 123, foo: '23/04/2017' }}
+                    source="foo"
+                    locales="en-US"
+                    options={{ year: 'numeric', month: 'long', day: 'numeric' }}
+                    transform={value => {
+                        const [day, month, year] = value.split('/');
+                        return new Date(year, month - 1, day);
+                    }}
+                />
+            );
+            expect(screen.queryByText('April 23, 2017')).not.toBeNull();
+        });
     });
 
     describe('locales', () => {
