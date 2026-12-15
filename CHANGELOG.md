@@ -1,5 +1,20 @@
 # Changelog
 
+## 5.15.9
+
+* Fix `<DateField>` shows the previous day for date strings when options are passed ([#11527](https://github.com/marmelab/react-admin/pull/11527)) ([debojit-dev0](https://github.com/debojit-dev0))
+* Fix `combineDataProviders` writes properties to the shared defaultDataProvider ([#11524](https://github.com/marmelab/react-admin/pull/11524)) ([debojit-dev0](https://github.com/debojit-dev0))
+* Fix `ra-data-local-forage` dropping the default data of untouched resources ([#11522](https://github.com/marmelab/react-admin/pull/11522)) ([debojit-dev0](https://github.com/debojit-dev0))
+* Fix `ra-data-json-server` `getOne` dropping embeds when `meta.embed` is an array ([#11506](https://github.com/marmelab/react-admin/pull/11506)) ([farisbasha](https://github.com/farisbasha))
+* Fix `removeKey` crash when intermediate nested key is null or primitive ([#11503](https://github.com/marmelab/react-admin/pull/11503)) ([YashCoder-svg](https://github.com/YashCoder-svg))
+* Fix ra-data-json-server getMany returning every record when ids are empty ([#11499](https://github.com/marmelab/react-admin/pull/11499)) ([suvvvv](https://github.com/suvvvv))
+* [Doc] Add `ra-data-trpc` to the list of data providers ([#11525](https://github.com/marmelab/react-admin/pull/11525)) ([BeardBourne](https://github.com/BeardBourne))
+* [Doc] Fix typos across documentation ([#11520](https://github.com/marmelab/react-admin/pull/11520)) ([m3tinbekar](https://github.com/m3tinbekar))
+* [Doc] Update RA Core EE documentation ([#11518](https://github.com/marmelab/react-admin/pull/11518)) ([fzaninotto](https://github.com/fzaninotto))
+* [Doc] Add header buttons pattern to `<DataTable>` and `<ReferenceManyField>` docs ([#11515](https://github.com/marmelab/react-admin/pull/11515)) ([nawan-b](https://github.com/nawan-b))
+* [Doc] Update the Prisma entries in the data providers list ([#11495](https://github.com/marmelab/react-admin/pull/11495)) ([ankur-arch](https://github.com/ankur-arch))
+* [Chore] Use react router v7 instead of v6 in demos ([#11500](https://github.com/marmelab/react-admin/pull/11500)) ([ThieryMichel](https://github.com/ThieryMichel))
+
 ## 5.15.8
 
 * Fix `ra-data-local-forage` not persisting changes for ids passed as strings ([#11505](https://github.com/marmelab/react-admin/pull/11505)) ([suvvvv](https://github.com/suvvvv))
