@@ -20,7 +20,7 @@ import {
     TypeKind,
     VariableDefinitionNode,
 } from 'graphql';
-import * as gqlTypes from 'graphql-ast-types-browser';
+import * as gqlTypes from './gqlTypes';
 
 import getFinalType from './getFinalType';
 import { getGqlType } from './getGqlType';
