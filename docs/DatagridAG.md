@@ -21,7 +21,7 @@ Here is a (non-exhaustive) list of [features](https://www.ag-grid.com/react-data
 -   DOM Virtualization
 -   Row selection and bulk actions
 -   Row animation
--   Draggable rows
+-   [Draggable rows](#reordering-rows-with-drag-and-drop)
 -   Multi-column sorting
 -   Keyboard navigation
 -   Themes
@@ -2933,6 +2933,67 @@ const CarList = () => {
 {% endraw %}
 
 **Tip:** `<DatagridAGClient>` registers the following [modules](https://www.ag-grid.com/react-data-grid/modules/) by default: `ClientSideRowModelModule`, `AllCommunityModule` and `CsvExportModule`. If you add other modules, make sure to have at least the `ClientSideRowModelModule`.
+
+### Reordering Rows With Drag And Drop
+
+`<DatagridAGClient>` supports draggable rows (also called sortable rows or reorderable rows): users can drag and drop a row to move it to a new position. This relies on ag-grid's [Managed Row Dragging](https://www.ag-grid.com/react-data-grid/row-dragging-managed/).
+
+To enable row reordering:
+
+-   add `rowDrag: true` to a column definition to display a drag handle in its cells,
+-   set the `rowDragManaged` prop on `<DatagridAGClient>`,
+-   disable pagination, and remove the default sort.
+
+{% raw %}
+
+```tsx
+import React from 'react';
+import { List } from 'react-admin';
+import { DatagridAGClient } from '@react-admin/ra-datagrid-ag';
+import type { GridReadyEvent, RowDragEndEvent } from 'ag-grid-community';
+
+export const CarList = () => {
+    const columnDefs = [
+        { field: 'id', editable: false, rowDrag: true },
+        { field: 'make' },
+        { field: 'model' },
+        { field: 'price' },
+    ];
+    const onGridReady = React.useCallback((event: GridReadyEvent) => {
+        // Row dragging is disabled while rows are sorted, so remove the default sort
+        event.api.applyColumnState({ defaultState: { sort: null } });
+    }, []);
+    const onRowDragEnd = React.useCallback((event: RowDragEndEvent) => {
+        // event.node.data is the moved record, event.overIndex its new position
+        console.log(event.node.data, event.overIndex);
+    }, []);
+    return (
+        <List perPage={10000} pagination={false}>
+            <DatagridAGClient
+                columnDefs={columnDefs}
+                rowDragManaged
+                pagination={false}
+                onGridReady={onGridReady}
+                onRowDragEnd={onRowDragEnd}
+            />
+        </List>
+    );
+};
+```
+
+{% endraw %}
+
+ag-grid disables managed row dragging when:
+
+-   pagination is enabled,
+-   a sort is applied. `<DatagridAGClient>` applies the list sort (`id` ascending by default) when the grid is ready, so the example above removes it in `onGridReady`,
+-   a filter is applied.
+
+When users sort or filter a column, the drag handle is disabled until they clear the sort or filter.
+
+**Note:** The new row order only exists in the grid. To persist it, use the `onRowDragEnd` callback, e.g. to update a `rank` field with [`useUpdate`](./useUpdate.md).
+
+**Tip:** For more control (dragging the entire row, dragging several rows at once, or dragging with sort and filters applied), check ag-grid's [Row Dragging Customisation](https://www.ag-grid.com/react-data-grid/row-dragging-customisation/) and [Unmanaged Row Dragging](https://www.ag-grid.com/react-data-grid/row-dragging-unmanaged/) documentation.
 
 ### Access Control
 
