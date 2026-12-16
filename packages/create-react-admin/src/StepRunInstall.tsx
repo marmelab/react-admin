@@ -10,7 +10,7 @@ export const StepRunInstall = ({
     onCompleted,
 }: {
     config: ProjectConfiguration;
-    onCompleted: (value: any) => void;
+    onCompleted: () => void;
 }) => {
     const installDeps = useInstallDeps();
     const runFormatter = useRunFormatter();
@@ -18,7 +18,7 @@ export const StepRunInstall = ({
     useEffect(() => {
         installDeps(config).then(() => {
             runFormatter(config).then(() => {
-                onCompleted({});
+                onCompleted();
             });
         });
         // Disabled as we want to run this only once

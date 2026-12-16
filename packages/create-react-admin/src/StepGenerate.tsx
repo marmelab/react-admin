@@ -8,7 +8,7 @@ export const StepGenerate = ({
     onCompleted,
 }: {
     config: ProjectConfiguration;
-    onCompleted: (value: any) => void;
+    onCompleted: (value: { messages: string[] }) => void;
 }) => {
     useEffect(() => {
         generateProject(config).then(messages => onCompleted({ messages }));

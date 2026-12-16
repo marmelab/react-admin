@@ -7,7 +7,7 @@ import App from './app.js';
 import { SupportedDataProviders } from './StepDataProvider.js';
 import { SupportedAuthProviders } from './StepAuthProvider.js';
 
-const dataProviderShortcuts = {
+const dataProviderShortcuts: Partial<Record<string, string>> = {
     fakerest: 'ra-data-fakerest',
     'json-server': 'ra-data-json-server',
     'simple-rest': 'ra-data-simple-rest',
@@ -27,7 +27,7 @@ const getDataProvider = (flags: typeof cli.flags) => {
     return 'none';
 };
 
-const authProviderShortcuts = {
+const authProviderShortcuts: Partial<Record<string, string>> = {
     local: 'local-auth-provider',
 };
 
