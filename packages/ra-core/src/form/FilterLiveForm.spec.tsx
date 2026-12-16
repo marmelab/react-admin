@@ -5,6 +5,7 @@ import { getFilterFormValues } from './FilterLiveForm';
 import {
     Basic,
     GlobalValidation,
+    LeaveListWhileDebouncing,
     MultipleFilterLiveForm,
     MultipleFilterLiveFormOverlapping,
     MultipleInput,
@@ -38,6 +39,17 @@ describe('<FilterLiveForm />', () => {
         });
         screen.getByDisplayValue('foo');
         await screen.findByText('{"category":"deals","title":"foo"}');
+    });
+
+    it('should not navigate back to the list when leaving it before the debounce delay', async () => {
+        render(<LeaveListWhileDebouncing />);
+        const input = await screen.findByLabelText('title');
+        fireEvent.change(input, { target: { value: 'foo' } });
+        fireEvent.click(screen.getByText('Create'));
+        await screen.findByText('Create page');
+        await new Promise(resolve => setTimeout(resolve, 600));
+        expect(screen.queryByText('Create page')).not.toBeNull();
+        expect(screen.queryByLabelText('title')).toBeNull();
     });
 
     it('should allow to clear a filter value', async () => {
