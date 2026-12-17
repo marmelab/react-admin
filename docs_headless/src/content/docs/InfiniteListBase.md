@@ -186,6 +186,25 @@ export const BookList = () => (
 );
 ```
 
+To load the next page when the user scrolls to the bottom of the list instead, use [`<InfinitePaginationBase>`](./InfinitePaginationBase.md). It calls a `render` function with a `ref` to attach to the element that triggers the fetch:
+
+```tsx
+import { InfiniteListBase, InfinitePaginationBase } from 'ra-core';
+
+export const BookList = () => (
+    <InfiniteListBase>
+        <BookTable />
+        <InfinitePaginationBase<HTMLDivElement>
+            render={({ ref, isPending, isFetchingNextPage }) =>
+                isPending ? null : (
+                    <div ref={ref}>{isFetchingNextPage ? 'Loading...' : null}</div>
+                )
+            }
+        />
+    </InfiniteListBase>
+);
+```
+
 **Tip**: Outside of an `<InfiniteListBase>`, `useInfinitePaginationContext` returns default values with no next or previous page. To know whether a component is rendered inside an `<InfiniteListBase>`, read the `InfinitePaginationContext` with `useContext(InfinitePaginationContext)` instead: it is `undefined` outside of an `<InfiniteListBase>`.
 
 ## Showing The Record Count

@@ -1,6 +1,5 @@
 import * as React from 'react';
-import { useContext, useEffect, useRef } from 'react';
-import { InfinitePaginationContext, useListContext, useEvent } from 'ra-core';
+import { useInfinitePagination } from 'ra-core';
 import { Box, CircularProgress, type SxProps, type Theme } from '@mui/material';
 import { Offline } from '../../Offline';
 
@@ -23,67 +22,19 @@ import { Offline } from '../../Offline';
  */
 export const InfinitePagination = ({
     offline = defaultOffline,
-    options = defaultOptions,
+    options,
     sx,
 }: InfinitePaginationProps) => {
-    const { isPaused, isPending } = useListContext();
-    const infinitePaginationContext = useContext(InfinitePaginationContext);
-
-    if (!infinitePaginationContext) {
-        throw new Error(
-            'InfinitePagination must be used inside an InfinitePaginationContext, usually created by <InfiniteList>. You cannot use it as child of a <List> component.'
-        );
-    }
-    const { fetchNextPage, hasNextPage, isFetchingNextPage } =
-        infinitePaginationContext;
-
-    const [hasRequestedNextPage, setHasRequestedNextPage] =
-        React.useState(false);
-    const observerElem = useRef(null);
-    const handleObserver = useEvent<[IntersectionObserverEntry[]], void>(
-        entries => {
-            const [target] = entries;
-            if (target.isIntersecting && hasNextPage && !isFetchingNextPage) {
-                setHasRequestedNextPage(true);
-                fetchNextPage();
-            }
-        }
-    );
-
-    useEffect(() => {
-        // Whenever the query is unpaused, reset the requested next page state
-        if (!isPaused) {
-            setHasRequestedNextPage(false);
-        }
-    }, [isPaused]);
-
-    useEffect(() => {
-        const element = observerElem.current;
-        if (!element) return;
-        const observer = new IntersectionObserver(handleObserver, options);
-        observer.observe(element);
-        return () => observer.unobserve(element);
-    }, [
-        fetchNextPage,
-        hasNextPage,
-        handleObserver,
-        options,
-        isPending,
-        isFetchingNextPage,
-    ]);
+    const { ref, hasNextPage, isFetchingNextPage, isPending, isOffline } =
+        useInfinitePagination<HTMLDivElement>({ options });
 
     if (isPending) return null;
 
-    const showOffline =
-        isPaused &&
-        hasNextPage &&
-        hasRequestedNextPage &&
-        offline !== false &&
-        offline !== undefined;
+    const showOffline = isOffline && offline !== false && offline !== undefined;
 
     return (
         <Box
-            ref={observerElem}
+            ref={ref}
             sx={[
                 {
                     py: 2,
@@ -101,7 +52,6 @@ export const InfinitePagination = ({
     );
 };
 
-const defaultOptions = { threshold: 0 };
 const defaultOffline = <Offline />;
 
 export interface InfinitePaginationProps {

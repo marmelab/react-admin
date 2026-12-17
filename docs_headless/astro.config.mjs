@@ -118,6 +118,7 @@ export default defineConfig({
                         'filteringtutorial',
                         'listbase',
                         'infinitelistbase',
+                        'infinitepaginationbase',
                         'recordsiterator',
                         'filterliveform',
                         'withlistcontext',
@@ -125,6 +126,7 @@ export default defineConfig({
                             'bulkupdateformbase',
                             '<BulkUpdateFormBase>'
                         ),
+                        'useinfinitepagination',
                         'uselist',
                         'uselistcontext',
                         'uselistcontroller',

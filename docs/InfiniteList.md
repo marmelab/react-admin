@@ -177,6 +177,8 @@ export const BookList = () => (
 
 {% endraw %}
 
+**Tip**: To build your own "load on scroll" pagination (e.g. with a custom loading indicator), use the [`useInfinitePagination`](https://marmelab.com/ra-core/useinfinitepagination/) hook from `ra-core`. It returns a `ref` to attach to the element that triggers the fetch of the next page when it becomes visible.
+
 **Tip**: Outside of an `<InfiniteList>`, `useInfinitePaginationContext` returns default values with no next or previous page. To know whether a component is rendered inside an `<InfiniteList>` (e.g. to reuse the same pagination component in a `<List>`), read the `InfinitePaginationContext` directly: it is `undefined` outside of an `<InfiniteList>`.
 
 ```jsx
