@@ -20,6 +20,15 @@ type Props = {
     install?: string;
 };
 
+type StepAction =
+    | {
+          step: 'name' | 'data-provider' | 'auth-provider' | 'install';
+          value: string;
+      }
+    | { step: 'resources'; value: string[] }
+    | { step: 'generate'; value: { messages: string[] } }
+    | { step: 'run-install' };
+
 const getNextStep = (state: ProjectConfiguration) => {
     if (state.name) {
         if (state.dataProvider) {
@@ -42,9 +51,9 @@ const getNextStep = (state: ProjectConfiguration) => {
 
 const stepReducer = (
     state: ProjectConfiguration,
-    action
+    action: StepAction
 ): ProjectConfiguration => {
-    switch (state.step) {
+    switch (action.step) {
         case 'name': {
             const newState = {
                 ...state,
@@ -145,30 +154,57 @@ export default function App(props: Props) {
         step: initialStep,
     });
 
-    const handleSubmit = (value: any) => {
-        dispatch({ value });
-    };
-
     if (state.step === 'name') {
-        return <StepName initialValue={state.name} onSubmit={handleSubmit} />;
+        return (
+            <StepName
+                initialValue={state.name}
+                onSubmit={value => dispatch({ step: 'name', value })}
+            />
+        );
     }
     if (state.step === 'data-provider') {
-        return <StepDataProvider onSubmit={handleSubmit} />;
+        return (
+            <StepDataProvider
+                onSubmit={value => dispatch({ step: 'data-provider', value })}
+            />
+        );
     }
     if (state.step === 'auth-provider') {
-        return <StepAuthProvider onSubmit={handleSubmit} />;
+        return (
+            <StepAuthProvider
+                onSubmit={value => dispatch({ step: 'auth-provider', value })}
+            />
+        );
     }
     if (state.step === 'resources') {
-        return <StepResources onSubmit={handleSubmit} />;
+        return (
+            <StepResources
+                onSubmit={value => dispatch({ step: 'resources', value })}
+            />
+        );
     }
     if (state.step === 'install') {
-        return <StepInstall onSubmit={handleSubmit} />;
+        return (
+            <StepInstall
+                onSubmit={value => dispatch({ step: 'install', value })}
+            />
+        );
     }
     if (state.step === 'generate') {
-        return <StepGenerate config={state} onCompleted={handleSubmit} />;
+        return (
+            <StepGenerate
+                config={state}
+                onCompleted={value => dispatch({ step: 'generate', value })}
+            />
+        );
     }
     if (state.step === 'run-install') {
-        return <StepRunInstall config={state} onCompleted={handleSubmit} />;
+        return (
+            <StepRunInstall
+                config={state}
+                onCompleted={() => dispatch({ step: 'run-install' })}
+            />
+        );
     }
 
     let installerCommand;

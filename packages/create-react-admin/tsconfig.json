@@ -8,6 +8,7 @@
         "outDir": "lib",
         "rootDir": "src",
         "allowJs": false,
+        "noImplicitAny": true,
         "lib": ["DOM", "DOM.Iterable", "ES2020"]
     },
     "exclude": [
