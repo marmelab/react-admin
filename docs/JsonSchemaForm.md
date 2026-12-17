@@ -7,15 +7,17 @@ title: "JsonSchemaForm"
 
 This [Enterprise Edition](https://react-admin-ee.marmelab.com)<img class="icon" src="./img/premium.svg" alt="React Admin Enterprise Edition icon" /> component allows to render a form from a JSON Schema description based on [react-jsonschema-form](https://github.com/rjsf-team/react-jsonschema-form).
 
-## Usage
+## Installation
 
-First, install the `@react-admin/ra-json-schema-form` package:
+`<JsonSchemaForm>` is part of the `@react-admin/ra-json-schema-form` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
 
 ```sh
 npm install --save @react-admin/ra-json-schema-form
 # or
 yarn add @react-admin/ra-json-schema-form
 ```
+
+## Usage
 
 If you have a JSON Schema description of your form based on [react-jsonschema-form](https://github.com/rjsf-team/react-jsonschema-form), you can use the `<JsonSchemaForm>` component to render it.
 

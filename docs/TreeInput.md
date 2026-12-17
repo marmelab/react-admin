@@ -12,6 +12,16 @@ This [Enterprise Edition](https://react-admin-ee.marmelab.com)<img class="icon" 
   Your browser does not support the video tag.
 </video>
 
+## Installation
+
+`<TreeInput>` is part of the `@react-admin/ra-tree` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-tree
+# or
+yarn add @react-admin/ra-tree
+```
+
 ## Usage
 
 Use `<TreeInput>` in a react-admin form, and pass the possible choices as the `data` prop in the format of the data returned by `dataProvider.getTree()` method (i.e. an array of nodes with a `children` field).

@@ -31,6 +31,16 @@ hardDeleteMany(
 
 So, should you pass the parameters when calling the hook, or when executing the callback? It's up to you; but if you have the choice, we recommend passing the parameters when calling the `hardDeleteMany` callback (second example).
 
+## Installation
+
+`useHardDeleteMany` is part of the `@react-admin/ra-soft-delete` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-soft-delete
+# or
+yarn add @react-admin/ra-soft-delete
+```
+
 ## Usage
 
 ```tsx

@@ -14,6 +14,16 @@ This [Enterprise Edition](https://react-admin-ee.marmelab.com)<img class="icon" 
 </video>
 
 
+## Installation
+
+`useSubscribe` is part of the `@react-admin/ra-realtime` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-realtime
+# or
+yarn add @react-admin/ra-realtime
+```
+
 ## Usage
 
 The following component subscribes to the `messages/{channelName}` topic and displays a badge with the number of unread messages:

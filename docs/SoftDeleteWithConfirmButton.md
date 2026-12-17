@@ -7,6 +7,16 @@ title: "The SoftDeleteWithConfirmButton Component"
 
 Soft-deletes the current record after a confirm dialog has been accepted.
 
+## Installation
+
+`<SoftDeleteWithConfirmButton>` is part of the `@react-admin/ra-soft-delete` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-soft-delete
+# or
+yarn add @react-admin/ra-soft-delete
+```
+
 ## Usage
 
 {% raw %}

@@ -25,6 +25,16 @@ Note that completions don't contain any HTML formatting, so the 3 first buttons 
 
 You can test this component online in the [Enterprise Edition Storybook](https://react-admin.github.io/ra-enterprise/?path=/story/ra-ai-input-smartrichtextinput--full-app).
 
+## Installation
+
+`<SmartRichTextInput>` is part of the `@react-admin/ra-ai` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-ai
+# or
+yarn add @react-admin/ra-ai
+```
+
 ## Usage
 
 Use `<SmartRichTextInput>` instead of `<RichTextInput>` in a form. Use the `source` prop to specify the field name in the record that the input should allow to edit.

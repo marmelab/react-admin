@@ -53,13 +53,13 @@ You can test it live in [the Enterprise Edition Storybook](https://react-admin.g
 
 ## Installation
 
+The `@react-admin/ra-datagrid-ag` package requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install it:
+
 ```sh
 npm install --save @react-admin/ra-datagrid-ag
 # or
 yarn add @react-admin/ra-datagrid-ag
 ```
-
-**Tip**: `ra-datagrid-ag` is part of the [React-Admin Enterprise Edition](https://marmelab.com/ra-enterprise/)<img class="icon" src="./img/premium.svg" alt="React Admin Enterprise Edition icon" />, and hosted in a private npm registry. You need to subscribe to one of the Enterprise Edition plans to access this package.
 
 ## Data Fetching
 

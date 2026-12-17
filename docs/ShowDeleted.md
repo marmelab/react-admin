@@ -7,7 +7,19 @@ title: "The ShowDeleted Component"
 
 The `<ShowDeleted>` component replaces the [`<Show>`](https://marmelab.com/react-admin/Show.html) component when displaying a deleted record.
 
-It has the same properties as `<Show>`, apart from `resource`, `id` and `queryOptions` which are passed from the context and cannot be overridden. See [`<Show>` props documentation](https://marmelab.com/react-admin/Show.html#props) for more info.
+## Installation
+
+`<ShowDeleted>` is part of the `@react-admin/ra-soft-delete` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-soft-delete
+# or
+yarn add @react-admin/ra-soft-delete
+```
+
+## Usage
+
+`<ShowDeleted>` has the same properties as `<Show>`, apart from `resource`, `id` and `queryOptions` which are passed from the context and cannot be overridden. See [`<Show>` props documentation](https://marmelab.com/react-admin/Show.html#props) for more info.
 
 It is intended to be used with [`detailComponents`](./DeletedRecordsList.md#detailcomponents) of [`<DeletedRecordsList>`](./DeletedRecordsList.md).
 

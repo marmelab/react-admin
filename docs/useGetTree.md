@@ -14,6 +14,16 @@ It calls `dataProvider.getTree()` (one of the new `dataProvider` methods support
   Your browser does not support the video tag.
 </video>
 
+## Installation
+
+`useGetTree` is part of the `@react-admin/ra-tree` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-tree
+# or
+yarn add @react-admin/ra-tree
+```
+
 ## Usage
 
 Use it like other `dataProvider` hooks:

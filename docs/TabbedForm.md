@@ -916,7 +916,7 @@ export default OrderEdit;
 
 ## Access Control
 
-If you need to hide some tabs based on a set of permissions, use the `<TabbedForm>` component from the `@react-admin/ra-rbac` package.
+If you need to hide some tabs based on a set of permissions, use the `<TabbedForm>` component from the [`@react-admin/ra-rbac`](./AuthRBAC.md#installation) package.
 
 ```diff
 -import { TabbedForm } from 'react-admin';

@@ -20,13 +20,13 @@ By default, `<SearchWithResult>` will group the search results by target, and sh
 
 ### Install `ra-search`
 
-The `<SearchWithResult>` component is part of the `@react-admin/ra-search` package. To install it, run:
+`<SearchWithResult>` is part of the `@react-admin/ra-search` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
 
 ```sh
-yarn add '@react-admin/ra-search'
+npm install --save @react-admin/ra-search
+# or
+yarn add @react-admin/ra-search
 ```
-
-This requires a valid subscription to [React-admin Enterprise Edition](https://react-admin-ee.marmelab.com).
 
 ### Implement `dataProvider.search()`
 

@@ -16,6 +16,16 @@ Users can open or close each panel independently, and each panel has a header th
 
 This form layout is useful for long forms, where users can focus on one section at a time.
 
+## Installation
+
+`<AccordionForm>` is part of the `@react-admin/ra-form-layout` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-form-layout
+# or
+yarn add @react-admin/ra-form-layout
+```
+
 ## Usage
 
 Use the `<AccordionForm>` component as a child of `<Edit>` or `<Create>`, and organize the content in `<AccordionForm.Panel>` elements:

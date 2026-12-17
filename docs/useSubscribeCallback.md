@@ -16,6 +16,16 @@ This is useful to start a subscription from an event handler, like a button clic
 </video>
 
 
+## Installation
+
+`useSubscribeCallback` is part of the `@react-admin/ra-realtime` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-realtime
+# or
+yarn add @react-admin/ra-realtime
+```
+
 ## Usage
 
 The following component subscribes to the `backgroundJobs/recompute` topic on click, and displays the progress of the background job:

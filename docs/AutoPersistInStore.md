@@ -16,6 +16,16 @@ The temporary form data is saved on change, and it is removed when the user subm
 
 Saved data is not sent to the server. It is only persisted using the [store](./Store.md) and is removed when the user logs out.
 
+## Installation
+
+`<AutoPersistInStore>` is part of the `@react-admin/ra-form-layout` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-form-layout
+# or
+yarn add @react-admin/ra-form-layout
+```
+
 ## Usage
 
 Add `<AutoPersistInStore>` inside a react-admin form (`<SimpleForm>`, `<TabbedForm>`, `<LongForm>`, etc.):

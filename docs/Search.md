@@ -20,13 +20,13 @@ It relies on the `dataProvider` to provide a `search()` method, so you can use i
 
 ### Install `ra-search`
 
-The `<Search>` component is part of the `@react-admin/ra-search` package. To install it, run:
+`<Search>` is part of the `@react-admin/ra-search` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
 
 ```sh
-yarn add '@react-admin/ra-search'
+npm install --save @react-admin/ra-search
+# or
+yarn add @react-admin/ra-search
 ```
-
-This requires a valid subscription to [React-admin Enterprise Edition](https://react-admin-ee.marmelab.com).
 
 ### Implement `dataProvider.search()`
 

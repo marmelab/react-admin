@@ -1371,7 +1371,7 @@ export const PostList = () => (
 
 ## Access Control
 
-If you need to hide some columns based on a set of permissions, use the `<Datagrid>` component from the `@react-admin/ra-rbac` package.
+If you need to hide some columns based on a set of permissions, use the `<Datagrid>` component from the [`@react-admin/ra-rbac`](./AuthRBAC.md#installation) package.
 
 ```diff
 -import { Datagrid } from 'react-admin';
