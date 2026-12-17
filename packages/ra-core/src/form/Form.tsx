@@ -23,6 +23,7 @@ import { useCanBlock } from '../routing';
 import { ValidateForm } from './validation/getSimpleValidationResolver';
 import { WarnWhenUnsavedChanges } from './WarnWhenUnsavedChanges';
 import { useAugmentedForm } from './useAugmentedForm';
+import { IgnoreArrayLocationValuesContext } from './IgnoreArrayLocationValuesContext';
 
 /**
  * Creates a form element, initialized with the current record, calling the saveContext on submit
@@ -70,7 +71,8 @@ function FormForRecord<RecordType = any>(props: FormProps<RecordType>) {
     } = props;
     const record = useRecordContext(props);
     const resource = useResourceContext(props);
-    const { form, formHandleSubmit } = useAugmentedForm<RecordType>(props);
+    const { form, formHandleSubmit, ignoreArrayLocationValuesWithoutInput } =
+        useAugmentedForm<RecordType>(props);
     const sourceContext = React.useMemo<SourceContextValue>(
         () => ({
             getSource: (source: string) => source,
@@ -96,23 +98,27 @@ function FormForRecord<RecordType = any>(props: FormProps<RecordType>) {
         <OptionalRecordContextProvider value={record}>
             <SourceContextProvider value={sourceContext}>
                 <FormProvider {...form}>
-                    <FormGroupsProvider>
-                        <form
-                            onSubmit={formHandleSubmit}
-                            noValidate={noValidate}
-                            id={id}
-                            className={className}
-                        >
-                            {children}
-                        </form>
-                        {warnWhenUnsavedChanges && canBlock && (
-                            <WarnWhenUnsavedChangesComponent
-                                enable
-                                formRootPathName={formRootPathname}
-                                formControl={form.control}
-                            />
-                        )}
-                    </FormGroupsProvider>
+                    <IgnoreArrayLocationValuesContext.Provider
+                        value={ignoreArrayLocationValuesWithoutInput}
+                    >
+                        <FormGroupsProvider>
+                            <form
+                                onSubmit={formHandleSubmit}
+                                noValidate={noValidate}
+                                id={id}
+                                className={className}
+                            >
+                                {children}
+                            </form>
+                            {warnWhenUnsavedChanges && canBlock && (
+                                <WarnWhenUnsavedChangesComponent
+                                    enable
+                                    formRootPathName={formRootPathname}
+                                    formControl={form.control}
+                                />
+                            )}
+                        </FormGroupsProvider>
+                    </IgnoreArrayLocationValuesContext.Provider>
                 </FormProvider>
             </SourceContextProvider>
         </OptionalRecordContextProvider>
@@ -145,4 +151,6 @@ export interface FormOwnProps<RecordType = any> {
     warnWhenUnsavedChanges?: boolean;
     sanitizeEmptyValues?: boolean;
     disableInvalidFormNotification?: boolean;
+    allowedLocationFields?: string[];
+    disablePrefillFromLocation?: boolean;
 }

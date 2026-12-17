@@ -27,6 +27,8 @@ import {
     Reset,
     ConditionalArrayInputValidationContent,
     TriggerValidation,
+    PrefillFromLocation,
+    PrefillFromLocationOnEdit,
 } from './ArrayInput.stories';
 
 describe('<ArrayInput />', () => {
@@ -313,6 +315,136 @@ describe('<ArrayInput />', () => {
 
     // Reproduces the WizardForm scenario where validation is triggered when
     // navigating between steps without the user having interacted with the field.
+    it('should only submit the values from the location search that have an input', async () => {
+        const create = jest.fn((_resource, params) =>
+            Promise.resolve({ data: { ...params.data, id: 2 } })
+        );
+        render(
+            <PrefillFromLocation
+                dataProvider={testDataProvider({
+                    create,
+                    getOne: () => Promise.resolve({ data: { id: 2 } }) as any,
+                })}
+            />
+        );
+        await screen.findByDisplayValue('War and Peace');
+        await screen.findByDisplayValue('Leo Tolstoy');
+        fireEvent.click(screen.getByLabelText('Save'));
+        await waitFor(() => {
+            expect(create).toHaveBeenCalledWith(
+                'books',
+                expect.objectContaining({
+                    data: {
+                        title: 'War and Peace',
+                        authors: [{ name: 'Leo Tolstoy' }],
+                    },
+                })
+            );
+        });
+    });
+
+    describe('with values from the location search on edit', () => {
+        const renderPrefillFromLocationOnEdit = () => {
+            const update = jest.fn((_resource, params) =>
+                Promise.resolve({ data: params.data })
+            );
+            render(
+                <PrefillFromLocationOnEdit
+                    dataProvider={testDataProvider({
+                        getOne: () =>
+                            Promise.resolve({
+                                data: {
+                                    id: 1,
+                                    title: 'War and Peace',
+                                    authors: [
+                                        {
+                                            name: 'Leo Tolstoy',
+                                            role: 'head_writer',
+                                            country_id: 1,
+                                        },
+                                        {
+                                            name: 'Alexander Pushkin',
+                                            role: 'co_writer',
+                                            country_id: 2,
+                                        },
+                                    ],
+                                },
+                            }) as any,
+                        update,
+                    })}
+                />
+            );
+            return update;
+        };
+
+        it('should restore the values without input of the remaining items after removing an item', async () => {
+            const update = renderPrefillFromLocationOnEdit();
+            await screen.findByDisplayValue('Fyodor Dostoevsky');
+            fireEvent.click(screen.getAllByLabelText('Remove')[0]);
+            await waitFor(() => {
+                expect(
+                    screen.queryByDisplayValue('Fyodor Dostoevsky')
+                ).toBeNull();
+            });
+            fireEvent.click(screen.getByLabelText('Save'));
+            await waitFor(() => {
+                expect(update).toHaveBeenCalledWith(
+                    'books',
+                    expect.objectContaining({
+                        data: {
+                            id: 1,
+                            title: 'War and Peace',
+                            authors: [
+                                {
+                                    name: 'Anton Chekhov',
+                                    role: 'co_writer',
+                                    country_id: 2,
+                                },
+                            ],
+                        },
+                    })
+                );
+            });
+        });
+
+        it('should restore the values without input of the items after reordering them', async () => {
+            const update = renderPrefillFromLocationOnEdit();
+            await screen.findByDisplayValue('Fyodor Dostoevsky');
+            fireEvent.click(screen.getAllByLabelText('Move down')[0]);
+            await waitFor(() => {
+                expect(
+                    screen
+                        .getAllByLabelText('Name')
+                        .map(input => (input as HTMLInputElement).value)
+                ).toEqual(['Anton Chekhov', 'Fyodor Dostoevsky']);
+            });
+            fireEvent.click(screen.getByLabelText('Save'));
+            await waitFor(() => {
+                expect(update).toHaveBeenCalledWith(
+                    'books',
+                    expect.objectContaining({
+                        data: {
+                            id: 1,
+                            title: 'War and Peace',
+                            authors: [
+                                {
+                                    name: 'Anton Chekhov',
+                                    role: 'co_writer',
+                                    country_id: 2,
+                                },
+                                {
+                                    name: 'Fyodor Dostoevsky',
+                                    role: 'head_writer',
+                                    country_id: 1,
+                                },
+                            ],
+                        },
+                    })
+                );
+            });
+        });
+    });
+
     it('should display the error after validation is triggered programmatically without user interaction', async () => {
         render(<TriggerValidation />);
 
