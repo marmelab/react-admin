@@ -15,6 +15,7 @@ import {
     RecordRepresentation,
     useCreatePath,
     RecordContextProvider,
+    useCanAccess,
 } from 'ra-core';
 
 import { LinearProgress } from '../layout/LinearProgress';
@@ -65,7 +66,7 @@ export const SingleFieldList = <RecordType extends RaRecord = any>(
         className,
         children,
         empty,
-        linkType = 'edit',
+        linkType,
         gap = 1,
         direction = 'row',
         ...rest
@@ -89,46 +90,79 @@ export const SingleFieldList = <RecordType extends RaRecord = any>(
             className={className}
             {...sanitizeListRestProps(rest)}
         >
-            {data.map((record, rowIndex) => {
-                const resourceLinkPath = !linkType
-                    ? false
-                    : createPath({
-                          resource,
-                          type: linkType,
-                          id: record.id,
-                      });
-
-                if (resourceLinkPath) {
-                    return (
-                        <RecordContextProvider
-                            value={record}
-                            key={record.id ?? `row${rowIndex}`}
+            {data.map((record, rowIndex) => (
+                <RecordContextProvider
+                    value={record}
+                    key={record.id ?? `row${rowIndex}`}
+                >
+                    {linkType == null ? (
+                        <SingleFieldListEditItem
+                            record={record}
+                            resource={resource}
                         >
-                            <Link
-                                className={SingleFieldListClasses.link}
-                                to={resourceLinkPath}
-                                onClick={stopPropagation}
-                            >
-                                {children || (
-                                    <DefaultChildComponent clickable />
-                                )}
-                            </Link>
-                        </RecordContextProvider>
-                    );
-                }
-
-                return (
-                    <RecordContextProvider
-                        value={record}
-                        key={record.id ?? `row${rowIndex}`}
-                    >
-                        {children || <DefaultChildComponent />}
-                    </RecordContextProvider>
-                );
-            })}
+                            {children}
+                        </SingleFieldListEditItem>
+                    ) : (
+                        <SingleFieldListItem
+                            path={
+                                linkType &&
+                                createPath({
+                                    resource,
+                                    type: linkType,
+                                    id: record.id,
+                                })
+                            }
+                        >
+                            {children}
+                        </SingleFieldListItem>
+                    )}
+                </RecordContextProvider>
+            ))}
         </Root>
     );
 };
+
+const SingleFieldListEditItem = ({
+    children,
+    record,
+    resource,
+}: {
+    children?: React.ReactNode;
+    record: RaRecord;
+    resource?: string;
+}) => {
+    const createPath = useCreatePath();
+    const { canAccess } = useCanAccess({ action: 'edit', resource, record });
+    return (
+        <SingleFieldListItem
+            path={
+                canAccess &&
+                createPath({ resource, type: 'edit', id: record.id })
+            }
+        >
+            {children}
+        </SingleFieldListItem>
+    );
+};
+
+const SingleFieldListItem = ({
+    children,
+    path,
+}: {
+    children?: React.ReactNode;
+    path?: string | false;
+}) =>
+    path ? (
+        <Link
+            className={SingleFieldListClasses.link}
+            to={path}
+            onClick={stopPropagation}
+        >
+            {children || <DefaultChildComponent clickable />}
+        </Link>
+    ) : (
+        <>{children || <DefaultChildComponent />}</>
+    );
 
 export interface SingleFieldListProps<RecordType extends RaRecord = any>
     extends StackProps {

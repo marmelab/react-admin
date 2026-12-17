@@ -2,6 +2,7 @@ import React from 'react';
 import {
     useRecordContext,
     useCreatePath,
+    useCanAccess,
     ReferenceManyCountBase,
     RaRecord,
     ReferenceManyCountBaseProps,
@@ -59,6 +60,11 @@ export const ReferenceManyCount = <RecordType extends RaRecord = RaRecord>(
     } = props;
     const record = useRecordContext(props);
     const createPath = useCreatePath();
+    const { canAccess } = useCanAccess({
+        action: 'list',
+        resource: reference,
+        enabled: !!link,
+    });
 
     const body = (
         <ReferenceManyCountBase
@@ -78,7 +84,7 @@ export const ReferenceManyCount = <RecordType extends RaRecord = RaRecord>(
             variant="body2"
             {...sanitizeFieldRestProps(rest)}
         >
-            {link && record ? (
+            {link && record && canAccess ? (
                 <Link
                     className={ReferenceManyCountClasses.link}
                     to={{

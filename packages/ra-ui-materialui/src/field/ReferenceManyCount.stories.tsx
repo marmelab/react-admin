@@ -5,6 +5,8 @@ import {
     onlineManager,
 } from '@tanstack/react-query';
 import {
+    AuthContext,
+    AuthProvider,
     DataProviderContext,
     RecordContextProvider,
     ResourceContextProvider,
@@ -39,6 +41,12 @@ export const Wrapper = ({
     dataProvider,
     children,
     theme = defaultLightTheme,
+    authProvider = undefined,
+}: {
+    dataProvider: any;
+    children: React.ReactNode;
+    theme?: any;
+    authProvider?: AuthProvider;
 }) => (
     <TestMemoryRouter>
         <ThemesContext.Provider
@@ -59,11 +67,13 @@ export const Wrapper = ({
                             })
                         }
                     >
-                        <ResourceContextProvider value="posts">
-                            <RecordContextProvider value={post}>
-                                {children}
-                            </RecordContextProvider>
-                        </ResourceContextProvider>
+                        <AuthContext.Provider value={authProvider}>
+                            <ResourceContextProvider value="posts">
+                                <RecordContextProvider value={post}>
+                                    {children}
+                                </RecordContextProvider>
+                            </ResourceContextProvider>
+                        </AuthContext.Provider>
                     </QueryClientProvider>
                 </DataProviderContext.Provider>
             </ThemeProvider>
@@ -168,6 +178,39 @@ export const Link = () => (
         <ReferenceManyCount reference="comments" target="post_id" link />
     </Wrapper>
 );
+
+export const AccessControl = ({
+    canAccessComments = false,
+}: {
+    canAccessComments?: boolean;
+}) => (
+    <Wrapper
+        dataProvider={{
+            getManyReference: () =>
+                Promise.resolve({
+                    data: [comments.filter(c => c.post_id === 1)[0]],
+                    total: comments.filter(c => c.post_id === 1).length,
+                }),
+        }}
+        authProvider={{
+            login: () => Promise.resolve(),
+            logout: () => Promise.resolve(),
+            checkAuth: () => Promise.resolve(),
+            checkError: () => Promise.resolve(),
+            canAccess: ({ action, resource }) =>
+                Promise.resolve(
+                    canAccessComments ||
+                        !(action === 'list' && resource === 'comments')
+                ),
+        }}
+    >
+        <ReferenceManyCount reference="comments" target="post_id" link />
+    </Wrapper>
+);
+
+AccessControl.args = {
+    canAccessComments: false,
+};
 
 export const LinkWithRender = () => (
     <Wrapper
