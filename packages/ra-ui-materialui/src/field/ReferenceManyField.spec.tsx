@@ -13,8 +13,10 @@ import {
     Basic,
     Empty,
     Offline,
+    WithFilterDefaultValues,
     WithPagination,
     WithPaginationAndSelectAllLimit,
+    WithPermanentFilter,
     WithRenderProp,
 } from './ReferenceManyField.stories';
 import { Alert } from '@mui/material';
@@ -344,6 +346,72 @@ describe('<ReferenceManyField />', () => {
         it('should render the empty prop when the record is not found', async () => {
             render(<Empty />);
             await screen.findByText('no books');
+        });
+
+        it('should render the empty prop when the permanent filter matches no record', async () => {
+            render(<WithPermanentFilter filter={{ year: 1700 }} />);
+            await screen.findByText('no books');
+        });
+    });
+
+    describe('filter', () => {
+        it('should apply the permanent filter in addition to the user filters', async () => {
+            render(<WithPermanentFilter />);
+            await screen.findByText('War and Peace');
+            await screen.findByText('The Idiot');
+            expect(screen.queryByText('Anna Karenina')).toBeNull();
+
+            fireEvent.change(screen.getByLabelText('Search'), {
+                target: { value: 'idiot' },
+            });
+            await waitFor(
+                () => {
+                    expect(screen.queryByText('War and Peace')).toBeNull();
+                },
+                { timeout: 2000 }
+            );
+            await screen.findByText('The Idiot');
+            expect(screen.queryByText('Anna Karenina')).toBeNull();
+        });
+
+        it('should use filterDefaultValues as initial filters that users can remove', async () => {
+            render(<WithFilterDefaultValues />);
+            await screen.findByText('War and Peace');
+            expect(screen.queryByText('Anna Karenina')).toBeNull();
+            const searchInput =
+                screen.getByLabelText<HTMLInputElement>('Search');
+            await waitFor(() => {
+                expect(searchInput.value).toBe('war');
+            });
+
+            fireEvent.change(searchInput, { target: { value: '' } });
+            await screen.findByText('Anna Karenina', undefined, {
+                timeout: 2000,
+            });
+            await screen.findByText('War and Peace');
+        });
+
+        it('should not let users remove the permanent filter', async () => {
+            render(<WithPermanentFilter />);
+            await screen.findByText('War and Peace');
+            // no user filter yet, so there is nothing to remove
+            expect(screen.queryByText('Add filter')).toBeNull();
+
+            fireEvent.change(screen.getByLabelText('Search'), {
+                target: { value: 'idiot' },
+            });
+            await waitFor(
+                () => {
+                    expect(screen.queryByText('War and Peace')).toBeNull();
+                },
+                { timeout: 2000 }
+            );
+
+            fireEvent.click(await screen.findByText('Add filter'));
+            fireEvent.click(await screen.findByText('Remove all filters'));
+            await screen.findByText('War and Peace');
+            await screen.findByText('The Idiot');
+            expect(screen.queryByText('Anna Karenina')).toBeNull();
         });
     });
 
