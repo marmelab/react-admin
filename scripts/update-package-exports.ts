@@ -57,7 +57,8 @@ const updatePackageExports = async (packagePath: string) => {
     //             "types": "./dist/index.d.cts",
     //             "default": "./dist/index.cjs"
     //         }
-    //     }
+    //     },
+    //     "./package.json": "./package.json"
     // }
 
     exportsField['.'] = {
@@ -70,6 +71,7 @@ const updatePackageExports = async (packagePath: string) => {
             default: './dist/index.cjs',
         },
     };
+    exportsField['./package.json'] = './package.json';
 
     packageJson.exports = exportsField;
 
