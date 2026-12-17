@@ -1,5 +1,7 @@
 import * as React from 'react';
 import {
+    AuthContext,
+    AuthProvider,
     ListContextProvider,
     ResourceContextProvider,
     ResourceDefinitionContextProvider,
@@ -7,6 +9,7 @@ import {
     TestMemoryRouter,
 } from 'ra-core';
 import { Typography, Divider as MuiDivider } from '@mui/material';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { SingleFieldList } from './SingleFieldList';
 import { ChipField } from '../field/ChipField';
@@ -30,31 +33,41 @@ export default {
 const Wrapper = ({
     children,
     data = [bookGenres[2], bookGenres[4], bookGenres[1]],
+    authProvider = undefined,
+}: {
+    children: React.ReactNode;
+    data?: typeof bookGenres;
+    authProvider?: AuthProvider;
 }) => {
     const listContextValue = useList({
         data,
     });
+    const [queryClient] = React.useState(() => new QueryClient());
     return (
-        <TestMemoryRouter>
-            <ResourceDefinitionContextProvider
-                definitions={{
-                    books: {
-                        name: 'books',
-                        hasList: true,
-                        hasEdit: true,
-                        hasShow: true,
-                        hasCreate: true,
-                        recordRepresentation: 'name',
-                    },
-                }}
-            >
-                <ResourceContextProvider value="books">
-                    <ListContextProvider value={listContextValue}>
-                        {children}
-                    </ListContextProvider>
-                </ResourceContextProvider>
-            </ResourceDefinitionContextProvider>
-        </TestMemoryRouter>
+        <QueryClientProvider client={queryClient}>
+            <TestMemoryRouter>
+                <ResourceDefinitionContextProvider
+                    definitions={{
+                        books: {
+                            name: 'books',
+                            hasList: true,
+                            hasEdit: true,
+                            hasShow: true,
+                            hasCreate: true,
+                            recordRepresentation: 'name',
+                        },
+                    }}
+                >
+                    <AuthContext.Provider value={authProvider}>
+                        <ResourceContextProvider value="books">
+                            <ListContextProvider value={listContextValue}>
+                                {children}
+                            </ListContextProvider>
+                        </ResourceContextProvider>
+                    </AuthContext.Provider>
+                </ResourceDefinitionContextProvider>
+            </TestMemoryRouter>
+        </QueryClientProvider>
     );
 };
 const Title = ({ children }) => (
@@ -102,6 +115,27 @@ export const LinkType = () => (
         <SingleFieldList linkType="show" />
         <Title>No link</Title>
         <SingleFieldList linkType={false} />
+    </Wrapper>
+);
+
+export const AccessControl = () => (
+    <Wrapper
+        authProvider={{
+            login: () => Promise.resolve(),
+            logout: () => Promise.resolve(),
+            checkAuth: () => Promise.resolve(),
+            checkError: () => Promise.resolve(),
+            // users can edit all genres but Horror
+            canAccess: ({ action, record }) =>
+                Promise.resolve(
+                    !(action === 'edit' && record?.name === 'Horror')
+                ),
+        }}
+    >
+        <Title>Default (Edit link if users can access it)</Title>
+        <SingleFieldList />
+        <Title>Explicit Edit link</Title>
+        <SingleFieldList linkType="edit" />
     </Wrapper>
 );
 

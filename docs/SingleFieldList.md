@@ -134,6 +134,8 @@ The `<SingleFieldList>` items link to the edition page by default. You can set t
 * `linkType="show"`: links to the show page.
 * `linkType={false}`: does not create any link.
 
+**Tip**: When `linkType` isn't provided and your `authProvider` implements [the `canAccess` method](./AuthProviderWriting.md#canaccess), only the items users can edit are links. See [Access Control](#access-control).
+
 ## `sx`: CSS API
 
 The `<SingleFieldList>` component accepts the usual `className` prop. You can also override the styles of the inner components thanks to the `sx` property. This property accepts the following subclasses:
@@ -151,3 +153,23 @@ If you need to render a custom collection (e.g. an array of tags `['dolor', 'sit
 ```jsx
 <TextArrayField source="tags" />
 ```
+
+## Access Control
+
+If your `authProvider` implements [the `canAccess` method](./AuthProviderWriting.md#canaccess) and you don't provide the [`linkType`](#linktype) prop, `<SingleFieldList>` verifies whether users have access to the Edit view of each record, and only renders a link for the records they can edit.
+
+For instance, given the following `<SingleFieldList>`:
+
+```jsx
+<ReferenceArrayField source="tag_ids" reference="tags">
+    <SingleFieldList />
+</ReferenceArrayField>
+```
+
+React-admin calls `canAccess` with the following parameters for each tag:
+
+```js
+{ action: "edit", resource: "tags", record: Object }
+```
+
+When you provide the `linkType` prop, `<SingleFieldList>` renders the requested link without checking access.

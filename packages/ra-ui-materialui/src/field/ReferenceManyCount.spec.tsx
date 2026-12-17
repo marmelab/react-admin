@@ -2,6 +2,7 @@ import * as React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import {
+    AccessControl,
     Basic,
     ErrorState,
     LinkWithRender,
@@ -33,6 +34,20 @@ describe('<ReferenceManyCount />', () => {
         expect(
             await screen.findByRole('link', { name: '30,060' })
         ).toHaveAttribute('href', '/comments?filter={"post_id":1}');
+    });
+
+    it('should not render a link when users cannot access the reference list', async () => {
+        render(<AccessControl canAccessComments={false} />);
+        await screen.findByText('3');
+        expect(screen.queryByRole('link')).toBeNull();
+    });
+
+    it('should render a link when users can access the reference list', async () => {
+        render(<AccessControl canAccessComments />);
+        expect(await screen.findByRole('link', { name: '3' })).toHaveAttribute(
+            'href',
+            '/comments?filter={"post_id":1}'
+        );
     });
 
     it('should encode the record value in the link', async () => {
