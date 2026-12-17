@@ -67,6 +67,9 @@ The form value for the source must be an array of the selected values, e.g.
 | `create`          | Optional | `Element`                   | -                   | A React Element to render when users want to create a new choice                                                                       |
 | `createLabel`     | Optional | `string` &#124; `ReactNode` | `ra.action. create` | The label for the menu item allowing users to create a new choice. Used when the filter is empty                                       |
 | `disableValue`    | Optional | `string`                    | 'disabled'          | The custom field name used in `choices` to disable some choices                                                                        |
+
+| `emptyText`       | Optional | `ReactNode`                  | `''`       | The label for the empty option allowing users to clear all selected values |
+
 | `InputLabelProps` | Optional | `Object`                    | -                   | Props to pass to the underlying `<InputLabel>` element                                                                                 |
 | `onCreate`        | Optional | `Function`                  | -                   | A function called with the current filter value when users choose to create a new choice.                                              |
 | `options`         | Optional | `Object`                    | -                   | Props to pass to the underlying `<SelectInput>` element                                                                                |
@@ -281,6 +284,18 @@ const choices = [
     { _id: 'u003', label: 'Reviewer' },
 ];
 <SelectArrayInput source="roles" choices={choices} disableValue="not_available" />
+```
+
+## `emptyText`
+
+Use the `emptyText` prop to add an empty option to the choices list. Selecting this option clears all selected values.
+
+```jsx
+<SelectArrayInput
+    source="roles"
+    choices={choices}
+    emptyText="All Roles"
+/>
 ```
 
 ## `InputLabelProps`

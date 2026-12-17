@@ -19,6 +19,7 @@ import {
     InsideReferenceArrayInputDefaultValue,
     CreateLabel,
     CreateLabelRendered,
+    EmptyText,
 } from './SelectArrayInput.stories';
 
 describe('<SelectArrayInput />', () => {
@@ -30,7 +31,25 @@ describe('<SelectArrayInput />', () => {
             { id: 'photography', name: 'Photography' },
         ],
     };
+    it('should render emptyText as an empty option', async () => {
+        render(<EmptyText />);
 
+        fireEvent.mouseDown(screen.getByRole('combobox'));
+
+        expect(screen.getByText('All Tags')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByText('All Tags'));
+
+        await waitFor(() => {
+            expect(
+                screen.getByText(
+                    (_, element) =>
+                        element?.tagName === 'CODE' &&
+                        element.textContent === '[] (object)'
+                )
+            ).toBeInTheDocument();
+        });
+    });
     it('should use a mui Select', () => {
         render(
             <AdminContext dataProvider={testDataProvider()}>
