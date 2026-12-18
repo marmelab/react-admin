@@ -1,11 +1,11 @@
 import * as React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { ListContext, ResourceContextProvider } from 'ra-core';
 
 import { AdminContext } from '../AdminContext';
 import { SingleFieldList } from './SingleFieldList';
 import { ChipField } from '../field';
-import { Divider, Empty } from './SingleFieldList.stories';
+import { AccessControl, Divider, Empty } from './SingleFieldList.stories';
 
 describe('<SingleFieldList />', () => {
     it('should render a link to the Edit page of the related record by default', () => {
@@ -174,6 +174,19 @@ describe('<SingleFieldList />', () => {
             expect(linkElements).toHaveLength(0);
             expect(screen.queryByText('foo')).not.toBeNull();
             expect(screen.queryByText('bar')).not.toBeNull();
+        });
+    });
+
+    describe('access control', () => {
+        it('should only link to the Edit page of records users can edit when linkType is not provided', async () => {
+            render(<AccessControl />);
+            // 2 links in the default list (Horror isn't editable), 3 in the explicit one
+            await waitFor(() =>
+                expect(screen.getAllByRole('link')).toHaveLength(5)
+            );
+            expect(
+                screen.getAllByRole('link', { name: 'Horror' })
+            ).toHaveLength(1);
         });
     });
 
