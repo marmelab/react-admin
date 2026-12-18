@@ -101,7 +101,7 @@ const PostEdit = ({ id }) => {
         <TextInput source="title" />
         <TextInput source="author" />
         <TextInput source="published_at" />
-      </SimpleShowLayout>
+      </SimpleForm>
   );
 }
 ```
