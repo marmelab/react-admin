@@ -220,6 +220,101 @@ describe('useInput', () => {
             expect(screen.queryByDisplayValue('99')).toBeNull();
         });
 
+        const PublishedAtWatcher = () => {
+            const value = useWatch({ name: 'published_at' });
+            return <div>Watched published_at: {value ?? 'undefined'}</div>;
+        };
+
+        const PublishedAtInput = () => (
+            <Input
+                source="published_at"
+                resource="posts"
+                defaultValue="2024-01-15"
+            >
+                {({ id, field }) => (
+                    <input
+                        type="text"
+                        id={id}
+                        aria-label="Published at"
+                        {...field}
+                    />
+                )}
+            </Input>
+        );
+
+        it('exposes the input defaultValue to useWatch when the form has defaultValues', async () => {
+            render(
+                <CoreAdminContext dataProvider={testDataProvider()}>
+                    <Form
+                        onSubmit={jest.fn()}
+                        defaultValues={{ average_note: 0 }}
+                    >
+                        <PublishedAtInput />
+                        <PublishedAtWatcher />
+                    </Form>
+                </CoreAdminContext>
+            );
+
+            await waitFor(() =>
+                expect(
+                    screen.queryByText('Watched published_at: 2024-01-15')
+                ).not.toBeNull()
+            );
+        });
+
+        it('exposes the input defaultValue to useWatch rendered before the input when the form has defaultValues', async () => {
+            render(
+                <CoreAdminContext dataProvider={testDataProvider()}>
+                    <Form
+                        onSubmit={jest.fn()}
+                        defaultValues={{ average_note: 0 }}
+                    >
+                        <PublishedAtWatcher />
+                        <PublishedAtInput />
+                    </Form>
+                </CoreAdminContext>
+            );
+
+            await waitFor(() =>
+                expect(
+                    screen.queryByText('Watched published_at: 2024-01-15')
+                ).not.toBeNull()
+            );
+        });
+
+        it('does not re-apply the input defaultValue to useWatch after the user clears the input', async () => {
+            render(
+                <CoreAdminContext dataProvider={testDataProvider()}>
+                    <Form
+                        onSubmit={jest.fn()}
+                        defaultValues={{ average_note: 0 }}
+                    >
+                        <PublishedAtInput />
+                        <PublishedAtWatcher />
+                    </Form>
+                </CoreAdminContext>
+            );
+
+            await waitFor(() =>
+                expect(
+                    screen.queryByText('Watched published_at: 2024-01-15')
+                ).not.toBeNull()
+            );
+
+            fireEvent.change(screen.getByLabelText('Published at'), {
+                target: { value: '' },
+            });
+
+            await waitFor(() =>
+                expect(
+                    screen.queryByText('Watched published_at: undefined')
+                ).not.toBeNull()
+            );
+            expect(
+                screen.queryByText('Watched published_at: 2024-01-15')
+            ).toBeNull();
+        });
+
         const BooleanInput = ({
             source,
             defaultValue,
