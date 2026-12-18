@@ -11,7 +11,8 @@ import { useListContext } from '../controller/list/useListContext';
 import { ListBase, ListBaseProps } from '../controller/list/ListBase';
 import { CoreAdminContext } from '../core/CoreAdminContext';
 import { memoryStore } from '../store';
-import { TestMemoryRouter } from '../routing';
+import { LinkBase, TestMemoryRouter } from '../routing';
+import { Route, Routes } from 'react-router';
 
 export default { title: 'ra-core/form/FilterLiveForm' };
 
@@ -118,6 +119,27 @@ export const ParseFormat = (props: Partial<FilterLiveFormProps>) => {
         </TestMemoryRouter>
     );
 };
+
+export const LeaveListWhileDebouncing = () => (
+    <TestMemoryRouter initialEntries={['/posts']}>
+        <CoreAdminContext dataProvider={dataProvider} store={memoryStore()}>
+            <Routes>
+                <Route
+                    path="/posts"
+                    element={
+                        <ListBase resource="posts">
+                            <FilterLiveForm>
+                                <TextInput source="title" />
+                            </FilterLiveForm>
+                            <LinkBase to="/posts/create">Create</LinkBase>
+                        </ListBase>
+                    }
+                />
+                <Route path="/posts/create" element={<p>Create page</p>} />
+            </Routes>
+        </CoreAdminContext>
+    </TestMemoryRouter>
+);
 
 export const NoDebounce = () => (
     <Basic FilterLiveFormProps={{ debounce: false }} />

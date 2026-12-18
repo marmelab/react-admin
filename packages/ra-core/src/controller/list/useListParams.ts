@@ -208,6 +208,11 @@ export const useListParams = ({
                 tempParams.current = queryReducer(query, action);
                 // schedule side effects for next tick
                 setTimeout(() => {
+                    // a debounced filter change flushed on unmount gets here after the unmount
+                    if (!isMounted.current) {
+                        tempParams.current = undefined;
+                        return;
+                    }
                     if (!tempParams.current) {
                         // the side effects were already processed by another changeParams
                         return;
