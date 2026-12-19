@@ -114,6 +114,57 @@ describe('<Datagrid />', () => {
         expect(screen.queryByText('No records to show')).toBeTruthy();
     });
 
+    it('should not display the empty component when the list could not be fetched', () => {
+        const Empty = () => <div>No records to show</div>;
+        render(
+            <Wrapper
+                listContext={{
+                    ...contextValue,
+                    data: undefined,
+                    error: new Error('Error in dataProvider'),
+                }}
+            >
+                <Datagrid empty={<Empty />}>
+                    <TitleField />
+                </Datagrid>
+            </Wrapper>
+        );
+        expect(screen.queryByText('No records to show')).toBeNull();
+    });
+
+    it('should not display the default empty component when the list could not be fetched', () => {
+        render(
+            <Wrapper
+                listContext={{
+                    ...contextValue,
+                    data: undefined,
+                    error: new Error('Error in dataProvider'),
+                }}
+            >
+                <Datagrid>
+                    <TitleField />
+                </Datagrid>
+            </Wrapper>
+        );
+        expect(screen.queryByText('ra.navigation.no_results')).toBeNull();
+    });
+
+    it('should keep displaying the records when refreshing the list fails', () => {
+        render(
+            <Wrapper
+                listContext={{
+                    ...contextValue,
+                    error: new Error('Error in dataProvider'),
+                }}
+            >
+                <Datagrid>
+                    <TitleField />
+                </Datagrid>
+            </Wrapper>
+        );
+        expect(screen.queryByText('title 1')).not.toBeNull();
+    });
+
     it('should not allow to expand all rows when `expandSingle` prop is true', () => {
         render(
             <Wrapper listContext={contextValue}>
