@@ -8252,6 +8252,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/pluralize@npm:^0.0.33":
+  version: 0.0.33
+  resolution: "@types/pluralize@npm:0.0.33"
+  checksum: 24899caf85b79dd291a6b6e9b9f3b67b452b18d578d0ac0d531a705bf5ee0361d9386ea1f8532c64de9e22c6e9606c5497787bb5e31bd299c487980436c59785
+  languageName: node
+  linkType: hard
+
 "@types/prop-types@npm:*, @types/prop-types@npm:^15.7.12, @types/prop-types@npm:^15.7.14":
   version: 15.7.15
   resolution: "@types/prop-types@npm:15.7.15"
@@ -20789,6 +20796,7 @@ __metadata:
   resolution: "ra-data-graphql@workspace:packages/ra-data-graphql"
   dependencies:
     "@apollo/client": "npm:^3.3.19"
+    "@types/pluralize": "npm:^0.0.33"
     graphql: "npm:^15.6.0"
     graphql-tag: "npm:^2.12.6"
     lodash: "npm:~4.18.1"

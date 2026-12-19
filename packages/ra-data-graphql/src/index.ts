@@ -25,6 +25,7 @@ import {
     OperationVariables,
     ServerError,
 } from '@apollo/client';
+import type { DocumentNode, OperationDefinitionNode } from 'graphql';
 
 import buildApolloClient from './buildApolloClient';
 import {
@@ -60,13 +61,14 @@ export const defaultOptions = {
     resolveIntrospection: introspectSchema,
     introspection: {
         operationNames: {
-            [GET_LIST]: resource => `all${pluralize(resource.name)}`,
-            [GET_ONE]: resource => `${resource.name}`,
-            [GET_MANY]: resource => `all${pluralize(resource.name)}`,
-            [GET_MANY_REFERENCE]: resource => `all${pluralize(resource.name)}`,
-            [CREATE]: resource => `create${resource.name}`,
-            [UPDATE]: resource => `update${resource.name}`,
-            [DELETE]: resource => `delete${resource.name}`,
+            [GET_LIST]: (resource: any) => `all${pluralize(resource.name)}`,
+            [GET_ONE]: (resource: any) => `${resource.name}`,
+            [GET_MANY]: (resource: any) => `all${pluralize(resource.name)}`,
+            [GET_MANY_REFERENCE]: (resource: any) =>
+                `all${pluralize(resource.name)}`,
+            [CREATE]: (resource: any) => `create${resource.name}`,
+            [UPDATE]: (resource: any) => `update${resource.name}`,
+            [DELETE]: (resource: any) => `delete${resource.name}`,
         },
         exclude: undefined,
         include: undefined,
@@ -153,10 +155,17 @@ const buildGraphQLProvider = (options: Options): GraphqlDataProvider => {
 
     const client = clientObject || buildApolloClient(clientOptions);
 
-    let introspectionResults;
-    let introspectionResultsPromise;
+    let introspectionResults: IntrospectionResult;
+    // `any` because introspectSchema() resolves `queries` as IntrospectionField[]
+    // while IntrospectionResult declares IntrospectionObjectType[], and
+    // getIntrospection() returns undefined when `introspection` is false
+    let introspectionResultsPromise: any;
 
-    const callApollo = async (raFetchMethod, resource, params) => {
+    const callApollo = async (
+        raFetchMethod: string,
+        resource: string,
+        params: any
+    ) => {
         if (introspection) {
             if (!introspectionResultsPromise) {
                 introspectionResultsPromise = resolveIntrospection(
@@ -268,9 +277,9 @@ const handleError = (error: ApolloError) => {
     throw new HttpError(error.message, 200, error);
 };
 
-const getQueryOperation = query => {
+const getQueryOperation = (query: DocumentNode) => {
     if (query && query.definitions && query.definitions.length > 0) {
-        return query.definitions[0].operation;
+        return (query.definitions[0] as OperationDefinitionNode).operation;
     }
 
     throw new Error('Unable to determine the query operation');
