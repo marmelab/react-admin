@@ -62,6 +62,7 @@ If you can't find a Data Provider for your backend below, no worries! [Writing a
 * ![oData Logo](./img/backend-logos/odata.png "oData Logo")**[OData](https://www.odata.org/)**: [Groopit/ra-data-odata-server](https://github.com/Groopit/ra-data-odata-server)
 * ![open Logo](./img/backend-logos/open.png "open Logo")**[OpenCRUD](https://www.opencrud.org/)**: [flaviaan/ra-data-opencrud](https://github.com/flaviaan/ra-data-opencrud)
 * ![parse Logo](./img/backend-logos/parse.png "parse Logo")**[Parse](https://parseplatform.org/)**: [almahdi/ra-data-parse](https://github.com/almahdi/ra-data-parse)
+* ![Paymos Logo](./img/backend-logos/paymos.svg "Paymos Logo")**[Paymos](https://paymos.io/)**: [Paymos-labs/ra-data-paymos](https://github.com/Paymos-labs/ra-data-paymos)
 * ![postGraphile Logo](./img/backend-logos/postgraphile.svg "postGraphile Logo")**[PostGraphile](https://www.graphile.org/postgraphile/)**: [bowlingx/ra-postgraphile](https://github.com/BowlingX/ra-postgraphile)
 * ![postgRest Logo](./img/backend-logos/postgRest.png "postgRest Logo")**[PostgREST](https://postgrest.org/)**: [raphiniert-com/ra-data-postgrest](https://github.com/raphiniert-com/ra-data-postgrest)
 * ![prisma Logo](./img/backend-logos/prisma.svg "prisma Logo")**[Prisma (GraphQL)](https://www.prisma.io/)**: [panter/ra-data-prisma](https://github.com/panter/ra-data-prisma)
