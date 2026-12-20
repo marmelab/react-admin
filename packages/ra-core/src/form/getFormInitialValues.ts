@@ -1,14 +1,19 @@
-import merge from 'lodash/merge.js';
+import cloneDeep from 'lodash/cloneDeep.js';
+import mergeWith from 'lodash/mergeWith.js';
 import { RaRecord } from '../types';
 
 export default function getFormInitialValues(
     defaultValues: DefaultValue,
     record?: Partial<RaRecord>
 ) {
-    const finalInitialValues = merge(
+    const finalInitialValues = mergeWith(
         {},
         getValues(defaultValues, record),
-        record
+        record,
+        // The record value replaces a default array instead of being merged
+        // with it item by item, which would keep the extra default items
+        (_, recordValue) =>
+            Array.isArray(recordValue) ? cloneDeep(recordValue) : undefined
     );
     return finalInitialValues;
 }
