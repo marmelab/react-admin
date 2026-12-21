@@ -39,6 +39,7 @@ export const DataTableBase = function DataTable<
     const {
         sort,
         data,
+        error,
         isPending,
         onSelect,
         onToggleItem,
@@ -156,9 +157,13 @@ export const DataTableBase = function DataTable<
                          * Once loaded, the data for the list may be empty.
                          * Instead of displaying the table header
                          * with zero data rows, the DataTable
-                         * displays the empty component.
+                         * displays the empty component. When the data
+                         * could not be fetched, the list isn't empty, and
+                         * the error is already reported: render nothing.
                          */
-                        empty ?? null
+                        error ? null : (
+                            empty ?? null
+                        )
                     ) : (
                         /**
                          * After the initial load, if the data for the list
