@@ -30,7 +30,7 @@ import { HintedString } from '../types';
  * @param {Object} params Any params you want to pass to the authProvider
  * @param {string} params.resource The resource to check access for
  * @param {string} params.action The action to check access for
- * @param {Object} params.record Optional. The record to check access for
+ * @param {Object} params.record Optional. The record to check access for. Defaults to the record from the RecordContext. Pass null when the access doesn't depend on any record.
  *
  * @returns Return the react-query result and a canAccess property which is a boolean indicating the access status
  *
@@ -66,7 +66,9 @@ export const useCanAccess = <
             'useCanAccess must be used inside a <Resource> component or provide a resource prop'
         );
     }
-    const record = useRecordContext<RecordType>(params);
+    const contextRecord = useRecordContext<RecordType>();
+    const record =
+        params.record === null ? undefined : params.record ?? contextRecord;
     const { record: _record, ...restParams } = params;
     const authProviderHasCanAccess = !!authProvider?.canAccess;
 
@@ -210,7 +212,7 @@ export interface UseCanAccessOptions<
 > extends Omit<UseQueryOptions<boolean, ErrorType>, 'queryKey' | 'queryFn'> {
     resource?: string;
     action: HintedString<'list' | 'create' | 'edit' | 'show' | 'delete'>;
-    record?: RecordType;
+    record?: RecordType | null;
 }
 
 export type UseCanAccessResult<ErrorType = Error> =

@@ -1,4 +1,5 @@
 export * from './AdminRouter';
+export * from './getFilterSearch';
 export * from './BasenameContextProvider';
 export * from './RestoreScrollPosition';
 export * from './useBasename';

@@ -4,6 +4,7 @@ import { waitFor, render, screen } from '@testing-library/react';
 
 import { QueryClient } from '@tanstack/react-query';
 import { CoreAdminContext } from '../core';
+import { RecordContextProvider } from '../controller';
 import { useCanAccess } from './useCanAccess';
 import { Basic } from './useCanAccess.stories';
 
@@ -122,6 +123,38 @@ describe('useCanAccess', () => {
         await waitFor(() => {
             expect(abort).toHaveBeenCalled();
         });
+    });
+
+    it('should ignore the record from the RecordContext when record is null', async () => {
+        const Consumer = () => {
+            const { canAccess } = useCanAccess({
+                resource: 'comments',
+                action: 'list',
+                record: null,
+            });
+            return <span>{canAccess ? 'allowed' : 'pending'}</span>;
+        };
+        const authProvider = {
+            checkError: () => Promise.resolve(),
+            canAccess: jest.fn(() => Promise.resolve(true)),
+        } as any;
+        render(
+            <CoreAdminContext authProvider={authProvider}>
+                <RecordContextProvider value={{ id: 1 }}>
+                    <Consumer />
+                </RecordContextProvider>
+                <RecordContextProvider value={{ id: 2 }}>
+                    <Consumer />
+                </RecordContextProvider>
+            </CoreAdminContext>
+        );
+        await waitFor(() => {
+            expect(screen.getAllByText('allowed')).toHaveLength(2);
+        });
+        expect(authProvider.canAccess).toHaveBeenCalledTimes(1);
+        expect(authProvider.canAccess).toHaveBeenCalledWith(
+            expect.objectContaining({ record: undefined })
+        );
     });
 
     it('should resolve the access checks that settle together in a single React commit', async () => {

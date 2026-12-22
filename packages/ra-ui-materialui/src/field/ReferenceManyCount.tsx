@@ -1,8 +1,5 @@
 import React from 'react';
 import {
-    useRecordContext,
-    useCreatePath,
-    useCanAccess,
     ReferenceManyCountBase,
     RaRecord,
     ReferenceManyCountBaseProps,
@@ -10,18 +7,16 @@ import {
 import clsx from 'clsx';
 import { Typography, TypographyProps, CircularProgress } from '@mui/material';
 import {
+    alpha,
     ComponentsOverrides,
     styled,
     useThemeProps,
 } from '@mui/material/styles';
 import ErrorIcon from '@mui/icons-material/Error';
-import get from 'lodash/get.js';
 
 import { FieldProps } from './types';
 import { sanitizeFieldRestProps } from './sanitizeFieldRestProps';
-import { Link } from '../Link';
 import { Offline } from '../Offline';
-import { getFilterSearch } from '../list/getFilterSearch';
 
 /**
  * Fetch and render the number of records related to the current one
@@ -53,30 +48,12 @@ export const ReferenceManyCount = <RecordType extends RaRecord = RaRecord>(
         sort,
         link,
         resource,
-        source = 'id',
+        source,
         offline = defaultOffline,
         render,
         ...rest
     } = props;
-    const record = useRecordContext(props);
-    const createPath = useCreatePath();
-    const { canAccess } = useCanAccess({
-        action: 'list',
-        resource: reference,
-        enabled: !!link,
-    });
 
-    const body = (
-        <ReferenceManyCountBase
-            {...props}
-            loading={<CircularProgress size={14} />}
-            error={
-                <ErrorIcon color="error" fontSize="small" titleAccess="error" />
-            }
-            offline={offline}
-            render={render}
-        />
-    );
     return (
         <StyledTypography
             className={clsx(className, ReferenceManyCountClasses.root)}
@@ -84,26 +61,20 @@ export const ReferenceManyCount = <RecordType extends RaRecord = RaRecord>(
             variant="body2"
             {...sanitizeFieldRestProps(rest)}
         >
-            {link && record && canAccess ? (
-                <Link
-                    className={ReferenceManyCountClasses.link}
-                    to={{
-                        pathname: createPath({
-                            resource: reference,
-                            type: 'list',
-                        }),
-                        search: getFilterSearch({
-                            ...(filter || {}),
-                            [target]: get(record, source),
-                        }),
-                    }}
-                    onClick={e => e.stopPropagation()}
-                >
-                    {body}
-                </Link>
-            ) : (
-                body
-            )}
+            <ReferenceManyCountBase
+                {...props}
+                loading={<CircularProgress size={14} />}
+                error={
+                    <ErrorIcon
+                        color="error"
+                        fontSize="small"
+                        titleAccess="error"
+                    />
+                }
+                offline={offline}
+                render={render}
+                linkClassName={ReferenceManyCountClasses.link}
+            />
         </StyledTypography>
     );
 };
@@ -132,7 +103,15 @@ const StyledTypography = styled(Typography, {
         ['&']: styles.root,
         [`& .${ReferenceManyCountClasses.link}`]: styles.link,
     }),
-})({});
+})(({ theme }) => ({
+    [`& .${ReferenceManyCountClasses.link}`]: {
+        color: (theme.vars || theme).palette.primary.main,
+        textDecorationColor: alpha(theme.palette.primary.main, 0.4),
+        '&:hover': {
+            textDecorationColor: 'inherit',
+        },
+    },
+}));
 
 declare module '@mui/material/styles' {
     interface ComponentNameToClassKey {

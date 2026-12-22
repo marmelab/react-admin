@@ -233,7 +233,7 @@ For instance, given the following `<ReferenceManyCount>`:
 React-admin calls `canAccess` with the following parameters:
 
 ```js
-{ action: "list", resource: "comments", record: Object }
+{ action: "list", resource: "comments" }
 ```
 
-Here, `record` is the current record (e.g. the post).
+The current record isn't passed, so react-admin calls `canAccess` only once, even when the component is rendered for every row of a list.
