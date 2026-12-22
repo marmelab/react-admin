@@ -120,6 +120,8 @@ describe('ShowBase', () => {
         await waitFor(() => {
             expect(authProvider.canAccess).toHaveBeenCalled();
         });
+        // checkAuth has answered, but not canAccess
+        expect(screen.queryByText('Authentication loading...')).not.toBeNull();
         resolveCanAccess!(true);
         await screen.findByText('Hello');
     });

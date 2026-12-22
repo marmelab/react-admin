@@ -67,7 +67,8 @@ export const useCanAccess = <
         );
     }
     const record = useRecordContext<RecordType>(params);
-    const { record: _record, ...restParams } = params;
+    // enabled must not be part of the query key, otherwise useIsAuthPending can't find the query
+    const { record: _record, enabled: _enabled, ...restParams } = params;
     const authProviderHasCanAccess = !!authProvider?.canAccess;
 
     const queryResult = useQuery({
