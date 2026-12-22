@@ -601,7 +601,10 @@ If you provided a React element for the optionText prop, you must also provide t
             matchSuggestion || // When using element as optionText (and matchSuggestion), options are filtered by getSuggestions, so they shouldn't be filtered here
             limitChoicesToValue // When limiting choices to values (why? it's legacy!), options are also filtered by getSuggestions, so they shouldn't be filtered here
                 ? options
-                : defaultFilterOptions(options, params); // Otherwise, we let Material UI's Autocomplete do the filtering
+                : defaultFilterOptions(options, params).slice(
+                      0,
+                      suggestionLimit
+                  ); // Otherwise, we let Material UI's Autocomplete do the filtering
 
         // add create option if necessary
         const { inputValue } = params;
@@ -664,7 +667,12 @@ If you provided a React element for the optionText prop, you must also provide t
         if (!isFromReference && (matchSuggestion || limitChoicesToValue)) {
             return getSuggestions(filterValue);
         }
-        return finalChoices?.slice(0, suggestionLimit) || [];
+        // Without a reference, the limit is applied after filtering (see filterOptions)
+        return (
+            (isFromReference
+                ? finalChoices?.slice(0, suggestionLimit)
+                : finalChoices) || []
+        );
     }, [
         finalChoices,
         filterValue,
