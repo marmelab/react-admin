@@ -4,13 +4,13 @@ import {
     useGetList,
     useTimeout,
     useCreatePath,
+    getFilterSearch,
     SortPayload,
 } from 'ra-core';
 import { Typography, TypographyProps, CircularProgress } from '@mui/material';
 import ErrorIcon from '@mui/icons-material/Error';
 
 import { Link } from '../Link';
-import { getFilterSearch } from './getFilterSearch';
 
 /**
  * Fetch and render the number of records of a given resource

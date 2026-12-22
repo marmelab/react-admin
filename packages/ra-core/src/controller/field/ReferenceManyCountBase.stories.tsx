@@ -8,6 +8,8 @@ import { RecordContextProvider } from '../record';
 import { DataProviderContext } from '../../dataProvider';
 import { ResourceContextProvider, useIsOffline } from '../../core';
 import { TestMemoryRouter } from '../../routing';
+import { AuthContext } from '../../auth';
+import type { AuthProvider } from '../../types';
 import { ReferenceManyCountBase } from './ReferenceManyCountBase';
 
 export default {
@@ -27,7 +29,15 @@ const comments = [
     { id: 5, post_id: 2, is_published: false },
 ];
 
-export const Wrapper = ({ dataProvider, children }) => (
+export const Wrapper = ({
+    dataProvider,
+    children,
+    authProvider = undefined,
+}: {
+    dataProvider: any;
+    children: React.ReactNode;
+    authProvider?: AuthProvider;
+}) => (
     <TestMemoryRouter>
         <DataProviderContext.Provider value={dataProvider}>
             <QueryClientProvider
@@ -41,11 +51,13 @@ export const Wrapper = ({ dataProvider, children }) => (
                     })
                 }
             >
-                <ResourceContextProvider value="posts">
-                    <RecordContextProvider value={post}>
-                        {children}
-                    </RecordContextProvider>
-                </ResourceContextProvider>
+                <AuthContext.Provider value={authProvider}>
+                    <ResourceContextProvider value="posts">
+                        <RecordContextProvider value={post}>
+                            {children}
+                        </RecordContextProvider>
+                    </ResourceContextProvider>
+                </AuthContext.Provider>
             </QueryClientProvider>
         </DataProviderContext.Provider>
     </TestMemoryRouter>
@@ -82,6 +94,47 @@ export const WithRender = () => (
         />
     </Wrapper>
 );
+
+const dataProviderWithComments = {
+    getManyReference: () =>
+        Promise.resolve({
+            data: [comments.filter(c => c.post_id === 1)[0]],
+            total: comments.filter(c => c.post_id === 1).length,
+        }),
+};
+
+export const Link = () => (
+    <Wrapper dataProvider={dataProviderWithComments}>
+        <ReferenceManyCountBase reference="comments" target="post_id" link />
+    </Wrapper>
+);
+
+export const AccessControl = ({
+    canAccessComments = false,
+}: {
+    canAccessComments?: boolean;
+}) => (
+    <Wrapper
+        dataProvider={dataProviderWithComments}
+        authProvider={{
+            login: () => Promise.resolve(),
+            logout: () => Promise.resolve(),
+            checkAuth: () => Promise.resolve(),
+            checkError: () => Promise.resolve(),
+            canAccess: ({ action, resource }) =>
+                Promise.resolve(
+                    canAccessComments ||
+                        !(action === 'list' && resource === 'comments')
+                ),
+        }}
+    >
+        <ReferenceManyCountBase reference="comments" target="post_id" link />
+    </Wrapper>
+);
+
+AccessControl.args = {
+    canAccessComments: false,
+};
 
 export const LoadingState = () => (
     <Wrapper dataProvider={{ getManyReference: () => new Promise(() => {}) }}>

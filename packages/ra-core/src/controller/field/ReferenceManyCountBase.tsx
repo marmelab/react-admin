@@ -1,9 +1,13 @@
 import React from 'react';
+import get from 'lodash/get.js';
 import {
     useReferenceManyFieldController,
     type UseReferenceManyFieldControllerParams,
 } from './useReferenceManyFieldController';
 import { useTimeout } from '../../util/hooks';
+import { useCanAccess } from '../../auth';
+import { useRecordContext } from '../record';
+import { getFilterSearch, LinkBase, useCreatePath } from '../../routing';
 
 /**
  * Fetch and render the number of records related to the current one
@@ -15,10 +19,31 @@ import { useTimeout } from '../../util/hooks';
  *
  * @example // Display the number of published comments for the current post
  * <ReferenceManyCountBase reference="comments" target="post_id" filter={{ is_published: true }} />
+ *
+ * @example // Link to the list of comments filtered for the current post, if users can access it
+ * <ReferenceManyCountBase reference="comments" target="post_id" link />
  */
 export const ReferenceManyCountBase = (props: ReferenceManyCountBaseProps) => {
-    const { render, loading, error, offline, timeout = 1000, ...rest } = props;
+    const {
+        render,
+        loading,
+        error,
+        offline,
+        timeout = 1000,
+        link,
+        linkClassName,
+        ...rest
+    } = props;
+    const { reference, target, filter, source = 'id' } = rest;
     const oneSecondHasPassed = useTimeout(timeout);
+    const record = useRecordContext(props);
+    const createPath = useCreatePath();
+    const { canAccess } = useCanAccess({
+        action: 'list',
+        resource: reference,
+        record: null,
+        enabled: !!link,
+    });
 
     const {
         isPaused,
@@ -38,7 +63,7 @@ export const ReferenceManyCountBase = (props: ReferenceManyCountBaseProps) => {
     const shouldRenderError =
         !isPending && fetchError && error !== undefined && error !== false;
 
-    return (
+    const body = (
         <>
             {shouldRenderLoading
                 ? oneSecondHasPassed
@@ -53,7 +78,28 @@ export const ReferenceManyCountBase = (props: ReferenceManyCountBaseProps) => {
                       : total}
         </>
     );
+
+    return link && record && canAccess ? (
+        <LinkBase
+            className={linkClassName}
+            to={{
+                pathname: createPath({ resource: reference, type: 'list' }),
+                search: getFilterSearch({
+                    ...(filter || {}),
+                    [target]: get(record, source),
+                }),
+            }}
+            onClick={stopPropagation}
+        >
+            {body}
+        </LinkBase>
+    ) : (
+        body
+    );
 };
+
+// prevent click bubbling in a datagrid with rowClick
+const stopPropagation = (e: React.MouseEvent) => e.stopPropagation();
 
 export interface ReferenceManyCountRecord {
     total: number | undefined;
@@ -66,4 +112,6 @@ export interface ReferenceManyCountBaseProps
     loading?: React.ReactNode;
     error?: React.ReactNode;
     offline?: React.ReactNode;
+    link?: boolean;
+    linkClassName?: string;
 }

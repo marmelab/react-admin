@@ -38,7 +38,7 @@ const DeleteUserButton = () => {
 | --- | --- | --- | --- | --- |
 | `action` | Required | `string` | - | The action to check, e.g. 'read', 'list', 'export', 'delete', etc. |
 | `resource` | Options | `string` | ResourceContext value | The resource to check, e.g. 'users', 'comments', 'posts', etc. |
-| `record` | Optional | `object` | RecordContext value | The record to check. If passed, the child only renders if the user has permissions for that record, e.g. `{ id: 123, firstName: "John", lastName: "Doe" }` |
+| `record` | Optional | `object` or `null` | RecordContext value | The record to check. If passed, the child only renders if the user has permissions for that record, e.g. `{ id: 123, firstName: "John", lastName: "Doe" }`. Pass `null` when the access doesn't depend on any record, to ignore the RecordContext. |
 
 ## Callback Version
 

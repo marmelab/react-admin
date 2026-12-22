@@ -137,6 +137,8 @@ When used in conjunction to the `filter` prop, the link will point to the list v
 ```
 {% endraw %}
 
+**Tip**: If your `authProvider` implements [the `canAccess` method](./AuthProviderWriting.md#canaccess), the count is only wrapped in a link when users can access the list view of the `reference` resource. See [Access Control](#access-control).
+
 ## `offline`
 
 By default, `<ReferenceManyCount>` renders the `<Offline variant="inline">` component when there is no connectivity and the count hasn't been cached yet. You can provide your own component via the `offline` prop:
@@ -217,3 +219,21 @@ The `<ReferenceManyCount>` component displays a loading indicator after 1 second
     timeout={500}
 />
 ```
+
+## Access Control
+
+If your `authProvider` implements [the `canAccess` method](./AuthProviderWriting.md#canaccess) and you set the [`link`](#link) prop, `<ReferenceManyCount>` verifies whether users have access to the List view of the `reference` resource. If they don't, it renders the count without a link.
+
+For instance, given the following `<ReferenceManyCount>`:
+
+```jsx
+<ReferenceManyCount reference="comments" target="post_id" link />
+```
+
+React-admin calls `canAccess` with the following parameters:
+
+```js
+{ action: "list", resource: "comments" }
+```
+
+The current record isn't passed, so react-admin calls `canAccess` only once, even when the component is rendered for every row of a list.

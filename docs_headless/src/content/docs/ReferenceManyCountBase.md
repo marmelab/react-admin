@@ -61,6 +61,8 @@ export const PostList = () => (
 | `reference` | Required | string                                      | -                                | Name of the related resource to fetch (e.g. `comments`)                   |
 | `target`    | Required | string                                      | -                                | Name of the field in the related resource that points to the current one. |
 | `filter`    | Optional | Object                                      | -                                | Filter to apply to the query.                                             |
+| `link`      | Optional | bool                                        | `false`                          | If true, wraps the count in a link to the filtered list view.             |
+| `linkClassName` | Optional | string                                      | -                                | CSS class name of the link.                                               |
 | `render`    | Optional | Function                                    | -                                | Function used to render the count.                                        |
 | `resource`  | Optional | string                                      | -                                | Resource to count. Default to the current `ResourceContext`               |
 | `sort`      | Optional | `{ field: string, order: 'ASC' or 'DESC' }` | `{ field: 'id', order: 'DESC' }` | The sort option sent to `getManyReference`                                |
@@ -91,6 +93,35 @@ If you want to count the number of records matching a given filter, pass it as t
     reference="comments"
     target="post_id"
     filter={{ is_published: true }}
+/>
+```
+
+## `link`
+
+If you want to wrap the count in a link to the list view filtered for the current record, pass `true` to the `link` prop.
+
+```jsx
+<ReferenceManyCountBase
+    reference="comments"
+    target="post_id"
+    link
+/>
+```
+
+When used in conjunction to the `filter` prop, the link points to the list view with the filter applied.
+
+**Tip**: If your `authProvider` implements [the `canAccess` method](./AuthProviderWriting.md#canaccess), the count is only wrapped in a link when users can access the list view of the `reference` resource. See [Access Control](#access-control).
+
+## `linkClassName`
+
+Use the `linkClassName` prop to set the CSS class name of the link rendered when [`link`](#link) is true.
+
+```jsx
+<ReferenceManyCountBase
+    reference="comments"
+    target="post_id"
+    link
+    linkClassName="comments-link"
 />
 ```
 
@@ -156,3 +187,21 @@ The `<ReferenceManyCountBase>` component displays a loading indicator after 1 se
     timeout={500}
 />
 ```
+
+## Access Control
+
+If your `authProvider` implements [the `canAccess` method](./AuthProviderWriting.md#canaccess) and you set the [`link`](#link) prop, `<ReferenceManyCountBase>` verifies whether users have access to the List view of the `reference` resource. If they don't, it renders the count without a link.
+
+For instance, given the following `<ReferenceManyCountBase>`:
+
+```jsx
+<ReferenceManyCountBase reference="comments" target="post_id" link />
+```
+
+React-admin calls `canAccess` with the following parameters:
+
+```js
+{ action: "list", resource: "comments" }
+```
+
+The current record isn't passed, so react-admin calls `canAccess` only once, even when the component is rendered for every row of a list.
