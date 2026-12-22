@@ -645,9 +645,8 @@ Here's an example inside a `Show` view with a `SimpleShowLayout` and a custom `a
 
 {% raw %}
 ```jsx
-import TopToolbar from '@mui/material/TopToolbar';
 import Button from '@mui/material/Button';
-import { Show, SimpleShowLayout, RichTextField, NumberField, usePermissions, EditButton, DeleteButton } from 'react-admin';
+import { Show, SimpleShowLayout, RichTextField, NumberField, TopToolbar, usePermissions, EditButton, DeleteButton } from 'react-admin';
 
 const PostShowActions = () => {
     const { permissions } = usePermissions(); 

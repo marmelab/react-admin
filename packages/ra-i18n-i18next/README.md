@@ -207,7 +207,7 @@ It transforms the following:
 
 ```ts
 import englishMessages from 'ra-language-english';
-import { convertRaTranslationsToI18next } from 'ra-i18n-18next';
+import { convertRaTranslationsToI18next } from 'ra-i18n-i18next';
 
 const messages = convertRaTranslationsToI18next(englishMessages);
 ```
@@ -225,7 +225,7 @@ If you provided interpolation options to your i18next instance, you should provi
 
 ```ts
 import englishMessages from 'ra-language-english';
-import { convertRaTranslationsToI18next } from 'ra-i18n-18next';
+import { convertRaTranslationsToI18next } from 'ra-i18n-i18next';
 
 const messages = convertRaTranslationsToI18next(englishMessages, {
    prefix: '#{',
