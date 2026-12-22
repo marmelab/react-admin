@@ -5,6 +5,7 @@ import {
     IconButton,
     Menu,
     PopoverOrigin,
+    SxProps,
     Theme,
     Tooltip,
     useMediaQuery,
@@ -21,7 +22,13 @@ import {
     useTranslate,
 } from 'ra-core';
 import * as React from 'react';
-import { type ReactNode, useCallback, useMemo, useState } from 'react';
+import {
+    type ComponentType,
+    type ReactNode,
+    useCallback,
+    useMemo,
+    useState,
+} from 'react';
 import { Logout } from '../auth/Logout';
 
 /**
@@ -59,10 +66,12 @@ import { Logout } from '../auth/Logout';
  *     </UserMenu>
  * );
  * @param props
+ * @param {ComponentType} props.button A custom button component opening the menu. Receives onClick and aria props.
  * @param {ReactNode} props.children React node/s to be rendered as children of the UserMenu. Must be Mui MenuItem components
  * @param {string} props.className CSS class applied to the MuiAppBar component
  * @param {string} props.label The label of the UserMenu button. Accepts translation keys
  * @param {Element} props.icon The icon of the UserMenu button.
+ * @param {SxProps} props.sx Custom styles applied to the root element.
  *
  */
 export const UserMenu = (inProps: UserMenuProps) => {
@@ -70,70 +79,37 @@ export const UserMenu = (inProps: UserMenuProps) => {
         props: inProps,
         name: PREFIX,
     });
-    const [anchorEl, setAnchorEl] = useState(null);
-    const translate = useTranslate();
-    const { isPending, identity } = useGetIdentity();
+    const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
     const authProvider = useAuthProvider();
-    const isLargeEnough = useMediaQuery<Theme>(theme =>
-        theme.breakpoints.up('sm')
-    );
 
     const {
+        button: ButtonComponent,
         children = authProvider ? <Logout /> : null,
         className,
-        label = 'ra.auth.user_menu',
-        icon = defaultIcon,
+        label,
+        icon,
+        sx,
     } = props;
 
-    const handleMenu = event => setAnchorEl(event.currentTarget);
+    const handleMenu = (event: React.MouseEvent<HTMLElement>) =>
+        setAnchorEl(event.currentTarget);
     const handleClose = useCallback(() => setAnchorEl(null), []);
     const context = useMemo(() => ({ onClose: handleClose }), [handleClose]);
     if (!children) return null;
     const open = Boolean(anchorEl);
+    const buttonProps: UserMenuButtonProps = {
+        onClick: handleMenu,
+        'aria-controls': open ? 'menu-appbar' : undefined,
+        'aria-expanded': open ? true : undefined,
+        'aria-haspopup': true,
+    };
 
     return (
-        <Root className={className}>
-            {isLargeEnough && !isPending && identity?.fullName ? (
-                <Button
-                    aria-label={label && translate(label, { _: label })}
-                    className={UserMenuClasses.userButton}
-                    color="inherit"
-                    startIcon={
-                        identity.avatar ? (
-                            <Avatar
-                                className={UserMenuClasses.avatar}
-                                src={identity.avatar}
-                                alt={identity.fullName}
-                            />
-                        ) : (
-                            icon
-                        )
-                    }
-                    onClick={handleMenu}
-                    variant="text"
-                >
-                    {identity.fullName}
-                </Button>
+        <Root className={className} sx={sx}>
+            {ButtonComponent ? (
+                <ButtonComponent {...buttonProps} />
             ) : (
-                <Tooltip title={label && translate(label, { _: 'Profile' })}>
-                    <IconButton
-                        aria-label={label && translate(label, { _: 'Profile' })}
-                        aria-owns={open ? 'menu-appbar' : undefined}
-                        aria-haspopup={true}
-                        color="inherit"
-                        onClick={handleMenu}
-                    >
-                        {!isPending && identity?.avatar ? (
-                            <Avatar
-                                className={UserMenuClasses.avatar}
-                                src={identity.avatar}
-                                alt={identity.fullName}
-                            />
-                        ) : (
-                            icon
-                        )}
-                    </IconButton>
-                </Tooltip>
+                <UserMenuButton {...buttonProps} label={label} icon={icon} />
             )}
             <UserMenuContextProvider value={context}>
                 <Menu
@@ -152,11 +128,80 @@ export const UserMenu = (inProps: UserMenuProps) => {
     );
 };
 
+/**
+ * The default button of the UserMenu: the user avatar and full name on large
+ * screens, an icon button otherwise.
+ */
+const UserMenuButton = ({
+    label = 'ra.auth.user_menu',
+    icon = defaultIcon,
+    ...props
+}: UserMenuButtonProps & { label?: string; icon?: ReactNode }) => {
+    const translate = useTranslate();
+    const { isPending, identity } = useGetIdentity();
+    const isLargeEnough = useMediaQuery<Theme>(theme =>
+        theme.breakpoints.up('sm')
+    );
+
+    if (isLargeEnough && !isPending && identity?.fullName) {
+        return (
+            <Button
+                aria-label={label && translate(label, { _: label })}
+                className={UserMenuClasses.userButton}
+                color="inherit"
+                startIcon={
+                    identity.avatar ? (
+                        <Avatar
+                            className={UserMenuClasses.avatar}
+                            src={identity.avatar}
+                            alt={identity.fullName}
+                        />
+                    ) : (
+                        icon
+                    )
+                }
+                variant="text"
+                {...props}
+            >
+                {identity.fullName}
+            </Button>
+        );
+    }
+    return (
+        <Tooltip title={label && translate(label, { _: 'Profile' })}>
+            <IconButton
+                aria-label={label && translate(label, { _: 'Profile' })}
+                color="inherit"
+                {...props}
+            >
+                {!isPending && identity?.avatar ? (
+                    <Avatar
+                        className={UserMenuClasses.avatar}
+                        src={identity.avatar}
+                        alt={identity.fullName}
+                    />
+                ) : (
+                    icon
+                )}
+            </IconButton>
+        </Tooltip>
+    );
+};
+
 export interface UserMenuProps {
+    button?: ComponentType<UserMenuButtonProps>;
     children?: ReactNode;
     className?: string;
     label?: string;
     icon?: ReactNode;
+    sx?: SxProps<Theme>;
+}
+
+export interface UserMenuButtonProps {
+    onClick: (event: React.MouseEvent<HTMLElement>) => void;
+    'aria-controls'?: string;
+    'aria-expanded'?: boolean;
+    'aria-haspopup': true;
 }
 
 const PREFIX = 'RaUserMenu';

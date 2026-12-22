@@ -323,6 +323,8 @@ const MyAppBar = () => <AppBar userMenu={<MyUserMenu />} />;
 
 {% endraw %}
 
+To replace the whole button (e.g. to display only the user avatar, or a "Settings" label), use [the `button` prop of `<UserMenu>`](./Buttons.md#usermenu).
+
 Finally, you can hide the user menu by setting the `userMenu` prop to `false`.
 
 ```jsx

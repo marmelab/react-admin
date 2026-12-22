@@ -1883,11 +1883,53 @@ const PostEditActions = () => (
 
 ## `<UserMenu>`
 
-| Prop         | Required | Type            | Default             | Description                         |
-| ------------ | -------- | --------------- | ------------------- | ----------------------------------- |
-| `children`   | Optional | `ReactElement`  | -                   | elements to use as menu items       |
-| `label`      | Required | `string`        | 'ra.auth.user_menu' | label or translation message to use |
-| `icon`       | Optional | `ReactElement`  | `<AccountCircle>`   | iconElement, e.g. `<CommentIcon />` |
+| Prop       | Required | Type            | Default             | Description                                   |
+| ---------- | -------- | --------------- | ------------------- | --------------------------------------------- |
+| `button`   | Optional | `ComponentType` | -                   | Custom button component that opens the menu   |
+| `children` | Optional | `ReactElement`  | -                   | elements to use as menu items                 |
+| `icon`     | Optional | `ReactElement`  | `<AccountCircle>`   | iconElement, e.g. `<CommentIcon />`           |
+| `label`    | Optional | `string`        | 'ra.auth.user_menu' | label or translation message to use           |
+| `sx`       | Optional | `SxProps`       | -                   | Custom styles                                 |
+
+### `button`
+
+By default, `<UserMenu>` displays the user avatar and full name on large screens, and an icon button on small screens. To display something else, pass a component to the `button` prop. This component receives an `onClick` handler and the `aria-*` props it must pass to the underlying button to open the menu.
+
+For instance, to display only the user avatar:
+
+```tsx
+import { Avatar, IconButton } from '@mui/material';
+import { AppBar, UserMenu, useGetIdentity, type UserMenuButtonProps } from 'react-admin';
+
+const AvatarButton = (props: UserMenuButtonProps) => {
+    const { identity } = useGetIdentity();
+    return (
+        <IconButton aria-label="Profile" color="inherit" {...props}>
+            <Avatar src={identity?.avatar} alt={identity?.fullName} />
+        </IconButton>
+    );
+};
+
+const MyAppBar = () => <AppBar userMenu={<UserMenu button={AvatarButton} />} />;
+```
+
+Or to display a custom label:
+
+```tsx
+import { Button } from '@mui/material';
+import SettingsIcon from '@mui/icons-material/Settings';
+import { AppBar, UserMenu, type UserMenuButtonProps } from 'react-admin';
+
+const SettingsButton = (props: UserMenuButtonProps) => (
+    <Button color="inherit" startIcon={<SettingsIcon />} {...props}>
+        Settings
+    </Button>
+);
+
+const MyAppBar = () => <AppBar userMenu={<UserMenu button={SettingsButton} />} />;
+```
+
+**Tip**: When you use a custom `button`, the `icon` and `label` props are ignored.
 
 ### `sx`: CSS API
 
