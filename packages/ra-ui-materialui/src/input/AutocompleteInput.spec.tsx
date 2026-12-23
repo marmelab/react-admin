@@ -21,6 +21,7 @@ import {
     Basic,
     NullishValuesSupport,
     VeryLargeOptionsNumber,
+    SuggestionLimit,
     TranslateChoice,
     OnChange,
     InsideReferenceInputOnChange,
@@ -2038,6 +2039,26 @@ describe('<AutocompleteInput />', () => {
         await waitFor(() => {
             screen.getByText(/Dalmatian #1050/);
         });
+    });
+
+    it('should limit the number of suggestions when suggestionLimit is set', async () => {
+        render(<SuggestionLimit />);
+        const input = await screen.findByLabelText('Dalmatian');
+
+        fireEvent.mouseDown(input);
+        expect(screen.queryAllByRole('option')).toHaveLength(10);
+
+        fireEvent.change(input, { target: { value: '#10' } });
+        expect(screen.queryAllByRole('option')).toHaveLength(10);
+    });
+
+    it('should search in all the choices when suggestionLimit is set', async () => {
+        render(<SuggestionLimit />);
+        const input = await screen.findByLabelText('Dalmatian');
+
+        fireEvent.mouseDown(input);
+        fireEvent.change(input, { target: { value: '1050' } });
+        screen.getByText('Dalmatian #1050');
     });
 
     it('should clear the input when its blurred, having an unmatching selection and clearOnBlur prop is true', async () => {

@@ -1224,6 +1224,19 @@ export const VeryLargeOptionsNumber = () => {
     );
 };
 
+export const SuggestionLimit = () => (
+    <Wrapper>
+        <AutocompleteInput
+            source="dalmatian"
+            choices={Array.from({ length: 1100 }, (_, index) => ({
+                id: index + 1,
+                name: `Dalmatian #${index + 1}`,
+            }))}
+            suggestionLimit={10}
+        />
+    </Wrapper>
+);
+
 export const EmptyText = () => (
     <Wrapper dataProvider={dataProviderEmpty}>
         <AutocompleteInput
