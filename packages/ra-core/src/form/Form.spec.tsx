@@ -697,6 +697,50 @@ describe('Form', () => {
                 (screen.getByLabelText('name') as HTMLInputElement).value
             ).toBe('hello');
         });
+        it('should not add the default items to an array of the record', async () => {
+            const onSubmit = jest.fn();
+            render(
+                <CoreAdminContext>
+                    <Form
+                        defaultValues={{ tags: ['a', 'b', 'c'] }}
+                        record={{ id: 1, name: 'foo', tags: ['x'] }}
+                        onSubmit={onSubmit}
+                    >
+                        <Input source="name" />
+                        <button type="submit">Submit</button>
+                    </Form>
+                </CoreAdminContext>
+            );
+            fireEvent.click(screen.getByText('Submit'));
+            await waitFor(() => {
+                expect(onSubmit).toHaveBeenCalledWith(
+                    { id: 1, name: 'foo', tags: ['x'] },
+                    expect.anything()
+                );
+            });
+        });
+        it('should not restore the default items of an array emptied in the record', async () => {
+            const onSubmit = jest.fn();
+            render(
+                <CoreAdminContext>
+                    <Form
+                        defaultValues={{ tags: ['a', 'b'] }}
+                        record={{ id: 1, name: 'foo', tags: [] }}
+                        onSubmit={onSubmit}
+                    >
+                        <Input source="name" />
+                        <button type="submit">Submit</button>
+                    </Form>
+                </CoreAdminContext>
+            );
+            fireEvent.click(screen.getByText('Submit'));
+            await waitFor(() => {
+                expect(onSubmit).toHaveBeenCalledWith(
+                    { id: 1, name: 'foo', tags: [] },
+                    expect.anything()
+                );
+            });
+        });
         it('should accept a function as defaultValues', () => {
             render(
                 <CoreAdminContext>
