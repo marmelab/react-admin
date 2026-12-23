@@ -1,9 +1,10 @@
 import * as React from 'react';
-import { ReactNode } from 'react';
+import { ReactElement, ReactNode } from 'react';
 import {
     useListController,
     ListControllerProps,
     ListControllerResult,
+    ListControllerSuccessResult,
 } from './useListController';
 import { OptionalResourceContextProvider } from '../../core';
 import { RaRecord } from '../../types';
@@ -44,7 +45,13 @@ import { useIsAuthPending } from '../../auth';
  *     </ListBase>
  * );
  */
-export const ListBase = <RecordType extends RaRecord = any>({
+export function ListBase<RecordType extends RaRecord = any>(
+    props: ListBaseWithLoadedRenderProps<RecordType>
+): ReactElement;
+export function ListBase<RecordType extends RaRecord = any>(
+    props: ListBaseProps<RecordType>
+): ReactElement;
+export function ListBase<RecordType extends RaRecord = any>({
     children,
     emptyWhileLoading,
     authLoading,
@@ -54,7 +61,7 @@ export const ListBase = <RecordType extends RaRecord = any>({
     empty,
     render,
     ...props
-}: ListBaseProps<RecordType>) => {
+}: ListBaseProps<RecordType> | ListBaseWithLoadedRenderProps<RecordType>) {
     const controllerProps = useListController<RecordType>(props);
     const isAuthPending = useIsAuthPending({
         resource: controllerProps.resource,
@@ -138,12 +145,17 @@ export const ListBase = <RecordType extends RaRecord = any>({
                             : showEmpty
                               ? empty
                               : render
-                                ? render(controllerProps)
+                                ? // with ListBaseWithLoadedRenderProps, render is only reached with loaded data
+                                  (
+                                      render as NonNullable<
+                                          ListBaseProps<RecordType>['render']
+                                      >
+                                  )(controllerProps)
                                 : children}
             </ListContextProvider>
         </OptionalResourceContextProvider>
     );
-};
+}
 
 export interface ListBaseProps<RecordType extends RaRecord = any>
     extends ListControllerProps<RecordType> {
@@ -156,3 +168,30 @@ export interface ListBaseProps<RecordType extends RaRecord = any>
     children?: ReactNode;
     render?: (props: ListControllerResult<RecordType, Error>) => ReactNode;
 }
+
+type DisplayedNode = Exclude<ReactNode, undefined | false>;
+
+/**
+ * ListBase props when render is only called with successfully loaded data:
+ * errors are handled by the error prop, and loading and offline states by
+ * the loading and offline props (or by emptyWhileLoading).
+ */
+export type ListBaseWithLoadedRenderProps<RecordType extends RaRecord = any> =
+    Omit<
+        ListBaseProps<RecordType>,
+        'error' | 'loading' | 'offline' | 'emptyWhileLoading' | 'render'
+    > & {
+        error: DisplayedNode;
+        render?: (props: ListControllerSuccessResult<RecordType>) => ReactNode;
+    } & (
+            | {
+                  emptyWhileLoading: true;
+                  loading?: ReactNode;
+                  offline?: ReactNode;
+              }
+            | {
+                  emptyWhileLoading?: boolean;
+                  loading: DisplayedNode;
+                  offline: DisplayedNode;
+              }
+        );

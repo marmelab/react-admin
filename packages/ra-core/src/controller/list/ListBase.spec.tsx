@@ -15,6 +15,7 @@ import {
 } from './ListBase.stories';
 import { testDataProvider } from '../../dataProvider';
 import { onlineManager } from '@tanstack/react-query';
+import { ListBase } from './ListBase';
 
 describe('ListBase', () => {
     beforeEach(() => {
@@ -213,5 +214,41 @@ describe('ListBase', () => {
         expect(screen.queryByText('War and Peace')).toBeNull();
 
         jest.spyOn(console, 'error').mockRestore();
+    });
+    it('should type render data as defined only when loading, offline and error states are handled', () => {
+        // type-level test: the elements are type-checked, not rendered
+        <ListBase
+            loading={null}
+            offline={null}
+            error={null}
+            render={({ data }) => data.map(record => record.id)}
+        />;
+        <ListBase
+            emptyWhileLoading
+            error={null}
+            render={({ data }) => data.map(record => record.id)}
+        />;
+        <ListBase
+            // @ts-expect-error data may be undefined when error is not handled
+            render={({ data }) => data.map(record => record.id)}
+        />;
+        <ListBase
+            loading={null}
+            offline={null}
+            error={false}
+            // @ts-expect-error data may be undefined when error is disabled
+            render={({ data }) => data.map(record => record.id)}
+        />;
+        <ListBase
+            emptyWhileLoading
+            // @ts-expect-error data may be undefined when error is not handled
+            render={({ data }) => data.map(record => record.id)}
+        />;
+        <ListBase
+            loading={null}
+            error={null}
+            // @ts-expect-error data may be undefined when offline is not handled
+            render={({ data }) => data.map(record => record.id)}
+        />;
     });
 });
