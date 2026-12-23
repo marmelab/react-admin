@@ -45,13 +45,14 @@ import { useIsAuthPending } from '../../auth';
  *     </ListBase>
  * );
  */
-export function ListBase<RecordType extends RaRecord = any>(
-    props: ListBaseWithLoadedRenderProps<RecordType>
-): ReactElement;
-export function ListBase<RecordType extends RaRecord = any>(
-    props: ListBaseProps<RecordType>
-): ReactElement;
-export function ListBase<RecordType extends RaRecord = any>({
+export const ListBase: {
+    <RecordType extends RaRecord = any>(
+        props: ListBaseWithLoadedRenderProps<RecordType>
+    ): ReactElement;
+    <RecordType extends RaRecord = any>(
+        props: ListBaseProps<RecordType>
+    ): ReactElement;
+} = <RecordType extends RaRecord = any>({
     children,
     emptyWhileLoading,
     authLoading,
@@ -61,7 +62,7 @@ export function ListBase<RecordType extends RaRecord = any>({
     empty,
     render,
     ...props
-}: ListBaseProps<RecordType> | ListBaseWithLoadedRenderProps<RecordType>) {
+}: ListBaseProps<RecordType> | ListBaseWithLoadedRenderProps<RecordType>) => {
     const controllerProps = useListController<RecordType>(props);
     const isAuthPending = useIsAuthPending({
         resource: controllerProps.resource,
@@ -155,7 +156,7 @@ export function ListBase<RecordType extends RaRecord = any>({
             </ListContextProvider>
         </OptionalResourceContextProvider>
     );
-}
+};
 
 export interface ListBaseProps<RecordType extends RaRecord = any>
     extends ListControllerProps<RecordType> {

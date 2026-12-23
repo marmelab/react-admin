@@ -239,6 +239,17 @@ describe('ListBase', () => {
             // @ts-expect-error data may be undefined when error is disabled
             render={({ data }) => data.map(record => record.id)}
         />;
+        <ListBase<{ id: number; title: string }>
+            emptyWhileLoading
+            error={null}
+            render={({ data }) => data.map(record => record.title)}
+        />;
+        <ListBase
+            emptyWhileLoading
+            error={Math.random() > 0.5 ? <p>Error</p> : undefined}
+            // @ts-expect-error data may be undefined when error may not be handled
+            render={({ data }) => data.map(record => record.id)}
+        />;
         <ListBase
             emptyWhileLoading
             // @ts-expect-error data may be undefined when error is not handled
