@@ -40,21 +40,40 @@ export const useApplyInputDefaultValues = ({
     const recordValue = get(record, finalSource);
     const formValue = get(getValues(), finalSource);
     const isDirty = useRef<boolean | undefined>(undefined);
+    const defaultValueRef = useRef(defaultValue);
+    defaultValueRef.current = defaultValue;
+    // Set when a form reset (e.g. the reset performed by useAugmentedForm when
+    // the form receives form-level defaultValues) removes this field's value.
+    // useController may then silently restore the default value in the form
+    // values during the next render without notifying useWatch subscribers,
+    // leaving them with undefined until the field changes. This flag tells
+    // the effect below to re-apply the default value once, which notifies
+    // useWatch subscribers.
+    const defaultValueWasReset = useRef(false);
 
     useEffect(() => {
         return subscribe({
             // Even though we only need dirtyFields, we subscribe to values as well to
             // ensure we properly receive dirtyFields updates for newly added items in an ArrayInput
             formState: { values: true, dirtyFields: true },
-            callback: ({ dirtyFields }) => {
+            callback: ({ values, dirtyFields }) => {
                 isDirty.current = get(dirtyFields ?? {}, finalSource, false);
+                if (
+                    values != null &&
+                    defaultValueRef.current != null &&
+                    get(values, finalSource) == null
+                ) {
+                    defaultValueWasReset.current = true;
+                }
             },
         });
     }, [finalSource, subscribe]);
     useEffect(() => {
+        const wasReset = defaultValueWasReset.current;
+        defaultValueWasReset.current = false;
         if (
             defaultValue == null ||
-            formValue != null ||
+            (formValue != null && !wasReset) ||
             // When the input is disabled, its value may always be undefined, no matter the default value.
             // This prevents from trying to reset the value indefinitely.
             disabled ||
@@ -83,6 +102,9 @@ export const useApplyInputDefaultValues = ({
         }
 
         if (isArrayInput) {
+            if (formValue != null) {
+                return;
+            }
             if (!fieldArrayInputControl) {
                 throw new Error(
                     'useApplyInputDefaultValues: No fieldArrayInputControl passed in props for array input usage'
