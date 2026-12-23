@@ -591,17 +591,14 @@ export const EmptyWhileLoadingRender = () => {
                 resource="books"
                 perPage={5}
                 emptyWhileLoading
-                render={({ isPending, data }) =>
-                    isPending ? (
-                        <p>Loading...</p>
-                    ) : (
-                        <ul>
-                            {data.map((record: any) => (
-                                <li key={record.id}>{record.title}</li>
-                            ))}
-                        </ul>
-                    )
-                }
+                error={<p>Error</p>}
+                render={({ data }) => (
+                    <ul>
+                        {data.map(record => (
+                            <li key={record.id}>{record.title}</li>
+                        ))}
+                    </ul>
+                )}
             />
         </CoreAdminContext>
     );

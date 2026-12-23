@@ -74,6 +74,22 @@ const PostList = () => (
 );
 ```
 
+**Tip**: In TypeScript, `data` is typed as possibly `undefined` in the `render` function, because it isn't loaded yet while the list is pending. If you set the `error` prop, plus either `emptyWhileLoading` or both `loading` and `offline`, `<ListBase>` only calls `render` once the data is loaded, so `data` is typed as always defined:
+
+```tsx
+const PostList = () => (
+    <ListBase
+        emptyWhileLoading
+        error={<p>Unable to load posts</p>}
+        render={({ data }) => (
+            <ul>
+                {data.map(post => <li key={post.id}>{post.title}</li>)}
+            </ul>
+        )}
+    />
+);
+```
+
 ## Props
 
 The `<ListBase>` component accepts the following props:
