@@ -172,27 +172,28 @@ export interface ListBaseProps<RecordType extends RaRecord = any>
 
 type DisplayedNode = Exclude<ReactNode, undefined | false>;
 
+interface ListBaseLoadedRenderBaseProps<RecordType extends RaRecord = any>
+    extends Omit<ListBaseProps<RecordType>, 'render'> {
+    error: DisplayedNode;
+    render?: (props: ListControllerSuccessResult<RecordType>) => ReactNode;
+}
+
+interface ListBaseEmptyWhileLoadingProps<RecordType extends RaRecord = any>
+    extends ListBaseLoadedRenderBaseProps<RecordType> {
+    emptyWhileLoading: true;
+}
+
+interface ListBaseLoadingAndOfflineProps<RecordType extends RaRecord = any>
+    extends ListBaseLoadedRenderBaseProps<RecordType> {
+    loading: DisplayedNode;
+    offline: DisplayedNode;
+}
+
 /**
  * ListBase props when render is only called with successfully loaded data:
  * errors are handled by the error prop, and loading and offline states by
  * the loading and offline props (or by emptyWhileLoading).
  */
 export type ListBaseWithLoadedRenderProps<RecordType extends RaRecord = any> =
-    Omit<
-        ListBaseProps<RecordType>,
-        'error' | 'loading' | 'offline' | 'emptyWhileLoading' | 'render'
-    > & {
-        error: DisplayedNode;
-        render?: (props: ListControllerSuccessResult<RecordType>) => ReactNode;
-    } & (
-            | {
-                  emptyWhileLoading: true;
-                  loading?: ReactNode;
-                  offline?: ReactNode;
-              }
-            | {
-                  emptyWhileLoading?: boolean;
-                  loading: DisplayedNode;
-                  offline: DisplayedNode;
-              }
-        );
+    | ListBaseEmptyWhileLoadingProps<RecordType>
+    | ListBaseLoadingAndOfflineProps<RecordType>;
