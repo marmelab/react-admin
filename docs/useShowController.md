@@ -156,7 +156,7 @@ By default, `useShowController` reads the resource name from the resource contex
 
 ```jsx
 const PostShow = () => {
-    const { record } = useShowController({ resource: 'posts'; id: 1234 });
+    const { record } = useShowController({ resource: 'posts', id: 1234 });
     return (
         <div>
             <h1>{record.title}</h1>
