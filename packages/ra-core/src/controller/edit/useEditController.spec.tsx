@@ -8,6 +8,7 @@ import {
 import expect from 'expect';
 import * as React from 'react';
 import { Route, Routes } from 'react-router';
+import { QueryClient } from '@tanstack/react-query';
 
 import {
     EditContextProvider,
@@ -1317,6 +1318,57 @@ describe('useEditController', () => {
             expect(dataProvider.getOne).not.toHaveBeenCalled();
             resolveAuthCheck!();
             await screen.findByText('A post - 0 votes');
+        });
+
+        it('should not return a cached record until the access check passes', async () => {
+            let resolveCanAccess: (value: boolean) => void;
+            const authProvider: AuthProvider = {
+                checkAuth: () => Promise.resolve(),
+                login: () => Promise.resolve(),
+                logout: () => Promise.resolve(),
+                checkError: () => Promise.resolve(),
+                getPermissions: () => Promise.resolve(),
+                canAccess: jest.fn(
+                    () =>
+                        new Promise<boolean>(resolve => {
+                            resolveCanAccess = resolve;
+                        })
+                ),
+            };
+            const post = { id: 12, title: 'hello' };
+            const dataProvider = testDataProvider({
+                // @ts-ignore
+                getOne: jest.fn(() => Promise.resolve({ data: post })),
+            });
+            const queryClient = new QueryClient();
+            queryClient.setQueryData(
+                ['posts', 'getOne', { id: '12', meta: undefined }],
+                post
+            );
+            const children = jest.fn(({ record, isPending }) => (
+                <div>{isPending ? 'pending' : record?.title}</div>
+            ));
+            render(
+                <CoreAdminContext
+                    authProvider={authProvider}
+                    dataProvider={dataProvider}
+                    queryClient={queryClient}
+                >
+                    <EditController id={12} resource="posts">
+                        {children}
+                    </EditController>
+                </CoreAdminContext>
+            );
+            await waitFor(() => {
+                expect(authProvider.canAccess).toHaveBeenCalled();
+            });
+            children.mock.calls.forEach(([{ record, isPending }]) => {
+                expect(record).toBeUndefined();
+                expect(isPending).toBe(true);
+            });
+            expect(dataProvider.getOne).not.toHaveBeenCalled();
+            resolveCanAccess!(true);
+            await screen.findByText('hello');
         });
 
         it('should redirect to the /access-denied page when users do not have access', async () => {

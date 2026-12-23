@@ -74,6 +74,9 @@ export const useShowController = <
         resource,
         enabled: !disableAuthentication && !isPendingAuthenticated,
     });
+    const isAuthPending =
+        !disableAuthentication &&
+        (isPendingAuthenticated || isPendingCanAccess);
 
     const getRecordRepresentation = useGetRecordRepresentation(resource);
     const translate = useTranslate();
@@ -89,21 +92,19 @@ export const useShowController = <
     const { meta, ...otherQueryOptions } = queryOptions;
 
     const {
-        data: record,
+        data,
         error,
         isLoading,
         isFetching,
         isPaused,
-        isPending,
+        isPending: isPendingRecord,
         isPlaceholderData,
         refetch,
     } = useGetOne<RecordType, ErrorType>(
         resource,
         { id, meta },
         {
-            enabled:
-                (!isPendingAuthenticated && !isPendingCanAccess) ||
-                disableAuthentication,
+            enabled: !isAuthPending,
             onError: () => {
                 notify('ra.notification.item_doesnt_exist', {
                     type: 'error',
@@ -114,6 +115,10 @@ export const useShowController = <
             ...otherQueryOptions,
         }
     );
+
+    // A disabled query still returns the cached record (e.g. set by a list page)
+    const record = isAuthPending ? undefined : data;
+    const isPending = isAuthPending || isPendingRecord;
 
     // eslint-disable-next-line eqeqeq
     if (record && record.id && record.id != id) {

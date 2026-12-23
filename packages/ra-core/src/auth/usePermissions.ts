@@ -79,9 +79,20 @@ const usePermissions = <PermissionsType = any, ErrorType = Error>(
     );
 
     useEffect(() => {
-        if (queryResult.data === undefined || queryResult.isFetching) return;
+        // react-query keeps the previous data when a refetch fails
+        if (
+            queryResult.data === undefined ||
+            queryResult.isError ||
+            queryResult.isFetching
+        )
+            return;
         onSuccessEvent(queryResult.data);
-    }, [onSuccessEvent, queryResult.data, queryResult.isFetching]);
+    }, [
+        onSuccessEvent,
+        queryResult.data,
+        queryResult.isError,
+        queryResult.isFetching,
+    ]);
 
     useEffect(() => {
         if (queryResult.error == null || queryResult.isFetching) return;
@@ -102,7 +113,7 @@ const usePermissions = <PermissionsType = any, ErrorType = Error>(
     const result = useMemo(
         () => ({
             ...queryResult,
-            permissions: queryResult.data,
+            permissions: queryResult.isError ? undefined : queryResult.data,
         }),
         [queryResult]
     );

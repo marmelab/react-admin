@@ -77,6 +77,9 @@ export const useEditController = <
         resource,
         enabled: !disableAuthentication && !isPendingAuthenticated,
     });
+    const isAuthPending =
+        !disableAuthentication &&
+        (isPendingAuthenticated || isPendingCanAccess);
 
     const getRecordRepresentation = useGetRecordRepresentation(resource);
     const translate = useTranslate();
@@ -114,21 +117,19 @@ export const useEditController = <
         unregisterMutationMiddleware,
     } = useMutationMiddlewares();
     const {
-        data: record,
+        data,
         error,
         isLoading,
         isFetching,
         isPaused,
-        isPending,
+        isPending: isPendingRecord,
         isPlaceholderData,
         refetch,
     } = useGetOne<RecordType, ErrorType>(
         resource,
         { id, meta: queryMeta },
         {
-            enabled:
-                (!isPendingAuthenticated && !isPendingCanAccess) ||
-                disableAuthentication,
+            enabled: !isAuthPending,
             onError: () => {
                 notify('ra.notification.item_doesnt_exist', {
                     type: 'error',
@@ -141,6 +142,10 @@ export const useEditController = <
             ...otherQueryOptions,
         }
     );
+
+    // A disabled query still returns the cached record (e.g. set by a list page)
+    const record = isAuthPending ? undefined : data;
+    const isPending = isAuthPending || isPendingRecord;
 
     // eslint-disable-next-line eqeqeq
     if (record && record.id && record.id != id) {

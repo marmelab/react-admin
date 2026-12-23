@@ -54,7 +54,7 @@ export const useCanAccessResources = <
     const { action, resources, ...options } = params;
 
     const queryResult = useQuery({
-        queryKey: ['auth', 'canAccess', resources, action, record],
+        queryKey: ['auth', 'canAccess', resources, action, record?.id],
         queryFn: async ({ signal }) => {
             const queries = await Promise.all(
                 resources.map(async resource => {

@@ -7,7 +7,9 @@ import {
     NoAuthProviderGetPermissions,
     WithAuthProviderAndGetPermissions,
 } from './usePermissions.stories';
+import { CoreAdminContext } from '../core';
 import { AuthProvider } from '../types';
+import usePermissions from './usePermissions';
 
 describe('usePermissions', () => {
     it('should return a loading state on mount with an authProvider that supports permissions', async () => {
@@ -72,6 +74,71 @@ describe('usePermissions', () => {
         );
         await screen.findByText('ERROR');
         expect(screen.queryByText('LOADING')).toBeNull();
+    });
+
+    it('should not keep the previous permissions when a refetch fails', async () => {
+        const authProvider = {
+            login: () => Promise.reject('bad method'),
+            logout: () => Promise.reject('bad method'),
+            checkAuth: () => Promise.reject('bad method'),
+            checkError: () => Promise.resolve(),
+            getPermissions: jest
+                .fn()
+                .mockResolvedValueOnce('admin')
+                .mockRejectedValueOnce(new Error('not good')),
+        };
+        const queryClient = new QueryClient();
+        const options = {
+            retry: false,
+            onSuccess: jest.fn(),
+            onError: jest.fn(),
+        };
+        const Permissions = () => {
+            const { permissions, error } = usePermissions({}, options);
+            return (
+                <div>
+                    PERMISSIONS: {permissions ?? 'none'} {error && 'ERROR'}
+                </div>
+            );
+        };
+        render(
+            <CoreAdminContext
+                authProvider={authProvider}
+                queryClient={queryClient}
+            >
+                <Permissions />
+            </CoreAdminContext>
+        );
+        await screen.findByText('PERMISSIONS: admin');
+        queryClient.refetchQueries({ queryKey: ['auth', 'getPermissions'] });
+        await screen.findByText('PERMISSIONS: none ERROR');
+        expect(options.onError).toHaveBeenCalledTimes(1);
+        expect(options.onSuccess).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not keep the previous permissions when a refetch fails without an error', async () => {
+        const authProvider = {
+            login: () => Promise.reject('bad method'),
+            logout: () => Promise.reject('bad method'),
+            checkAuth: () => Promise.reject('bad method'),
+            checkError: () => Promise.resolve(),
+            getPermissions: jest
+                .fn()
+                .mockResolvedValueOnce('admin')
+                .mockRejectedValueOnce(undefined),
+        };
+        const queryClient = new QueryClient();
+        render(
+            <WithAuthProviderAndGetPermissions
+                authProvider={authProvider}
+                queryClient={queryClient}
+            />
+        );
+        await screen.findByText('PERMISSIONS: admin');
+        queryClient.refetchQueries({ queryKey: ['auth', 'getPermissions'] });
+        await waitFor(() => {
+            expect(screen.queryByText('PERMISSIONS: admin')).toBeNull();
+        });
     });
 
     it('should call logout when the auth.getPermissions call fails and checkError rejects', async () => {

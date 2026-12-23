@@ -1,6 +1,9 @@
 import * as React from 'react';
 import expect from 'expect';
 import { render, screen } from '@testing-library/react';
+import { RecordContextProvider } from '../controller';
+import { CoreAdminContext } from '../core';
+import { useCanAccessResources } from './useCanAccessResources';
 import { Basic } from './useCanAccessResources.stories';
 
 describe('useCanAccessResources', () => {
@@ -72,6 +75,38 @@ describe('useCanAccessResources', () => {
             })
         );
         expect(screen.queryByText('LOADING')).toBeNull();
+    });
+
+    it('should support records that cannot be hashed in a query key', async () => {
+        // react-query throws when hashing an object with a null constructor
+        const record = { id: 1, metadata: { constructor: null } };
+        const canAccess = jest.fn().mockResolvedValue(true);
+        const authProvider = {
+            login: () => Promise.reject('bad method'),
+            logout: () => Promise.reject('bad method'),
+            checkAuth: () => Promise.reject('bad method'),
+            checkError: () => Promise.reject('bad method'),
+            getPermissions: () => Promise.reject('bad method'),
+            canAccess,
+        };
+        const Title = () => {
+            const { canAccess } = useCanAccessResources({
+                action: 'read',
+                resources: ['posts.title'],
+            });
+            return canAccess?.['posts.title'] ? <span>Title</span> : null;
+        };
+        render(
+            <CoreAdminContext authProvider={authProvider}>
+                <RecordContextProvider value={record}>
+                    <Title />
+                </RecordContextProvider>
+            </CoreAdminContext>
+        );
+        await screen.findByText('Title');
+        expect(canAccess).toHaveBeenCalledWith(
+            expect.objectContaining({ record })
+        );
     });
 
     it('should grant access to all resources if no authProvider', async () => {
