@@ -20,9 +20,9 @@ It combines:
 
 Test it live in [the Enterprise Storybook](https://react-admin.github.io/ra-enterprise/?path=/story/ra-form-layout-listinputs-datatableinput--basic).
 
-## Usage
+## Installation
 
-First, install the `@react-admin/ra-form-layout` package:
+`<DataTableInput>` is part of the `@react-admin/ra-form-layout` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
 
 ```sh
 npm install --save @react-admin/ra-form-layout
@@ -30,7 +30,7 @@ npm install --save @react-admin/ra-form-layout
 yarn add @react-admin/ra-form-layout
 ```
 
-**Tip**: `@react-admin/ra-form-layout` is hosted in a private npm registry. You need an [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription to access it.
+## Usage
 
 Like `<SelectInput>`, `<DataTableInput>` can be used with a `choices` array. The difference is that you define table columns as children with `<DataTable.Col>`.
 

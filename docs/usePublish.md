@@ -11,6 +11,16 @@ This [Enterprise Edition](https://react-admin-ee.marmelab.com)<img class="icon" 
 
 **Note**: Events should generally be published by the server, in reaction to an action by an end user. They should seldom be published directly by the client. This hook is provided mostly for testing purposes, but you may use it in your own custom components if you know what you're doing.
 
+## Installation
+
+`usePublish` is part of the `@react-admin/ra-realtime` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-realtime
+# or
+yarn add @react-admin/ra-realtime
+```
+
 ## Usage
 
 `usePublish` returns a callback with the following signature:

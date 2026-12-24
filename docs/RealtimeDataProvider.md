@@ -15,6 +15,8 @@ It also provides a helper adding the lock methods based on [a lock resource](#lo
 
 For other backends, you'll need to write your own implementation. Check the [Writing a custom adapter](#writing-a-custom-adapter) section below for more information.
 
+**Tip**: `ra-realtime` is part of the [Enterprise Edition](https://react-admin-ee.marmelab.com/). Follow [the installation instructions](./Realtime.md#installation) to add it to your project.
+
 ## Realtime Methods & Signature
 
 To enable real-time features, the `dataProvider` must implement three new methods:

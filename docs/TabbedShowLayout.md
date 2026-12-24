@@ -351,7 +351,7 @@ When passed a `record`, `<TabbedShowLayout>` creates a `RecordContext` with the 
 
 ## Access Control
 
-If you need to hide some tabs based on a set of permissions, use the `<TabbedShowLayout>` component from the `@react-admin/ra-rbac` package.
+If you need to hide some tabs based on a set of permissions, use the `<TabbedShowLayout>` component from the [`@react-admin/ra-rbac`](./AuthRBAC.md#installation) package.
 
 ```diff
 -import { TabbedShowLayout } from 'react-admin';

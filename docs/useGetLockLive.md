@@ -9,6 +9,16 @@ Use the `useGetLockLive()` hook to get the lock status in real time. This [Enter
 
 This means that if the lock is acquired or released by another user while the current user is on the page, the return value will be updated.
 
+## Installation
+
+`useGetLockLive` is part of the `@react-admin/ra-realtime` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-realtime
+# or
+yarn add @react-admin/ra-realtime
+```
+
 ## Usage
 
 ```jsx

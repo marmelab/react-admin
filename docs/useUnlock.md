@@ -7,6 +7,16 @@ title: "useUnlock"
 
 `useUnlock` is a low-level [Enterprise Edition](https://react-admin-ee.marmelab.com)<img class="icon" src="./img/premium.svg" alt="React Admin Enterprise Edition icon" /> hook that returns a callback to call `dataProvider.unlock()`, leveraging react-query's `useMutation`.
 
+## Installation
+
+`useUnlock` is part of the `@react-admin/ra-realtime` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-realtime
+# or
+yarn add @react-admin/ra-realtime
+```
+
 ## Usage
 
 ```jsx

@@ -14,9 +14,9 @@ This button opens a menu with the list of revisions of the current record. When 
 
 `<RevisionsButton>` is an [Enterprise Edition](https://react-admin-ee.marmelab.com)<img class="icon" src="./img/premium.svg" alt="React Admin Enterprise Edition icon" /> component, part of [`ra-history`](https://react-admin-ee.marmelab.com/documentation/ra-history).
 
-## Usage
+## Installation
 
-First, install the `@react-admin/ra-history` package:
+`<RevisionsButton>` is part of the `@react-admin/ra-history` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
 
 ```sh
 npm install --save @react-admin/ra-history
@@ -24,7 +24,7 @@ npm install --save @react-admin/ra-history
 yarn add @react-admin/ra-history
 ```
 
-Tip: `ra-history` is hosted in a private npm registry. You need to subscribe to one of the [Enterprise Edition](https://react-admin-ee.marmelab.com/) plans to access this package.
+## Usage
 
 `<RevisionsButton>` is usually used in the page `actions` of an `<Edit>` component, in conjunction with [`<SimpleFormWithRevision>`](./SimpleForm.md#versioning).
 

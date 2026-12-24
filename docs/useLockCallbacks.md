@@ -7,6 +7,16 @@ title: "useLockCallbacks"
 
 This [Enterprise Edition](https://react-admin-ee.marmelab.com)<img class="icon" src="./img/premium.svg" alt="React Admin Enterprise Edition icon" /> hook returns callbacks to **lock** and **unlock** a record, as well as the current **lock status**.
 
+## Installation
+
+`useLockCallbacks` is part of the `@react-admin/ra-realtime` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-realtime
+# or
+yarn add @react-admin/ra-realtime
+```
+
 ## Usage
 
 Use this hook e.g. to build a lock button:

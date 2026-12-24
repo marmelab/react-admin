@@ -20,6 +20,16 @@ It offers two edition modes, which users switch with the tabs at the bottom of t
 
 The editor colors and fonts follow the Material UI theme, including the dark mode.
 
+## Installation
+
+`<MarkdownInput>` is part of the `@react-admin/ra-markdown` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-markdown
+# or
+yarn add @react-admin/ra-markdown
+```
+
 ## Usage
 
 ```jsx

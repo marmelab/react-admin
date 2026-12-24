@@ -14,9 +14,9 @@ This [Enterprise Edition](https://react-admin-ee.marmelab.com)<img class="icon" 
 
 It can be useful in case you want the ability to show a record linked by a reference to the currently edited record, or if you have a nested `<DataTable>` inside a `<Show>` or an `<Edit>` view. 
 
-## Usage
+## Installation
 
-First, install the `@react-admin/ra-form-layout` package:
+`<ShowInDialogButton>` is part of the [`@react-admin/ra-form-layout`](https://react-admin-ee.marmelab.com/documentation/ra-form-layout#createindialogbutton-editindialogbutton-and-showindialogbutton) package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
 
 ```sh
 npm install --save @react-admin/ra-form-layout
@@ -24,9 +24,9 @@ npm install --save @react-admin/ra-form-layout
 yarn add @react-admin/ra-form-layout
 ```
 
-**Tip**: [`ra-form-layout`](https://react-admin-ee.marmelab.com/documentation/ra-form-layout#createindialogbutton-editindialogbutton-and-showindialogbutton) is hosted in a private npm registry. You need to subscribe to one of the [Enterprise Edition](https://react-admin-ee.marmelab.com/) plans to access this package.
+## Usage
 
-Then, use the `<ShowInDialogButton>` component inside a `RecordContext` (in a `<DataTable>`, in a `<Show>` or an `<Edit>` view).
+Use the `<ShowInDialogButton>` component inside a `RecordContext` (in a `<DataTable>`, in a `<Show>` or an `<Edit>` view).
 
 Below is an example of an `<Edit>` view, inside which is a nested `<DataTable>`, offering the ability to show the detail of each row in a dialog:
 

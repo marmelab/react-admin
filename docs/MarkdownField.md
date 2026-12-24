@@ -9,6 +9,18 @@ This [Enterprise Edition](https://react-admin-ee.marmelab.com)<img class="icon" 
 
 ![MarkdownField preview](https://react-admin-ee.marmelab.com/assets/ra-markdown/latest/markdown-field-preview.png)
 
+## Installation
+
+`<MarkdownField>` is part of the `@react-admin/ra-markdown` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-markdown
+# or
+yarn add @react-admin/ra-markdown
+```
+
+## Usage
+
 ```jsx
 import { Show, SimpleShowLayout, TextField } from 'react-admin';
 import { MarkdownField } from '@react-admin/ra-markdown';

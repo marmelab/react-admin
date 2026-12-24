@@ -21,6 +21,16 @@ This input allows editing values that are arrays of scalar values, e.g. `[123, 4
 - [`<SelectArrayInput>`](./SelectArrayInput.md) renders a dropdown list of choices
 - [`<CheckboxGroupInput>`](./CheckboxGroupInput.md) renders a list of checkbox options
 
+## Installation
+
+`<DualListInput>` is part of the `@react-admin/ra-relationships` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-relationships
+# or
+yarn add @react-admin/ra-relationships
+```
+
 ## Usage
 
 In addition to the `source`, `<DualListInput>` requires one prop: the `choices` listing the possible values.

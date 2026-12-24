@@ -16,6 +16,16 @@ Sometimes, even menus with sub-menus are not enough to organize the navigation. 
 
 Test it live on [the Enterprise Edition Storybook](https://storybook.ra-enterprise.marmelab.com/?path=/story/ra-navigation-iconmenu--basic).
 
+## Installation
+
+`<IconMenu>` is part of the `@react-admin/ra-navigation` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-navigation
+# or
+yarn add @react-admin/ra-navigation
+```
+
 ## Usage
 
 

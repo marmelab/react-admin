@@ -9,6 +9,16 @@ title: "The MenuLive Component"
 
 ![MenuLive](./img/MenuLive.png)
 
+## Installation
+
+`<MenuLive>` is part of the `@react-admin/ra-realtime` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-realtime
+# or
+yarn add @react-admin/ra-realtime
+```
+
 ## Usage
 
 Use `<MenuLive>` instead of `<Menu>` in a custom layout:

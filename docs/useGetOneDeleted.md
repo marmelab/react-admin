@@ -20,6 +20,16 @@ The options parameter is optional, and is passed to react-query's `useQuery` hoo
 
 The react-query [query key](https://tanstack.com/query/v5/docs/framework/react/guides/query-keys) for this hook is `['getOneDeleted', { id: String(id), meta }]`.
 
+## Installation
+
+`useGetOneDeleted` is part of the `@react-admin/ra-soft-delete` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-soft-delete
+# or
+yarn add @react-admin/ra-soft-delete
+```
+
 ## Usage
 
 Call `useGetOneDeleted` in a component to query the data provider for a single deleted record, based on its id.

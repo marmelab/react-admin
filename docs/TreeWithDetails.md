@@ -15,6 +15,16 @@ This [Enterprise Edition](https://react-admin-ee.marmelab.com)<img class="icon" 
 
 This component allows users to browse, edit, and rearrange trees.
 
+## Installation
+
+`<TreeWithDetails>` is part of the `@react-admin/ra-tree` package, which requires a valid [Enterprise Edition](https://react-admin-ee.marmelab.com/) subscription. Once subscribed, follow the [instructions to get access to the private npm registry](https://react-admin-ee.marmelab.com/setup), then install the package:
+
+```sh
+npm install --save @react-admin/ra-tree
+# or
+yarn add @react-admin/ra-tree
+```
+
 ## Usage
 
 ```jsx
