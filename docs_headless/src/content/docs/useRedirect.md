@@ -41,7 +41,7 @@ redirect('edit', 'posts', 1, {}, { record: { post_id: record.id } });
 
 Note that `useRedirect` allows redirection to an absolute URL outside the current React app.
 
-**Tip:** For even more specific navigation, you can use the [`useNavigate`](https://reactrouter.com/en/main/hooks/use-navigate) hook from `react-router-dom` as follows:
+**Tip:** For even more specific navigation, you can use the [`useNavigate`](https://reactrouter.com/6.28.0/hooks/use-navigate) hook from `react-router-dom` as follows:
 
 ```jsx
 import { useNavigate } from 'react-router-dom';

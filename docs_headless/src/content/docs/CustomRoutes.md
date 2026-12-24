@@ -4,7 +4,7 @@ sidebar:
   order: 3
 ---
 
-Lets you define custom pages in your ra-core application, using [react-router-dom](https://reactrouter.com/en/6/start/concepts#defining-routes) `<Routes>` elements.
+Lets you define custom pages in your ra-core application, using [react-router-dom](https://reactrouter.com/6.28.0/start/concepts#defining-routes) `<Routes>` elements.
 
 <iframe src="https://www.youtube-nocookie.com/embed/aanhV-3SLtI" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="aspect-ratio: 16 / 9;width:100%;margin-bottom:1em;" referrerpolicy="strict-origin-when-cross-origin"></iframe>
 
@@ -51,7 +51,7 @@ Now, when a user browses to `/settings` or `/profile`, the components you define
 
 ## `children`
 
-`children` of the `<CustomRoutes>` component must be `<Route>` elements from [react-router-dom](https://reactrouter.com/en/6/start/concepts#defining-routes), mapping a `path` with a custom `element`.
+`children` of the `<CustomRoutes>` component must be `<Route>` elements from [react-router-dom](https://reactrouter.com/6.28.0/start/concepts#defining-routes), mapping a `path` with a custom `element`.
 
 ```jsx
 // in src/App.js
@@ -74,7 +74,7 @@ const App = () => (
 export default App;
 ```
 
-You can learn more about the `<Route>` element in the [react-router-dom documentation](https://reactrouter.com/en/6/start/concepts#defining-routes).
+You can learn more about the `<Route>` element in the [react-router-dom documentation](https://reactrouter.com/6.28.0/start/concepts#defining-routes).
 
 ## `noLayout`
 
@@ -133,7 +133,7 @@ const App = () => (
 
 ## Linking To Custom Routes
 
-You can link to your pages using [react-router's Link component](https://reactrouter.com/en/main/components/link). Make sure to use the same value in the `<Link to>` prop as in the `<Route path>` prop.
+You can link to your pages using [react-router's Link component](https://reactrouter.com/6.28.0/components/link). Make sure to use the same value in the `<Link to>` prop as in the `<Route path>` prop.
 
 ```jsx
 import { Link } from 'react-router-dom';

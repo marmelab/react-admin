@@ -80,7 +80,7 @@ const App = () => (
 export default App;
 ```
 
-You can learn more about the `<Route>` element in the [react-router documentation](https://reactrouter.com/en/6/start/concepts#defining-routes).
+You can learn more about the `<Route>` element in the [react-router documentation](https://reactrouter.com/6.28.0/start/concepts#defining-routes).
 
 **Tip**: React-admin's router abstraction uses duck-typing to detect Route elements, so you can use any `Route` component that has `path`, `element`, or `index` props. This works with both [react-router](https://reactrouter.com/) and [TanStack Router](./TanStackRouter.md).
 

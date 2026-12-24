@@ -1096,7 +1096,7 @@ root.render(
 );
 ```
 
-**Tip:** Check out the [Migrating to RouterProvider](https://reactrouter.com/en/main/upgrading/v6-data) documentation to learn more about the migration steps and impacts.
+**Tip:** Check out the [Migrating to RouterProvider](https://reactrouter.com/6.28.0/upgrading/v6-data) documentation to learn more about the migration steps and impacts.
 
 ### Global Server Side Validation Error Message Must Be Passed Via The `root.serverError` Key
 
