@@ -300,11 +300,16 @@ const getPrefetchedData = (data, prefetchParam?: string[]) => {
             if (!prefetched[resource]) {
                 prefetched[resource] = [];
             }
-            if (prefetched[resource].some(r => r.id === record[name].id)) {
+            const relatedRecord = record[name];
+            if (relatedRecord == null) {
+                // the reference is empty or points to a missing record
+                return;
+            }
+            if (prefetched[resource].some(r => r.id === relatedRecord.id)) {
                 // do not add the record if it's already there
                 return;
             }
-            prefetched[resource].push(record[name]);
+            prefetched[resource].push(relatedRecord);
         });
     });
 

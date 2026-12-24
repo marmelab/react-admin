@@ -64,6 +64,41 @@ describe('ra-data-fakerest', () => {
         });
     });
 
+    describe('prefetch', () => {
+        const data = {
+            posts: [
+                { id: 1, title: 'Hello, world!', author_id: 1 },
+                { id: 2, title: 'FooBar', author_id: null },
+                { id: 3, title: 'Goodbye, world!', author_id: 3 },
+            ],
+            authors: [{ id: 1, name: 'John Doe' }],
+        };
+
+        it('should skip records without a related record in getList', async () => {
+            const dataProvider = fakerestDataProvider(data);
+            const { data: posts, meta } = await dataProvider.getList('posts', {
+                pagination: { page: 1, perPage: 10 },
+                sort: { field: 'id', order: 'ASC' },
+                filter: {},
+                meta: { prefetch: ['author'] },
+            });
+            expect(posts).toEqual(data.posts);
+            expect(meta).toEqual({
+                prefetched: { authors: [{ id: 1, name: 'John Doe' }] },
+            });
+        });
+
+        it('should not prefetch anything when the record has no related record in getOne', async () => {
+            const dataProvider = fakerestDataProvider(data);
+            const { data: post, meta } = await dataProvider.getOne('posts', {
+                id: 2,
+                meta: { prefetch: ['author'] },
+            });
+            expect(post).toEqual(data.posts[1]);
+            expect(meta).toEqual({ prefetched: { authors: [] } });
+        });
+    });
+
     describe('delay', () => {
         // Measuring the actual response time is unreliable on loaded CI
         // machines, so we check the duration passed to setTimeout instead.
