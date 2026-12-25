@@ -180,6 +180,19 @@ describe('inferTypeFromValues', () => {
             props: { source: 'foo' },
         });
     });
+    it.each([
+        [[0, 0], 'number'],
+        [['', ''], 'string'],
+        [[{ bar: null }, { bar: undefined }], 'string'],
+    ])('should not guess a type from the empty values %j', (values, type) => {
+        expect(inferTypeFromValues('foo', values).type).toEqual(type);
+    });
+    it('should ignore the empty values among date strings', () => {
+        expect(inferTypeFromValues('foo', ['', '2018-10-01'])).toEqual({
+            type: 'date',
+            props: { source: 'foo' },
+        });
+    });
     it('should return a typed field for object values', () => {
         expect(
             inferTypeFromValues('foo', [
