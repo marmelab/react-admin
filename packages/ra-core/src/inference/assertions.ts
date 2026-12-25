@@ -5,7 +5,7 @@ export const isNumeric = (value: any) =>
 export const valuesAreNumeric = (values: any[]) => values.every(isNumeric);
 
 export const isInteger = (value: any) =>
-    Number.isInteger(value) || !isNaN(parseInt(value));
+    isNumeric(value) && Number.isInteger(Number(value));
 export const valuesAreInteger = (values: any[]) => values.every(isInteger);
 
 export const isBoolean = (value: any) => typeof value === 'boolean';

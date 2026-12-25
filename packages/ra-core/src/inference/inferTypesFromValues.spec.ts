@@ -174,6 +174,23 @@ describe('inferTypeFromValues', () => {
             props: { source: 'foo' },
         });
     });
+    it('should return a string field for strings that start with a number', () => {
+        expect(
+            inferTypeFromValues('address', [
+                '2 Baker Street',
+                '1 Downing street',
+            ])
+        ).toEqual({
+            type: 'string',
+            props: { source: 'address' },
+        });
+    });
+    it('should return a number field for numeric strings', () => {
+        expect(inferTypeFromValues('foo', ['-120', '45.5'])).toEqual({
+            type: 'number',
+            props: { source: 'foo' },
+        });
+    });
     it('should return a number field for number values', () => {
         expect(inferTypeFromValues('foo', [12, 1e23, 653.56])).toEqual({
             type: 'number',
