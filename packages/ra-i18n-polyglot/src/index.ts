@@ -68,7 +68,7 @@ export default (
                     const newPolyglot = new Polyglot({
                         locale: newLocale,
                         phrases: { '': '', ...messages },
-                        ...polyglotOptions,
+                        ...polyglotOptionsFinal,
                     });
                     translate = newPolyglot.t.bind(newPolyglot);
                 }
