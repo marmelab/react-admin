@@ -287,6 +287,19 @@ describe('inferElementFromValues', () => {
             ).getElement()
         ).toEqual(<Good source="foo" />);
     });
+    it('should not return a date field for values that are all zero or empty', () => {
+        const types = {
+            date: { component: Bad },
+            number: { component: Good },
+            string: { component: Dummy },
+        };
+        expect(
+            inferElementFromValues('foo', [0, 0], types).getElement()
+        ).toEqual(<Good source="foo" />);
+        expect(
+            inferElementFromValues('foo', ['', ''], types).getElement()
+        ).toEqual(<Dummy source="foo" />);
+    });
     it('should return a typed field for object values', () => {
         const types = {
             number: { component: Good },

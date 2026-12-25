@@ -1,5 +1,12 @@
 import { isMatch, isValid, parseISO } from 'date-fns';
 
+// Some assertions accept empty values (e.g. '' or 0), but these say nothing about
+// the type on their own, so at least one of the values must not be empty.
+const everyIncludingNonEmpty = (
+    values: any[],
+    assertion: (value: any) => boolean
+) => values.some(Boolean) && values.every(assertion);
+
 export const isNumeric = (value: any) =>
     !isNaN(parseFloat(value)) && isFinite(value);
 export const valuesAreNumeric = (values: any[]) => values.every(isNumeric);
@@ -31,18 +38,21 @@ export const valuesAreString = (values: any[]) => values.every(isString);
 
 const HtmlRegexp = /<([A-Z][A-Z0-9]*)\b[^>]*>(.*?)<\/\1>/i;
 export const isHtml = (value: any) => !value || HtmlRegexp.test(value);
-export const valuesAreHtml = (values: any[]) => values.every(isHtml);
+export const valuesAreHtml = (values: any[]) =>
+    everyIncludingNonEmpty(values, isHtml);
 
 const UrlRegexp = /http(s*):\/\/.*/i;
 export const isUrl = (value: any): value is string =>
     !value || UrlRegexp.test(value);
-export const valuesAreUrl = (values: any[]) => values.every(isUrl);
+export const valuesAreUrl = (values: any[]) =>
+    everyIncludingNonEmpty(values, isUrl);
 
 const ImageUrlRegexp =
     /^http(s*):\/\/.*\.(jpeg|jpg|jfif|pjpeg|pjp|png|svg|gif|webp|apng|bmp|ico|cur|tif|tiff)/i;
 export const isImageUrl = (value: any): value is string =>
     !value || ImageUrlRegexp.test(value);
-export const valuesAreImageUrl = (values: any[]) => values.every(isImageUrl);
+export const valuesAreImageUrl = (values: any[]) =>
+    everyIncludingNonEmpty(values, isImageUrl);
 
 // This is a very simple regex to find emails
 // It is NOT meant to validate emails as the spec is way more complicated but is
@@ -50,7 +60,8 @@ export const valuesAreImageUrl = (values: any[]) => values.every(isImageUrl);
 const EmailRegexp = /@{1}/;
 export const isEmail = (value: any): value is string =>
     !value || EmailRegexp.test(value);
-export const valuesAreEmail = (values: any[]) => values.every(isEmail);
+export const valuesAreEmail = (values: any[]) =>
+    everyIncludingNonEmpty(values, isEmail);
 
 export const isArray = (value: any): value is Array<any> =>
     Array.isArray(value);
@@ -60,7 +71,7 @@ export const valuesAreArray = (values: any[]): values is Array<any>[] =>
 export const isDate = (value: any): value is Date =>
     !value || value instanceof Date;
 export const valuesAreDate = (values: any[]): values is Date[] =>
-    values.every(isDate);
+    everyIncludingNonEmpty(values, isDate);
 
 export const isDateString = (value: any): value is string =>
     !value ||
@@ -70,7 +81,7 @@ export const isDateString = (value: any): value is string =>
             isValid(parseISO(value))));
 
 export const valuesAreDateString = (values: any[]): values is string[] =>
-    values.every(isDateString);
+    everyIncludingNonEmpty(values, isDateString);
 
 export const isObject = (value: any): value is object =>
     Object.prototype.toString.call(value) === '[object Object]';
