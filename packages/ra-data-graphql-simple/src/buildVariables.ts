@@ -83,7 +83,7 @@ export default (introspectionResults: IntrospectionResult) =>
                 );
             }
             case UPDATE_MANY: {
-                const { ids, data: resourceData } = preparedParams;
+                const { ids, data: resourceData, meta } = preparedParams;
                 const { id, ...data } = buildCreateUpdateVariables(
                     resource,
                     raFetchMethod,
@@ -93,6 +93,7 @@ export default (introspectionResults: IntrospectionResult) =>
                 return {
                     ids,
                     data,
+                    ...(meta ? { meta } : {}),
                 };
             }
         }

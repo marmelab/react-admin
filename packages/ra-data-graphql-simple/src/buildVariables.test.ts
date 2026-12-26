@@ -369,5 +369,26 @@ describe('buildVariables', () => {
                 },
             });
         });
+
+        it('should return correct meta', () => {
+            const params = {
+                ids: ['post1', 'post2'],
+                data: { title: 'New Title' },
+                meta: { sparseFields: ['field'] },
+            };
+
+            expect(
+                buildVariables(introspectionResult)(
+                    { type: { name: 'Post', inputFields: [] } },
+                    UPDATE_MANY,
+                    params,
+                    {}
+                )
+            ).toEqual({
+                ids: ['post1', 'post2'],
+                data: { title: 'New Title' },
+                meta: { sparseFields: ['field'] },
+            });
+        });
     });
 });
