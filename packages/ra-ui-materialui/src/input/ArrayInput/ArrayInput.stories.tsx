@@ -365,6 +365,45 @@ export const ScalarWithValidation = () => (
     </TestMemoryRouter>
 );
 
+export const ScalarWithGlobalValidation = () => (
+    <TestMemoryRouter initialEntries={['/books/1']}>
+        <Admin dataProvider={dataProvider}>
+            <Resource
+                name="books"
+                edit={() => (
+                    <Edit
+                        mutationMode="pessimistic"
+                        mutationOptions={{
+                            onSuccess: data => {
+                                console.log(data);
+                            },
+                        }}
+                    >
+                        <SimpleForm
+                            validate={values => ({
+                                tags: values.tags?.map(tag =>
+                                    tag ? undefined : 'A tag is required'
+                                ),
+                            })}
+                        >
+                            <TextInput source="title" />
+                            <ArrayInput source="tags" fullWidth>
+                                <SimpleFormIterator disableReordering>
+                                    <TextInput
+                                        source=""
+                                        label="tag"
+                                        helperText={false}
+                                    />
+                                </SimpleFormIterator>
+                            </ArrayInput>
+                        </SimpleForm>
+                    </Edit>
+                )}
+            />
+        </Admin>
+    </TestMemoryRouter>
+);
+
 const order = {
     id: 1,
     date: '2022-08-30',

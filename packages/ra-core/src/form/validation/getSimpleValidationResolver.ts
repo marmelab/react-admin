@@ -55,44 +55,33 @@ export const getSimpleValidationResolver =
 
 const transformErrorFields = (error: object) => {
     return Object.keys(error).reduce((acc, field) => {
-        // Handle arrays
-        if (Array.isArray(error[field])) {
-            let arrayHasErrors = false;
-            const transformedArrayErrors = error[field].map(item => {
-                if (!isEmptyObject(item)) {
-                    arrayHasErrors = true;
-                }
-                return transformErrorFields(item);
-            });
-            if (!arrayHasErrors) {
-                return acc;
-            }
-            return {
-                ...acc,
-                [field]: transformedArrayErrors,
-            };
-        }
-
-        // Handle objects
-        if (isEmptyObject(error[field])) {
-            return acc;
-        }
-        if (
-            typeof error[field] === 'object' &&
-            !isRaTranslationObj(error[field])
-        ) {
-            return {
-                ...acc,
-                [field]: transformErrorFields(error[field]),
-            };
-        }
-
-        // Handle leaf (either primary type or RaTranslationObj)
-        return {
-            ...acc,
-            [field]: addTypeAndMessage(error[field]),
-        };
+        const transformedError = transformError(error[field]);
+        return isEmptyObject(transformedError)
+            ? acc
+            : { ...acc, [field]: transformedError };
     }, {} as FieldValues);
+};
+
+const transformError = (error: any) => {
+    if (isEmptyObject(error)) {
+        return undefined;
+    }
+
+    // Handle arrays
+    if (Array.isArray(error)) {
+        const transformedArrayErrors = error.map(transformError);
+        return transformedArrayErrors.every(isEmptyObject)
+            ? undefined
+            : transformedArrayErrors;
+    }
+
+    // Handle objects
+    if (typeof error === 'object' && !isRaTranslationObj(error)) {
+        return transformErrorFields(error);
+    }
+
+    // Handle leaf (either primary type or RaTranslationObj)
+    return addTypeAndMessage(error);
 };
 
 const addTypeAndMessage = (error: object) => ({
