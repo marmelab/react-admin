@@ -5,6 +5,7 @@ import expect from 'expect';
 import {
     ListContext,
     ListContextProvider,
+    maxValue,
     minLength,
     ResourceContextProvider,
     testDataProvider,
@@ -13,7 +14,7 @@ import {
 import * as React from 'react';
 
 import { AdminContext } from '../../AdminContext';
-import { ReferenceInput, SelectInput, TextInput } from '../../input';
+import { DateInput, ReferenceInput, SelectInput, TextInput } from '../../input';
 import { Filter } from './Filter';
 import {
     Basic,
@@ -193,6 +194,44 @@ describe('<FilterForm />', () => {
         await waitFor(() => {
             expect(setFilters).not.toHaveBeenCalled();
         });
+    });
+
+    it('should display validation errors on filter inputs', async () => {
+        const filters = [
+            <DateInput
+                source="published_at"
+                label="Published at"
+                validate={maxValue('2021-06-01')}
+            />,
+        ];
+        const displayedFilters = {
+            published_at: true,
+        };
+        const setFilters = jest.fn();
+
+        render(
+            <AdminContext>
+                <ListContextProvider
+                    value={{
+                        ...defaultListContext,
+                        setFilters,
+                        displayedFilters,
+                        filterValues: {},
+                    }}
+                >
+                    <FilterForm filters={filters} />
+                </ListContextProvider>
+            </AdminContext>
+        );
+
+        fireEvent.change(screen.getByLabelText('Published at'), {
+            target: { value: '2030-01-01' },
+        });
+
+        await waitFor(() => {
+            expect(screen.getByText('ra.validation.maxValue')).toBeVisible();
+        });
+        expect(setFilters).not.toHaveBeenCalled();
     });
 
     it('should provide ressource context for ReferenceInput filters', async () => {
