@@ -25,6 +25,14 @@ export const setSubmissionErrors = (
 ) => {
     const setErrorFromObject = (errors: FieldValues, rootPath: string) => {
         Object.entries(errors).forEach(([name, error]) => {
+            // Handle translation objects, e.g. { message: 'ra.validation.minValue', args: { min: 5 } }
+            if (error.message && error.args) {
+                setError(`${rootPath}${name}`, {
+                    type: 'server',
+                    message: error,
+                });
+                return;
+            }
             if (typeof error === 'object') {
                 setErrorFromObject(error, `${rootPath}${name}.`);
                 return;
