@@ -349,18 +349,16 @@ export const useMutationWithMutationMode = <
         } else {
             // Undoable mutation: add the mutation to the undoable queue.
             // The Notification component will dequeue it when the user confirms or cancels the message.
+            // By then, the mutate function may have been called again and the refs overwritten.
+            const mutationParams = { ...paramsRef.current, ...callTimeParams };
+            const mutationSnapshot = snapshot.current;
             addUndoableMutation(({ isUndo }) => {
+                snapshot.current = mutationSnapshot;
                 if (isUndo) {
                     if (onUndo) {
-                        onUndoEvent(
-                            {
-                                ...paramsRef.current,
-                                ...callTimeParams,
-                            },
-                            {
-                                mutationMode: mode.current,
-                            }
-                        );
+                        onUndoEvent(mutationParams, {
+                            mutationMode: mode.current,
+                        });
                     }
                     // rollback
                     snapshot.current.forEach(([key, value]) => {
@@ -368,10 +366,7 @@ export const useMutationWithMutationMode = <
                     });
                 } else {
                     // call the mutate method without success side effects
-                    mutation.mutate({
-                        ...paramsRef.current,
-                        ...callTimeParams,
-                    });
+                    mutation.mutate(mutationParams);
                 }
             });
         }

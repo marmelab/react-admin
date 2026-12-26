@@ -435,3 +435,58 @@ const WithMiddlewaresErrorCore = () => {
         </>
     );
 };
+
+export const ConsecutiveUpdates = () => {
+    const [sentIds, setSentIds] = useState<number[]>([]);
+    const [queryClient] = useState(() => new QueryClient());
+    const [dataProvider] = useState(() => {
+        const posts = [
+            { id: 1, title: 'Hello', status: 'draft' },
+            { id: 2, title: 'World', status: 'draft' },
+        ];
+        return {
+            getOne: (_, params) =>
+                Promise.resolve({ data: posts.find(p => p.id === params.id) }),
+            update: (_, params) => {
+                const index = posts.findIndex(p => p.id === params.id);
+                posts[index] = { ...posts[index], ...params.data };
+                setSentIds(ids => [...ids, params.id]);
+                return Promise.resolve({ data: posts[index] });
+            },
+        } as any;
+    });
+    return (
+        <CoreAdminContext queryClient={queryClient} dataProvider={dataProvider}>
+            <ConsecutiveUpdatesCore />
+            <p>Updates sent: {sentIds.join(', ')}</p>
+        </CoreAdminContext>
+    );
+};
+
+const ConsecutiveUpdatesCore = () => {
+    const [id, setId] = useState(1);
+    const takeMutation = useTakeUndoableMutation();
+    const { data } = useGetOne('posts', { id });
+    const [publish] = useUpdate(
+        'posts',
+        { id, data: { status: 'published' }, previousData: data },
+        { mutationMode: 'undoable' }
+    );
+
+    return (
+        <>
+            <p>
+                {data?.title}: {data?.status}
+            </p>
+            <button onClick={() => setId(1)}>Post 1</button>
+            <button onClick={() => setId(2)}>Post 2</button>
+            <button onClick={() => publish()}>Publish</button>
+            <button onClick={() => takeMutation()?.({ isUndo: false })}>
+                Confirm
+            </button>
+            <button onClick={() => takeMutation()?.({ isUndo: true })}>
+                Undo
+            </button>
+        </>
+    );
+};
