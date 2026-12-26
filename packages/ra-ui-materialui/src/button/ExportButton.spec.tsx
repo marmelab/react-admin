@@ -1,5 +1,11 @@
 import * as React from 'react';
-import { screen, render, waitFor, fireEvent } from '@testing-library/react';
+import {
+    act,
+    screen,
+    render,
+    waitFor,
+    fireEvent,
+} from '@testing-library/react';
 import expect from 'expect';
 import {
     CoreAdminContext,
@@ -9,6 +15,7 @@ import {
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 
 import { ExportButton } from './ExportButton';
+import { ServerSide } from './ExportButton.stories';
 
 const theme = createTheme();
 
@@ -94,5 +101,80 @@ describe('<ExportButton />', () => {
             expect(call[1]).toEqual(expect.any(Function));
             expect(call[3]).toBe('test');
         });
+    });
+
+    it('should check the same export without fetching pages', async () => {
+        const download = jest.fn();
+        const provider = testDataProvider({
+            getList: jest.fn(),
+            requestExport: jest.fn().mockResolvedValue({ id: 'november' }),
+            getExport: jest
+                .fn()
+                .mockResolvedValueOnce({ data: {} })
+                .mockResolvedValueOnce({ status: 'pending' })
+                .mockResolvedValueOnce({
+                    status: 'succeeded',
+                    csv: 'id,title\n2,Second post\n1,First post',
+                }),
+        });
+
+        render(<ServerSide provider={provider} download={download} />);
+
+        fireEvent.click(screen.getByLabelText('Request export'));
+        await screen.findByText('Export requested.');
+        expect(provider.requestExport).toHaveBeenCalledWith('posts', {
+            filter: { month: '2026-11', published: true },
+            sort: { field: 'id', order: 'DESC' },
+        });
+
+        fireEvent.click(screen.getByLabelText('Check export'));
+        await screen.findByText(
+            'Could not check the export. Try checking again.'
+        );
+        expect(download).not.toHaveBeenCalled();
+
+        fireEvent.click(screen.getByLabelText('Check export'));
+        await screen.findByText('Still preparing the CSV.');
+        expect(download).not.toHaveBeenCalled();
+
+        fireEvent.click(screen.getByLabelText('Check export'));
+        await screen.findByText('Download started.');
+        expect(provider.requestExport).toHaveBeenCalledTimes(1);
+        expect(provider.getExport.mock.calls).toEqual([
+            ['november'],
+            ['november'],
+            ['november'],
+        ]);
+        expect(provider.getList).not.toHaveBeenCalled();
+        expect(download).toHaveBeenCalledWith(
+            'id,title\n2,Second post\n1,First post',
+            'posts'
+        );
+    });
+
+    it('should skip a download after the list unmounts', async () => {
+        const download = jest.fn();
+        let finish: (result: unknown) => void;
+        const pending = new Promise(resolve => {
+            finish = resolve;
+        });
+        const provider = testDataProvider({
+            requestExport: async () => ({ id: 'november' }),
+            getExport: jest.fn().mockReturnValue(pending),
+        });
+        const { unmount } = render(
+            <ServerSide provider={provider} download={download} />
+        );
+        fireEvent.click(screen.getByLabelText('Request export'));
+        await screen.findByText('Export requested.');
+        fireEvent.click(screen.getByLabelText('Check export'));
+        expect(provider.getExport).toHaveBeenCalledWith('november');
+        unmount();
+
+        await act(async () => {
+            finish({ status: 'succeeded', csv: 'id,title' });
+            await pending;
+        });
+        expect(download).not.toHaveBeenCalled();
     });
 });
