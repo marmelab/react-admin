@@ -189,4 +189,67 @@ describe('getSimpleValidationResolver', () => {
             },
         });
     });
+
+    it('should ignore undefined errors in nested objects', async () => {
+        const result = await validator({
+            comment: { author: undefined, body: null },
+            backlinks: [{ url: undefined }, { url: undefined }],
+        });
+
+        expect(result).toEqual({
+            values: {
+                comment: { author: undefined, body: null },
+                backlinks: [{ url: undefined }, { url: undefined }],
+            },
+            errors: {},
+        });
+    });
+
+    it('should support undefined items in arrays', async () => {
+        const result = await validator({
+            backlinks: [undefined, { url: 'url too short' }],
+        });
+
+        expect(result).toEqual({
+            values: {},
+            errors: {
+                backlinks: [
+                    undefined,
+                    {
+                        url: {
+                            type: 'manual',
+                            message: { message: 'url too short' },
+                        },
+                    },
+                ],
+            },
+        });
+    });
+
+    it('should support arrays of messages', async () => {
+        const result = await validator({
+            tags: [
+                undefined,
+                'tag too short',
+                { message: 'ra.validation.minLength', args: { min: 2 } },
+            ],
+        });
+
+        expect(result).toEqual({
+            values: {},
+            errors: {
+                tags: [
+                    undefined,
+                    { type: 'manual', message: { message: 'tag too short' } },
+                    {
+                        type: 'manual',
+                        message: {
+                            message: 'ra.validation.minLength',
+                            args: { min: 2 },
+                        },
+                    },
+                ],
+            },
+        });
+    });
 });

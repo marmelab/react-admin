@@ -17,6 +17,7 @@ import { SimpleFormIterator } from './SimpleFormIterator';
 import { useFormContext } from 'react-hook-form';
 import {
     GlobalValidation,
+    ScalarWithGlobalValidation,
     ScalarWithValidation,
     ValidationInFormTab,
     NestedInline,
@@ -393,6 +394,20 @@ describe('<ArrayInput />', () => {
             await screen.findByText(
                 'The form is not valid. Please check for errors'
             );
+        });
+        it('should display an error on the invalid items of an array of scalar values', async () => {
+            render(<ScalarWithGlobalValidation />);
+            await screen.findByDisplayValue('classic');
+            fireEvent.click(screen.getByLabelText('Add'));
+            fireEvent.click(screen.getByText('Save'));
+            await screen.findByText('A tag is required');
+            const tagInputs = screen.getAllByLabelText('tag');
+            fireEvent.change(tagInputs[tagInputs.length - 1], {
+                target: { value: 'novel' },
+            });
+            await waitFor(() => {
+                expect(screen.queryByText('A tag is required')).toBeNull();
+            });
         });
         it('should display an error if one of the required field is empty', async () => {
             render(<GlobalValidation />);
