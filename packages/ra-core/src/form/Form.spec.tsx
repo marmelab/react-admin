@@ -931,6 +931,15 @@ describe('Form', () => {
         await screen.findByText('ra.message.invalid_form');
     });
 
+    it('should support validation messages with arguments with server side validation', async () => {
+        render(<ServerSideValidation />);
+        fireEvent.change(screen.getByLabelText('messageWithArgs'), {
+            target: { value: 'fo' },
+        });
+        fireEvent.click(screen.getByText('Submit'));
+        await screen.findByText('Must be 3 characters at least');
+    });
+
     it('should support using a custom global message with server side validation', async () => {
         render(<ServerSideValidation />);
         fireEvent.change(screen.getByLabelText('customGlobalMessage'), {

@@ -96,4 +96,18 @@ describe('setSubmissionErrors', () => {
             type: 'server',
         });
     });
+    it('calls setError with the translation objects', () => {
+        const setError = jest.fn();
+        const error = { message: 'ra.validation.minValue', args: { min: 5 } };
+
+        setSubmissionErrors(
+            { price: error, items: [{ quantity: error }] },
+            setError
+        );
+
+        expect(setError.mock.calls).toEqual([
+            ['price', { type: 'server', message: error }],
+            ['items.0.quantity', { type: 'server', message: error }],
+        ]);
+    });
 });

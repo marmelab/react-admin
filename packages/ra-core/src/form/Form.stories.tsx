@@ -509,6 +509,12 @@ export const ServerSideValidation = () => {
             errors.missingCustomMessageTranslationKey =
                 'app.validation.missing';
         }
+        if (values.messageWithArgs.length < 3) {
+            errors.messageWithArgs = {
+                message: 'ra.validation.minLength',
+                args: { min: 3 },
+            };
+        }
         if (!values.customGlobalMessage) {
             errors.customGlobalMessage = 'ra.validation.required';
             errors.root = {
@@ -527,6 +533,7 @@ export const ServerSideValidation = () => {
                         customMessage: 'foo',
                         customMessageTranslationKey: 'foo',
                         missingCustomMessageTranslationKey: 'foo',
+                        messageWithArgs: 'foo',
                         customGlobalMessage: 'foo',
                     }}
                 >
@@ -534,6 +541,7 @@ export const ServerSideValidation = () => {
                     <Input source="customMessage" />
                     <Input source="customMessageTranslationKey" />
                     <Input source="missingCustomMessageTranslationKey" />
+                    <Input source="messageWithArgs" />
                     <Input source="customGlobalMessage" />
                     <button type="submit">Submit</button>
                 </Form>
