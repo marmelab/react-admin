@@ -30,6 +30,7 @@ import {
     SuccessCase as SuccessCaseUndoable,
     WithMiddlewaresSuccess as WithMiddlewaresSuccessUndoable,
     WithMiddlewaresError as WithMiddlewaresErrorUndoable,
+    ConsecutiveUpdates as ConsecutiveUpdatesUndoable,
 } from './useUpdate.undoable.stories';
 import {
     Middleware,
@@ -519,6 +520,35 @@ describe('useUpdate', () => {
             });
             expect(screen.queryByText('mutating')).toBeNull();
             await screen.findByText('Hello');
+        });
+        it('when undoable, sends each update when the params change between two calls', async () => {
+            render(<ConsecutiveUpdatesUndoable />);
+            await screen.findByText('Hello: draft');
+            fireEvent.click(screen.getByText('Publish'));
+            await screen.findByText('Hello: published');
+            fireEvent.click(screen.getByText('Post 2'));
+            await screen.findByText('World: draft');
+            fireEvent.click(screen.getByText('Publish'));
+            await screen.findByText('World: published');
+            fireEvent.click(screen.getByText('Confirm'));
+            await screen.findByText('Updates sent: 1');
+            fireEvent.click(screen.getByText('Confirm'));
+            await screen.findByText('Updates sent: 1, 2');
+        });
+        it('when undoable, reverts the first of two updates on cancel', async () => {
+            render(<ConsecutiveUpdatesUndoable />);
+            await screen.findByText('Hello: draft');
+            fireEvent.click(screen.getByText('Publish'));
+            await screen.findByText('Hello: published');
+            fireEvent.click(screen.getByText('Post 2'));
+            await screen.findByText('World: draft');
+            fireEvent.click(screen.getByText('Publish'));
+            await screen.findByText('World: published');
+            fireEvent.click(screen.getByText('Undo'));
+            fireEvent.click(screen.getByText('Post 1'));
+            await screen.findByText('Hello: draft');
+            fireEvent.click(screen.getByText('Post 2'));
+            await screen.findByText('World: published');
         });
         it('when undoable, displays result and success side effects right away and reverts on error', async () => {
             jest.spyOn(console, 'error').mockImplementation(() => {});
