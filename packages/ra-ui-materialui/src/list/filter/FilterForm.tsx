@@ -149,7 +149,6 @@ const StyledForm = styled('form', {
     alignItems: 'flex-end',
     pointerEvents: 'none',
     padding: `0 0 ${theme.spacing(0.5)} 0`,
-    '& .MuiFormHelperText-root': { display: 'none' },
     [`& .${FilterFormClasses.clearFix}`]: { clear: 'right' },
     [`& .${FilterFormClasses.filterFormInput} .MuiFormControl-root`]: {
         marginTop: `${theme.spacing(1)}`,
