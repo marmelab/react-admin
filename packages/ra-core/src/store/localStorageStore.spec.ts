@@ -68,6 +68,26 @@ describe('localStorageStore', () => {
             expect(store.getItem('foo')).toEqual(undefined); //deleted during setup
         });
     });
+    describe('several stores on the same domain', () => {
+        it('should not reset the items of a store with another appKey', () => {
+            const store = localStorageStore();
+            const blogStore = localStorageStore('1', 'blog');
+            store.setItem('foo', 'bar');
+            blogStore.setItem('foo', 'blog bar');
+            store.reset();
+            expect(store.getItem('foo')).toEqual(undefined);
+            expect(blogStore.getItem('foo')).toEqual('blog bar');
+        });
+        it('should not remove the items of a store with another appKey when the version changes', () => {
+            const blogStore = localStorageStore('1', 'blog');
+            blogStore.setItem('foo', 'blog bar');
+            localStorageStore('1').setup();
+            const store = localStorageStore('2');
+            store.setup();
+            expect(blogStore.getItem('foo')).toEqual('blog bar');
+            store.teardown();
+        });
+    });
     describe('listItems', () => {
         it('should return an object containing all items with the given prefix', () => {
             const store = localStorageStore();
