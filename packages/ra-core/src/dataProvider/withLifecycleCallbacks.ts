@@ -150,17 +150,20 @@ export const withLifecycleCallbacks = <T extends DataProvider = DataProvider>(
                 handlers,
                 resource,
             });
-            result.data = await Promise.all(
-                result.data.map(record =>
-                    applyCallbacks({
-                        name: 'afterRead',
-                        params: record,
-                        dataProvider,
-                        handlers,
-                        resource,
-                    })
-                )
-            );
+            result = {
+                ...result,
+                data: await Promise.all(
+                    result.data.map(record =>
+                        applyCallbacks({
+                            name: 'afterRead',
+                            params: record,
+                            dataProvider,
+                            handlers,
+                            resource,
+                        })
+                    )
+                ),
+            };
 
             return result;
         },
@@ -189,13 +192,16 @@ export const withLifecycleCallbacks = <T extends DataProvider = DataProvider>(
                 handlers,
                 resource,
             });
-            result.data = await applyCallbacks({
-                name: 'afterRead',
-                params: result.data,
-                dataProvider,
-                handlers,
-                resource,
-            });
+            result = {
+                ...result,
+                data: await applyCallbacks({
+                    name: 'afterRead',
+                    params: result.data,
+                    dataProvider,
+                    handlers,
+                    resource,
+                }),
+            };
 
             return result;
         },
@@ -224,17 +230,20 @@ export const withLifecycleCallbacks = <T extends DataProvider = DataProvider>(
                 handlers,
                 resource,
             });
-            result.data = await Promise.all(
-                result.data.map(record =>
-                    applyCallbacks({
-                        name: 'afterRead',
-                        params: record,
-                        dataProvider,
-                        handlers,
-                        resource,
-                    })
-                )
-            );
+            result = {
+                ...result,
+                data: await Promise.all(
+                    result.data.map(record =>
+                        applyCallbacks({
+                            name: 'afterRead',
+                            params: record,
+                            dataProvider,
+                            handlers,
+                            resource,
+                        })
+                    )
+                ),
+            };
 
             return result;
         },
@@ -263,17 +272,20 @@ export const withLifecycleCallbacks = <T extends DataProvider = DataProvider>(
                 handlers,
                 resource,
             });
-            result.data = await Promise.all(
-                result.data.map(record =>
-                    applyCallbacks({
-                        name: 'afterRead',
-                        params: record,
-                        dataProvider,
-                        handlers,
-                        resource,
-                    })
-                )
-            );
+            result = {
+                ...result,
+                data: await Promise.all(
+                    result.data.map(record =>
+                        applyCallbacks({
+                            name: 'afterRead',
+                            params: record,
+                            dataProvider,
+                            handlers,
+                            resource,
+                        })
+                    )
+                ),
+            };
             return result;
         },
 
@@ -290,13 +302,16 @@ export const withLifecycleCallbacks = <T extends DataProvider = DataProvider>(
                 handlers,
                 resource,
             });
-            newParams.data = await applyCallbacks({
-                name: 'beforeSave',
-                params: newParams.data,
-                dataProvider,
-                handlers,
-                resource,
-            });
+            newParams = {
+                ...newParams,
+                data: await applyCallbacks({
+                    name: 'beforeSave',
+                    params: newParams.data,
+                    dataProvider,
+                    handlers,
+                    resource,
+                }),
+            };
             let result = await dataProvider.update<RecordType>(
                 resource,
                 newParams
@@ -308,13 +323,16 @@ export const withLifecycleCallbacks = <T extends DataProvider = DataProvider>(
                 handlers,
                 resource,
             });
-            result.data = await applyCallbacks({
-                name: 'afterSave',
-                params: result.data,
-                dataProvider,
-                handlers,
-                resource,
-            });
+            result = {
+                ...result,
+                data: await applyCallbacks({
+                    name: 'afterSave',
+                    params: result.data,
+                    dataProvider,
+                    handlers,
+                    resource,
+                }),
+            };
 
             return result;
         },
@@ -332,13 +350,16 @@ export const withLifecycleCallbacks = <T extends DataProvider = DataProvider>(
                 handlers,
                 resource,
             });
-            newParams.data = await applyCallbacks({
-                name: 'beforeSave',
-                params: newParams.data,
-                dataProvider,
-                handlers,
-                resource,
-            });
+            newParams = {
+                ...newParams,
+                data: await applyCallbacks({
+                    name: 'beforeSave',
+                    params: newParams.data,
+                    dataProvider,
+                    handlers,
+                    resource,
+                }),
+            };
             let result = await dataProvider.create<RecordType>(
                 resource,
                 newParams
@@ -350,13 +371,16 @@ export const withLifecycleCallbacks = <T extends DataProvider = DataProvider>(
                 handlers,
                 resource,
             });
-            result.data = await applyCallbacks({
-                name: 'afterSave',
-                params: result.data,
-                dataProvider,
-                handlers,
-                resource,
-            });
+            result = {
+                ...result,
+                data: await applyCallbacks({
+                    name: 'afterSave',
+                    params: result.data,
+                    dataProvider,
+                    handlers,
+                    resource,
+                }),
+            };
 
             return result;
         },
@@ -403,13 +427,16 @@ export const withLifecycleCallbacks = <T extends DataProvider = DataProvider>(
                 resource,
             });
 
-            newParams.data = await applyCallbacks({
-                name: 'beforeSave',
-                params: newParams.data,
-                dataProvider,
-                handlers,
-                resource,
-            });
+            newParams = {
+                ...newParams,
+                data: await applyCallbacks({
+                    name: 'beforeSave',
+                    params: newParams.data,
+                    dataProvider,
+                    handlers,
+                    resource,
+                }),
+            };
 
             let result = await dataProvider.updateMany<RecordType>(
                 resource,

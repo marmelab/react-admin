@@ -68,6 +68,50 @@ describe('withLifecycleCallbacks', () => {
         expect(dataProvider.getFoo).toBeDefined();
     });
 
+    it.each([
+        ['create', { data: { title: 'foo' } }],
+        ['update', { id: 1, data: { title: 'foo' }, previousData: { id: 1 } }],
+        ['updateMany', { ids: [1], data: { title: 'foo' } }],
+    ])('should not modify the params passed to %s', async (method, params) => {
+        const dataProvider = withLifecycleCallbacks(
+            testDataProvider({
+                [method]: jest.fn(async () => ({ data: { id: 1 } })),
+            }),
+            [
+                {
+                    resource: 'posts',
+                    beforeSave: async data => ({ title: `${data.title}!` }),
+                },
+            ]
+        );
+        await dataProvider[method]('posts', params);
+        expect(params.data).toEqual({ title: 'foo' });
+    });
+    it.each([
+        ['getOne', { data: { id: 1, title: 'foo' } }],
+        ['getList', { data: [{ id: 1, title: 'foo' }], total: 1 }],
+        ['getMany', { data: [{ id: 1, title: 'foo' }] }],
+        ['getManyReference', { data: [{ id: 1, title: 'foo' }], total: 1 }],
+        ['create', { data: { id: 1, title: 'foo' } }],
+        ['update', { data: { id: 1, title: 'foo' } }],
+    ])(
+        'should not modify the result of the %s method of the base dataProvider',
+        async (method, response) => {
+            const addMark = async record => ({
+                ...record,
+                title: `${record.title}!`,
+            });
+            const dataProvider = withLifecycleCallbacks(
+                testDataProvider({ [method]: async () => response }),
+                [{ resource: 'posts', afterRead: addMark, afterSave: addMark }]
+            );
+            const { data } = response;
+            const result = await dataProvider[method]('posts', {});
+            expect(result.data).not.toEqual(data);
+            expect(response.data).toBe(data);
+        }
+    );
+
     describe('beforeGetList', () => {
         it('should update the getList parameters', async () => {
             const params = {
