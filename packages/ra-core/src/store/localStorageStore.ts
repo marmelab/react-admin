@@ -85,7 +85,7 @@ export const localStorageStore = (
                 if (storedVersion && storedVersion !== version) {
                     const storage = getStorage();
                     Object.keys(storage).forEach(key => {
-                        if (key.startsWith(prefix)) {
+                        if (key.startsWith(`${prefix}.`)) {
                             storage.removeItem(key);
                         }
                     });
@@ -131,7 +131,7 @@ export const localStorageStore = (
         reset(): void {
             const storage = getStorage();
             Object.keys(storage).forEach(key => {
-                if (key.startsWith(prefix)) {
+                if (key.startsWith(`${prefix}.`)) {
                     storage.removeItem(key);
                     const publishKey = key.substring(prefixLength + 1);
                     publish(publishKey, undefined);
