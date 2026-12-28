@@ -44,6 +44,12 @@ yarn add react-admin
 
 ## At a Glance
 
+The examples below use the separately installed `ra-data-simple-rest` data provider:
+
+```sh
+npm install ra-data-simple-rest
+```
+
 ```jsx
 // in app.js
 import * as React from "react";
@@ -53,7 +59,7 @@ import restProvider from 'ra-data-simple-rest';
 
 import { PostList, PostEdit, PostCreate, PostIcon } from './posts';
 
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById('root')).render(
     <Admin dataProvider={restProvider('http://localhost:3000')}>
         <Resource name="posts" list={PostList} edit={PostEdit} create={PostCreate} icon={PostIcon} />
     </Admin>
@@ -94,7 +100,7 @@ export const PostEdit = () => (
         <SimpleForm>
             <TextInput disabled source="id" />
             <TextInput source="title" />
-            <TextInput source="teaser" options={{ multiline: true }} />
+            <TextInput source="teaser" multiline />
             <TextInput multiline source="body" />
             <DateInput label="Publication date" source="published_at" />
             <TextInput source="average_note" />
@@ -107,7 +113,7 @@ export const PostCreate = () => (
     <Create title="Create a Post">
         <SimpleForm>
             <TextInput source="title" />
-            <TextInput source="teaser" options={{ multiline: true }} />
+            <TextInput source="teaser" multiline />
             <TextInput multiline source="body" />
             <TextInput label="Publication date" source="published_at" />
             <TextInput source="average_note" />
