@@ -201,10 +201,10 @@ const frenchMessages: TranslationMessages = {
             new_label: 'Ajouter à mes requêtes...',
             new_dialog_title: 'Ajouter la requête en cours à mes requêtes',
             remove_label: 'Retirer de mes requêtes',
-            remove_label_with_name: 'Retirer "%{name}" des mes requêtes',
+            remove_label_with_name: 'Retirer "%{name}" de mes requêtes',
             remove_dialog_title: 'Effacer de mes requêtes ?',
             remove_message:
-                'Etes-vous sûr(e) de vouloir supprimer cette requête de votre liste de requêtes ?',
+                'Êtes-vous sûr(e) de vouloir retirer cette requête de votre liste ?',
             help: 'Filtrez la liste et ajoutez cette requête à votre liste',
         },
         guesser: {
