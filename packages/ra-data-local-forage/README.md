@@ -4,6 +4,8 @@ A data provider for [react-admin](https://github.com/marmelab/react-admin) that 
 
 The provider issues no HTTP requests, every operation happen locally in the browser. User editions are persisted across refreshes and between sessions. This allows local-first apps and can be useful in tests.
 
+Write operations (`create`, `update`, `updateMany`, `delete`, and `deleteMany`) resolve only after localForage saves the changes. If a write fails, the operation rejects with the storage error and the next operation reloads the persisted data.
+
 ## Installation
 
 ```sh

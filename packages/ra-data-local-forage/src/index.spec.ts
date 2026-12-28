@@ -34,6 +34,77 @@ describe('ra-data-local-forage', () => {
         );
     });
 
+    describe('when persistence fails', () => {
+        const post = { id: 1, title: 'first' };
+        const data = { title: 'changed' };
+        const error = new Error('Storage quota exceeded');
+
+        it.each<[string, object]>([
+            ['create', { data }],
+            ['update', { id: 1, data, previousData: post }],
+            ['updateMany', { ids: [1], data }],
+            ['delete', { id: 1, previousData: post }],
+            ['deleteMany', { ids: [1] }],
+        ])(
+            'rejects %s and restores the stored records',
+            async (method, params) => {
+                const dataProvider = localForageDataProvider({
+                    defaultData: { posts: [post] },
+                });
+                (localforage.setItem as jest.Mock).mockRejectedValueOnce(error);
+
+                await expect(
+                    dataProvider[method]('posts', params)
+                ).rejects.toBe(error);
+
+                const { data: posts } = await dataProvider.getList('posts', {
+                    pagination: { page: 1, perPage: 10 },
+                    sort: { field: 'id', order: 'ASC' },
+                    filter: {},
+                });
+                expect(posts).toEqual([post]);
+            }
+        );
+
+        it('does not expose an uncommitted change to a concurrent read', async () => {
+            const dataProvider = localForageDataProvider({
+                defaultData: { posts: [post] },
+            });
+            let read: ReturnType<typeof dataProvider.getOne> | undefined;
+            (localforage.setItem as jest.Mock).mockImplementationOnce(
+                async () => {
+                    read = dataProvider.getOne('posts', { id: 1 });
+                    throw error;
+                }
+            );
+
+            const update = dataProvider.update('posts', {
+                id: 1,
+                data,
+                previousData: post,
+            });
+            await expect(update).rejects.toBe(error);
+            await expect(read).resolves.toMatchObject({ data: post });
+        });
+
+        it('does not persist a failed change with the next write', async () => {
+            const dataProvider = localForageDataProvider();
+            (localforage.setItem as jest.Mock).mockRejectedValueOnce(error);
+
+            const first = dataProvider.create('posts', { data });
+            const second = dataProvider.create('posts', {
+                data: { title: 'second' },
+            });
+
+            await expect(first).rejects.toBe(error);
+            const response = await second;
+            expect(localforage.setItem).toHaveBeenLastCalledWith(
+                'ra-data-local-forage-posts',
+                [response.data]
+            );
+        });
+    });
+
     it.each(['__proto__', 'constructor', 'prototype'])(
         'rejects unsafe resource key %s in update',
         async unsafeKey => {

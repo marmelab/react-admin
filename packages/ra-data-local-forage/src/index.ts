@@ -14,6 +14,7 @@ import {
     UpdateManyParams,
     DeleteManyParams,
 } from 'ra-core';
+import cloneDeep from 'lodash/cloneDeep.js';
 import pullAt from 'lodash/pullAt.js';
 import localforage from 'localforage';
 
@@ -83,7 +84,7 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
     const initializeProvider = async () => {
         const localForageData = await getLocalForageData();
         // Each resource is persisted under its own key, so a resource that was never modified has no key
-        data = { ...defaultData, ...localForageData };
+        data = { ...cloneDeep(defaultData), ...localForageData };
 
         baseDataProvider = fakeRestProvider(
             data,
@@ -91,24 +92,44 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
         ) as DataProvider;
     };
 
-    // Persist in localForage
-    const updateLocalForage = (resource: string) => {
-        if (!data) {
-            throw new Error('The dataProvider is not initialized.');
-        }
-        localforage.setItem(
-            `${prefixLocalForageKey}${resource}`,
-            data[resource]
-        );
-    };
+    // Writes share the same in-memory collections. A later write must not
+    // persist changes from an earlier one that failed.
+    let pendingWrite = Promise.resolve();
+    const initializeForRead = () => pendingWrite.then(initialize);
 
-    return {
+    const withPersistence =
+        <P, R>(mutate: (resource: string, params: P) => Promise<R>) =>
+        (resource: string, params: P) => {
+            const result = pendingWrite.then(async () => {
+                checkResource(resource);
+                await initialize();
+                const response = await mutate(resource, params);
+                if (!data) {
+                    throw new Error('The dataProvider is not initialized.');
+                }
+                await localforage.setItem(
+                    `${prefixLocalForageKey}${resource}`,
+                    data[resource]
+                );
+                return response;
+            });
+            pendingWrite = result.then(
+                () => undefined,
+                () => {
+                    // Rebuild both the collections and FakeRest from storage on next use.
+                    initializePromise = undefined;
+                }
+            );
+            return result;
+        };
+
+    const provider: DataProvider = {
         // read methods are just proxies to FakeRest
         getList: async <RecordType extends RaRecord = any>(
             resource: string,
             params: GetListParams
         ) => {
-            await initialize();
+            await initializeForRead();
             if (!baseDataProvider) {
                 throw new Error('The dataProvider is not initialized.');
             }
@@ -127,7 +148,7 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
             resource: string,
             params: GetOneParams<any>
         ) => {
-            await initialize();
+            await initializeForRead();
             if (!baseDataProvider) {
                 throw new Error('The dataProvider is not initialized.');
             }
@@ -137,7 +158,7 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
             resource: string,
             params: GetManyParams<RecordType>
         ) => {
-            await initialize();
+            await initializeForRead();
             if (!baseDataProvider) {
                 throw new Error('The dataProvider is not initialized.');
             }
@@ -147,7 +168,7 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
             resource: string,
             params: GetManyReferenceParams
         ) => {
-            await initialize();
+            await initializeForRead();
             if (!baseDataProvider) {
                 throw new Error('The dataProvider is not initialized.');
             }
@@ -168,8 +189,6 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
             resource: string,
             params: UpdateParams<any>
         ) => {
-            checkResource(resource);
-            await initialize();
             if (!data) {
                 throw new Error('The dataProvider is not initialized.');
             }
@@ -185,12 +204,9 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
                 ...data[resource][index],
                 ...params.data,
             };
-            updateLocalForage(resource);
             return baseDataProvider.update<RecordType>(resource, params);
         },
         updateMany: async (resource: string, params: UpdateManyParams<any>) => {
-            checkResource(resource);
-            await initialize();
             if (!baseDataProvider) {
                 throw new Error('The dataProvider is not initialized.');
             }
@@ -207,15 +223,12 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
                     ...params.data,
                 };
             });
-            updateLocalForage(resource);
             return baseDataProvider.updateMany(resource, params);
         },
         create: async <RecordType extends Omit<RaRecord, 'id'> = any>(
             resource: string,
             params: CreateParams<any>
         ) => {
-            checkResource(resource);
-            await initialize();
             if (!baseDataProvider) {
                 throw new Error('The dataProvider is not initialized.');
             }
@@ -230,7 +243,6 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
                         data[resource] = [];
                     }
                     data[resource].push(response.data);
-                    updateLocalForage(resource);
                     return response;
                 });
         },
@@ -238,8 +250,6 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
             resource: string,
             params: DeleteParams<RecordType>
         ) => {
-            checkResource(resource);
-            await initialize();
             if (!baseDataProvider) {
                 throw new Error('The dataProvider is not initialized.');
             }
@@ -250,12 +260,9 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
                 (record: { id: any }) => record.id == params.id
             );
             pullAt(data[resource], [index]);
-            updateLocalForage(resource);
             return baseDataProvider.delete<RecordType>(resource, params);
         },
         deleteMany: async (resource: string, params: DeleteManyParams<any>) => {
-            checkResource(resource);
-            await initialize();
             if (!baseDataProvider) {
                 throw new Error('The dataProvider is not initialized.');
             }
@@ -271,9 +278,17 @@ export default (params?: LocalForageDataProviderParams): DataProvider => {
                 );
             });
             pullAt(data[resource], indexes);
-            updateLocalForage(resource);
             return baseDataProvider.deleteMany(resource, params);
         },
+    };
+
+    return {
+        ...provider,
+        create: withPersistence(provider.create),
+        update: withPersistence(provider.update),
+        updateMany: withPersistence(provider.updateMany),
+        delete: withPersistence(provider.delete),
+        deleteMany: withPersistence(provider.deleteMany),
     };
 };
 
