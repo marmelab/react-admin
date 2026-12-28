@@ -139,7 +139,7 @@ const TagList = ({ data, isPending }) => (
 
 ## `empty`
 
-Use `empty` to display a message when the list is empty.
+Use `empty` to display a message when the list is empty. It isn't displayed when the records could not be fetched: use `error` for that case.
 
 If `empty` is not provided, the render function will be called with empty data.
 

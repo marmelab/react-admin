@@ -107,7 +107,7 @@ For example, if you want to customize the field name used by the `<ChipField>`:
 
 ## `empty`
 
-When the list is empty, `<SingleFieldList>` displays nothing. You can customize this behavior by passing a React element as the `empty` prop. For example, to display a message:
+When the list is empty, `<SingleFieldList>` displays nothing. You can customize this behavior by passing a React element as the `empty` prop. The `empty` element isn't displayed when the records could not be fetched. For example, to display a message:
 
 ```jsx
 <SingleFieldList empty={<p>Nothing to display</p>} />

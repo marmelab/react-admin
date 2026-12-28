@@ -56,6 +56,8 @@ export const WithListContext = <RecordType extends RaRecord>({
     }
 
     if (
+        // When the data could not be fetched, the list isn't empty
+        !errorState &&
         (data == null || data.length === 0 || total === 0) &&
         empty !== false &&
         empty !== undefined

@@ -11,6 +11,7 @@ import {
     Basic,
     Columns,
     Empty,
+    ErrorInFetch,
     Expand,
     ExpandSingle,
     IsRowExpandable,
@@ -164,6 +165,10 @@ describe('DataTable', () => {
         it('should accept a custom empty element', async () => {
             render(<Empty />);
             await screen.findByText('No books found');
+        });
+        it('should not render the empty result message when the list could not be fetched', () => {
+            render(<ErrorInFetch />);
+            expect(screen.queryByText('ra.navigation.no_results')).toBeNull();
         });
     });
     describe('expand', () => {

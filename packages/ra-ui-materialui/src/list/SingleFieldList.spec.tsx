@@ -188,6 +188,19 @@ describe('<SingleFieldList />', () => {
             );
             expect(screen.queryByText('No genres')).toBeNull();
         });
+        it('should not render the empty element when the list could not be fetched', () => {
+            render(
+                <Empty
+                    listContext={
+                        {
+                            data: undefined,
+                            error: new Error('Error in dataProvider'),
+                        } as any
+                    }
+                />
+            );
+            expect(screen.queryByText('No genres')).toBeNull();
+        });
     });
 
     it('should accept MUI Stack props', async () => {

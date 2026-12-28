@@ -501,7 +501,7 @@ Learn more about how to customize columns in the [`<DataTable.Col>`](#datatablec
 
 ## `empty`
 
-When rendered inside an empty list with no records, `<DataTable>` displays a message instead of a table:
+When rendered inside an empty list with no records, `<DataTable>` displays a message instead of a table (but not when the records could not be fetched, as the list isn't empty in that case):
 
 > No books found
 

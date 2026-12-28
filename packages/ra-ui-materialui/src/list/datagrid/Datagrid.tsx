@@ -158,6 +158,7 @@ export const Datagrid: React.ForwardRefExoticComponent<
     const {
         sort,
         data,
+        error,
         isPending,
         onSelect,
         onToggleItem,
@@ -234,6 +235,11 @@ export const Datagrid: React.ForwardRefExoticComponent<
      * the Datagrid displays the empty component.
      */
     if (data == null || data.length === 0 || total === 0) {
+        // When the data could not be fetched, the list isn't empty: render
+        // nothing, as the error is already reported (e.g. in a notification)
+        if (error) {
+            return null;
+        }
         return empty === undefined ? (
             <ListNoResults resource={resource} />
         ) : (

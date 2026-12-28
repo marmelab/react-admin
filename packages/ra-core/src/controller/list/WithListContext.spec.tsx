@@ -1,6 +1,9 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 
+import { ListContextProvider } from './ListContextProvider';
+import { WithListContext } from './WithListContext';
+
 import { Basic, Empty, Loading, Error } from './WithListContext.stories';
 
 describe('WithListContext', () => {
@@ -20,6 +23,27 @@ describe('WithListContext', () => {
     it('should display loading when pending', async () => {
         render(<Loading />);
         await screen.findByText('Loading...');
+    });
+
+    it('should not display empty when the data could not be fetched', () => {
+        render(
+            <ListContextProvider
+                value={
+                    {
+                        data: undefined,
+                        // Error is shadowed by the story of the same name
+                        error: new globalThis.Error('Error in dataProvider'),
+                    } as any
+                }
+            >
+                <WithListContext
+                    empty={<p>No fruits found</p>}
+                    render={({ error }) => <p>{error?.message}</p>}
+                />
+            </ListContextProvider>
+        );
+        expect(screen.queryByText('No fruits found')).toBeNull();
+        screen.getByText('Error in dataProvider');
     });
 
     it('should display error when error', async () => {

@@ -222,6 +222,23 @@ describe('<SimpleList />', () => {
         expect(screen.queryByText('ra.navigation.no_results')).not.toBeNull();
     });
 
+    it('should not display the no result message when the list could not be fetched', () => {
+        render(
+            <ListContext.Provider
+                value={{
+                    isLoading: false,
+                    data: undefined,
+                    error: new Error('Error in dataProvider'),
+                    resource: 'posts',
+                }}
+            >
+                <SimpleList />
+            </ListContext.Provider>,
+            { wrapper: Wrapper }
+        );
+        expect(screen.queryByText('ra.navigation.no_results')).toBeNull();
+    });
+
     it('should display a message when there is no result but filters applied', async () => {
         render(<Basic />);
 
