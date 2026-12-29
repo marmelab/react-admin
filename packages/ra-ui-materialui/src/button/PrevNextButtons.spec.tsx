@@ -8,6 +8,7 @@ import {
     LoadingState,
     WithFilter,
     WithLimit,
+    WithPartialPagination,
     WithQueryFilter,
     WithoutStoreKey,
 } from './PrevNextButtons.stories';
@@ -232,6 +233,21 @@ describe('<PrevNextButtons />', () => {
             const tr = await screen.findByText('first_name_29');
             fireEvent.click(tr);
             await screen.findByText('30 / 900');
+        });
+        it('should link to the first record of the next page when using partial pagination', async () => {
+            render(<WithPartialPagination />);
+            fireEvent.click(await screen.findByText('first_name_9'));
+            const next = await screen.findByRole('link', {
+                name: 'Go to next page',
+            });
+            fireEvent.click(next);
+            await screen.findByText('first_name_10');
+        });
+        it('should render the index without total when using partial pagination', async () => {
+            render(<WithPartialPagination />);
+            fireEvent.click(await screen.findByText('first_name_3'));
+            const navigation = await screen.findByRole('navigation');
+            expect(navigation.textContent).toEqual('4');
         });
     });
 });
