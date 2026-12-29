@@ -162,7 +162,8 @@ export const usePrevNextController = <RecordType extends RaRecord = any>(
     // try to use data from the cache first
     const queryData = queryClient.getQueryData<{
         data: RaRecord[];
-        total: number;
+        total?: number;
+        pageInfo?: { hasNextPage?: boolean };
     }>([
         resource,
         'getList',
@@ -180,10 +181,12 @@ export const usePrevNextController = <RecordType extends RaRecord = any>(
     const isRecordIndexFirstInNonFirstPage =
         recordIndexInQueryData === 0 && listParams.page > 1;
     const isRecordIndexLastInNonLastPage =
-        queryData?.data && queryData?.total
-            ? recordIndexInQueryData === queryData?.data?.length - 1 &&
-              listParams.page < queryData?.total / listParams.perPage
-            : undefined;
+        queryData?.data &&
+        recordIndexInQueryData === queryData.data.length - 1 &&
+        (queryData.pageInfo
+            ? queryData.pageInfo.hasNextPage
+            : queryData.total != null &&
+              listParams.page < queryData.total / listParams.perPage);
     const canUseCacheData =
         record &&
         queryData?.data &&

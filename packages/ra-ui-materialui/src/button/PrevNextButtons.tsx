@@ -182,7 +182,7 @@ export const PrevNextButtons = <RecordType extends RaRecord = any>(
 
             {typeof index === 'number' && (
                 <Typography variant="body2">
-                    {index + 1} / {total}
+                    {total != null ? `${index + 1} / ${total}` : index + 1}
                 </Typography>
             )}
 

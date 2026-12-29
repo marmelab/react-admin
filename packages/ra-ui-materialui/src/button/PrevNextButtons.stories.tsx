@@ -349,6 +349,57 @@ export const WithLimit = ({ customDataProvider = dataProvider }) => (
     </TestMemoryRouter>
 );
 
+const partialPaginationDataProvider = {
+    ...dataProvider,
+    getList: async (resource, params) => {
+        const { data, total } = await dataProvider.getList(resource, params);
+        const { page, perPage } = params.pagination;
+        return {
+            data,
+            pageInfo: {
+                hasNextPage: page * perPage < total!,
+                hasPreviousPage: page > 1,
+            },
+        };
+    },
+};
+
+export const WithPartialPagination = () => (
+    <TestMemoryRouter>
+        <AdminContext
+            dataProvider={partialPaginationDataProvider}
+            i18nProvider={i18nProvider}
+        >
+            <AdminUI>
+                <Resource
+                    name="customers"
+                    list={<ListGuesser />}
+                    edit={
+                        <CustomerEdit
+                            actions={
+                                <MyTopToolbar>
+                                    <PrevNextButtons />
+                                    <ShowButton />
+                                </MyTopToolbar>
+                            }
+                        />
+                    }
+                    show={
+                        <CustomerShow
+                            actions={
+                                <MyTopToolbar>
+                                    <PrevNextButtons linkType="show" />
+                                    <EditButton />
+                                </MyTopToolbar>
+                            }
+                        />
+                    }
+                />
+            </AdminUI>
+        </AdminContext>
+    </TestMemoryRouter>
+);
+
 export const WithStyle = () => (
     <AdminContext dataProvider={dataProvider}>
         <ResourceContext.Provider value="customers">
