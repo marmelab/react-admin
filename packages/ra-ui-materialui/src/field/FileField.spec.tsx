@@ -1,11 +1,12 @@
 import * as React from 'react';
 import expect from 'expect';
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { RecordContextProvider, I18nContextProvider } from 'ra-core';
 import polyglotI18nProvider from 'ra-i18n-polyglot';
 import englishMessages from 'ra-language-english';
 
 import { FileField } from './FileField';
+import { InDataTable } from './FileField.stories';
 
 const defaultProps = {
     classes: {},
@@ -245,4 +246,21 @@ describe('<FileField />', () => {
 
         expect(getByText('Not found')).not.toBeNull();
     });
+
+    it.each([
+        ['a single file', 'acme-contract.pdf'],
+        ['a list of files', 'acme-pricing.pdf'],
+    ])(
+        'should not trigger the row click when clicking the link of %s',
+        async (_, title) => {
+            const rowClick = jest.fn(() => false as const);
+            render(<InDataTable rowClick={rowClick} />);
+
+            fireEvent.click(await screen.findByText(title));
+            expect(rowClick).not.toHaveBeenCalled();
+
+            fireEvent.click(screen.getByText('Acme Corporation'));
+            expect(rowClick).toHaveBeenCalledTimes(1);
+        }
+    );
 });
