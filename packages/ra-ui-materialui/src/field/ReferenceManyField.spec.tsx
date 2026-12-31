@@ -13,6 +13,7 @@ import {
     Basic,
     Empty,
     Offline,
+    WithFilter,
     WithPagination,
     WithPaginationAndSelectAllLimit,
     WithRenderProp,
@@ -269,6 +270,22 @@ describe('<ReferenceManyField />', () => {
         expect(items[2].textContent).toEqual('Resurrection');
         expect(items[3].textContent).toEqual('The Idiot');
         expect(items[4].textContent).toEqual('The Last Day of a Condemned');
+    });
+
+    it('should allow to remove a filter after typing in it', async () => {
+        render(<WithFilter />);
+        await screen.findByText('War and Peace');
+        fireEvent.click(screen.getByLabelText('ra.action.add_filter'));
+        fireEvent.click(await screen.findByRole('menuitemcheckbox'));
+        fireEvent.change(await screen.findByLabelText('Search'), {
+            target: { value: 'anna' },
+        });
+        await waitFor(() => {
+            expect(screen.queryByText('War and Peace')).toBeNull();
+        });
+        fireEvent.click(screen.getByTitle('ra.action.remove_filter'));
+        await screen.findByText('War and Peace');
+        expect(screen.queryByLabelText('Search')).toBeNull();
     });
 
     describe('pagination', () => {

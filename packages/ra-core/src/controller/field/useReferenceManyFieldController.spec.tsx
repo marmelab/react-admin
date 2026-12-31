@@ -493,6 +493,61 @@ describe('useReferenceManyFieldController', () => {
         });
     });
 
+    it.each([
+        ['immediate', false],
+        ['debounced', true],
+    ])(
+        'should keep the displayed filters when setFilters is called without them (%s)',
+        async (_, debounce) => {
+            render(
+                <Basic>
+                    {({
+                        displayedFilters,
+                        filterValues,
+                        hideFilter,
+                        setFilters,
+                        showFilter,
+                    }) => (
+                        <>
+                            <button onClick={() => showFilter('q', '')}>
+                                Show
+                            </button>
+                            <button
+                                onClick={() =>
+                                    setFilters(
+                                        { q: 'hello' },
+                                        undefined,
+                                        debounce
+                                    )
+                                }
+                            >
+                                Set
+                            </button>
+                            <button onClick={() => hideFilter('q')}>
+                                Hide
+                            </button>
+                            <p>
+                                {JSON.stringify({
+                                    displayedFilters,
+                                    filterValues,
+                                })}
+                            </p>
+                        </>
+                    )}
+                </Basic>
+            );
+            fireEvent.click(await screen.findByText('Show'));
+            fireEvent.click(screen.getByText('Set'));
+            await screen.findByText(
+                '{"displayedFilters":{"q":true},"filterValues":{"q":"hello"}}'
+            );
+            fireEvent.click(screen.getByText('Hide'));
+            await screen.findByText(
+                '{"displayedFilters":{},"filterValues":{}}'
+            );
+        }
+    );
+
     describe('onSelectAll', () => {
         it('should select all records', async () => {
             render(<Basic />);
