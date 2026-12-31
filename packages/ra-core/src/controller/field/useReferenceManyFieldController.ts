@@ -158,7 +158,9 @@ export const useReferenceManyFieldController = <
     const debouncedSetFilters = useCallback(
         lodashDebounce((filters, displayedFilters) => {
             setFilterValues(removeEmpty(filters));
-            setDisplayedFilters(displayedFilters);
+            if (displayedFilters) {
+                setDisplayedFilters(displayedFilters);
+            }
             setPage(1);
         }, debounce),
         [setDisplayedFilters, setFilterValues, setPage]
@@ -170,7 +172,9 @@ export const useReferenceManyFieldController = <
                 debouncedSetFilters(filters, displayedFilters);
             } else {
                 setFilterValues(removeEmpty(filters));
-                setDisplayedFilters(displayedFilters);
+                if (displayedFilters) {
+                    setDisplayedFilters(displayedFilters);
+                }
                 setPage(1);
             }
         },

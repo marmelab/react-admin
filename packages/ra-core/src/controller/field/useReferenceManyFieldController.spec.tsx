@@ -371,6 +371,79 @@ describe('useReferenceManyFieldController', () => {
         });
     });
 
+    it.each([false, true])(
+        'should keep the displayed filters when setFilters is called without them (debounce: %s)',
+        async debounce => {
+            const dataProvider = testDataProvider({
+                getManyReference: jest
+                    .fn()
+                    .mockResolvedValue({ data: [], total: 0 }),
+            });
+            render(
+                <CoreAdminContext dataProvider={dataProvider}>
+                    <ReferenceManyFieldController
+                        resource="authors"
+                        source="id"
+                        record={{ id: 123, name: 'James Joyce' }}
+                        reference="books"
+                        target="author_id"
+                        debounce={0}
+                    >
+                        {({
+                            displayedFilters,
+                            filterValues,
+                            hideFilter,
+                            setFilters,
+                            showFilter,
+                        }) => (
+                            <>
+                                <button onClick={() => showFilter('q')}>
+                                    Show
+                                </button>
+                                <button
+                                    onClick={() =>
+                                        setFilters(
+                                            { q: 'hello' },
+                                            undefined,
+                                            debounce
+                                        )
+                                    }
+                                >
+                                    Set
+                                </button>
+                                <button onClick={() => hideFilter('q')}>
+                                    Hide
+                                </button>
+                                <p data-testid="state">
+                                    {JSON.stringify({
+                                        displayedFilters,
+                                        filterValues,
+                                    })}
+                                </p>
+                            </>
+                        )}
+                    </ReferenceManyFieldController>
+                </CoreAdminContext>
+            );
+            const expectState = (state: any) =>
+                waitFor(() => {
+                    expect(
+                        JSON.parse(screen.getByTestId('state').textContent!)
+                    ).toEqual(state);
+                });
+
+            fireEvent.click(screen.getByText('Show'));
+            fireEvent.click(screen.getByText('Set'));
+            await expectState({
+                displayedFilters: { q: true },
+                filterValues: { q: 'hello' },
+            });
+
+            fireEvent.click(screen.getByText('Hide'));
+            await expectState({ displayedFilters: {}, filterValues: {} });
+        }
+    );
+
     it('should store selection state linked to referencing record', async () => {
         const store = memoryStore();
         const setStore = jest.spyOn(store, 'setItem');
