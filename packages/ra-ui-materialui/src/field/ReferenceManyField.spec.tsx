@@ -13,6 +13,7 @@ import {
     Basic,
     Empty,
     Offline,
+    WithFilter,
     WithPagination,
     WithPaginationAndSelectAllLimit,
     WithRenderProp,
@@ -269,6 +270,51 @@ describe('<ReferenceManyField />', () => {
         expect(items[2].textContent).toEqual('Resurrection');
         expect(items[3].textContent).toEqual('The Idiot');
         expect(items[4].textContent).toEqual('The Last Day of a Condemned');
+    });
+
+    describe('filters', () => {
+        const showAndFillSearchFilter = async () => {
+            fireEvent.click(await screen.findByText('ra.action.add_filter'));
+            fireEvent.click(
+                await screen.findByRole('menuitemcheckbox', { name: 'Search' })
+            );
+            fireEvent.change(await screen.findByLabelText('Search'), {
+                target: { value: 'anna' },
+            });
+            await waitFor(
+                () => {
+                    expect(screen.queryByText('War and Peace')).toBeNull();
+                },
+                { timeout: 2000 }
+            );
+            screen.getByText('Anna Karenina');
+        };
+
+        it('should allow to remove a filter after setting its value', async () => {
+            render(<WithFilter />);
+            await screen.findByText('War and Peace');
+            await showAndFillSearchFilter();
+
+            fireEvent.click(screen.getByTitle('ra.action.remove_filter'));
+
+            await screen.findByText('War and Peace');
+            expect(screen.queryByLabelText('Search')).toBeNull();
+        });
+
+        it('should keep the filter input when the user clears its value', async () => {
+            render(<WithFilter />);
+            await screen.findByText('War and Peace');
+            await showAndFillSearchFilter();
+
+            fireEvent.change(screen.getByLabelText('Search'), {
+                target: { value: '' },
+            });
+
+            await screen.findByText('War and Peace', undefined, {
+                timeout: 2000,
+            });
+            screen.getByLabelText('Search');
+        });
     });
 
     describe('pagination', () => {
