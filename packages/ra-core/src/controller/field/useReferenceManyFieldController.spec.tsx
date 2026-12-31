@@ -321,6 +321,70 @@ describe('useReferenceManyFieldController', () => {
         expect(dataProvider.getManyReference).toHaveBeenCalledTimes(2);
     });
 
+    it.each([
+        {
+            title: 'the last page when the current page is after it',
+            response: { total: 50 },
+            existingPages: 2,
+            expectedPage: 2,
+        },
+        {
+            title: 'the first page when the current page is empty despite the total',
+            response: { total: 75 },
+            existingPages: 2,
+            expectedPage: 1,
+        },
+        {
+            title: 'the first page when the current page is empty with partial pagination',
+            response: {
+                pageInfo: { hasPreviousPage: true, hasNextPage: false },
+            },
+            existingPages: 2,
+            expectedPage: 1,
+        },
+    ])(
+        'should go back to $title',
+        async ({ response, existingPages, expectedPage }) => {
+            const getManyReference = jest.fn((_, { pagination }) =>
+                Promise.resolve({
+                    data:
+                        pagination.page <= existingPages
+                            ? [{ id: pagination.page }]
+                            : [],
+                    ...response,
+                } as any)
+            );
+
+            render(
+                <CoreAdminContext
+                    dataProvider={testDataProvider({ getManyReference })}
+                >
+                    <ReferenceManyFieldController
+                        resource="authors"
+                        source="id"
+                        record={{ id: 123, name: 'James Joyce' }}
+                        reference="books"
+                        target="author_id"
+                        page={3}
+                    >
+                        {({ data, page }) =>
+                            `page ${page}, book ${data?.[0]?.id}`
+                        }
+                    </ReferenceManyFieldController>
+                </CoreAdminContext>
+            );
+
+            await screen.findByText(
+                `page ${expectedPage}, book ${expectedPage}`
+            );
+            expect(
+                getManyReference.mock.calls.map(
+                    ([, { pagination }]) => pagination.page
+                )
+            ).toEqual([3, expectedPage]);
+        }
+    );
+
     it('should take only last change in case of a burst of setFilters calls (case of inputs being currently edited)', async () => {
         const childFunction = ({ setFilters, filterValues }) => (
             <input

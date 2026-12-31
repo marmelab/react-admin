@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useQueryClient, UseQueryOptions } from '@tanstack/react-query';
 import get from 'lodash/get.js';
 import isEqual from 'lodash/isEqual.js';
@@ -235,6 +235,20 @@ export const useReferenceManyFieldController = <
             ...otherQueryOptions,
         }
     );
+
+    useEffect(() => {
+        if (isFetching || isPlaceholderData || !data || page <= 1) return;
+        const totalPages =
+            total != null ? Math.ceil(total / perPage) || 1 : undefined;
+        if (totalPages != null && page > totalPages) {
+            // Query for a page out of bounds, set page to the last existing page
+            // It occurs when deleting the last element of the last page
+            setPage(totalPages);
+        } else if (data.length === 0) {
+            // Query for a page that doesn't exist, set page to 1
+            setPage(1);
+        }
+    }, [data, isFetching, isPlaceholderData, page, perPage, setPage, total]);
 
     const onSelectAll = useEvent(
         async ({
