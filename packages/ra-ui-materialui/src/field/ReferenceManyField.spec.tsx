@@ -3,6 +3,7 @@ import expect from 'expect';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { testDataProvider, useListContext, TestMemoryRouter } from 'ra-core';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
+import fakeDataProvider from 'ra-data-fakerest';
 
 import { AdminContext } from '../AdminContext';
 import { ReferenceManyField } from './ReferenceManyField';
@@ -337,6 +338,23 @@ describe('<ReferenceManyField />', () => {
             await screen.findByText('ra.navigation.partial_page_range_info');
             await screen.findByLabelText('ra.navigation.previous');
             await screen.findByLabelText('ra.navigation.next');
+        });
+        it('should go back to the last existing page when all the records of the last page are deleted', async () => {
+            const books = Array.from({ length: 7 }, (_, index) => ({
+                id: index + 1,
+                title: `Book ${index + 1}`,
+                author_id: 4,
+            }));
+            render(
+                <WithPagination dataProvider={fakeDataProvider({ books })} />
+            );
+            await screen.findByText('1-5 of 7');
+            fireEvent.click(screen.getByLabelText('Go to page 2'));
+            await screen.findByText('Book 1');
+            fireEvent.click(screen.getByLabelText('Select all'));
+            fireEvent.click(await screen.findByText('Delete'));
+            await screen.findByText('Book 7');
+            await screen.findByText(/^1-5 of/);
         });
     });
 
