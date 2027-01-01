@@ -13,6 +13,7 @@ import {
     type Theme,
     useThemeProps,
 } from '@mui/material/styles';
+import { useLocation } from 'ra-core';
 
 import { AppBar as DefaultAppBar, type AppBarProps } from './AppBar';
 import { Sidebar as DefaultSidebar, type SidebarProps } from './Sidebar';
@@ -41,6 +42,7 @@ export const Layout = (inProps: LayoutProps) => {
     const [errorInfo, setErrorInfo] = useState<ErrorInfo | undefined>(
         undefined
     );
+    const location = useLocation();
 
     const handleError = (error: Error, info: ErrorInfo) => {
         setErrorInfo(info);
@@ -67,7 +69,10 @@ export const Layout = (inProps: LayoutProps) => {
                                 />
                             )}
                         >
-                            <Suspense fallback={<Loading />}>
+                            <Suspense
+                                key={location.pathname}
+                                fallback={<Loading />}
+                            >
                                 {children}
                             </Suspense>
                         </ErrorBoundary>
