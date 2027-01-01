@@ -74,13 +74,19 @@ export const WithGetData = () => (
 );
 
 // A custom List action. Only the server needs to load all matching records.
-const ServerExportButton = ({ download = downloadCSV }) => {
+const ServerExportButton = ({
+    exportId,
+    download = downloadCSV,
+}: {
+    exportId: string;
+    download?: typeof downloadCSV;
+}) => {
     const { resource, filterValues, filter, sort, total } = useListContext();
     const provider = useDataProvider<
         DataProvider & {
             requestExport: (
                 resource: string,
-                params: { filter: FilterPayload; sort: SortPayload }
+                params: { id: string; filter: FilterPayload; sort: SortPayload }
             ) => Promise<{ id: string }>;
             getExport: (
                 id: string
@@ -99,14 +105,16 @@ const ServerExportButton = ({ download = downloadCSV }) => {
         setBusy(true);
         try {
             if (!id) {
+                // The request can succeed even if its reply is lost.
+                setId(exportId);
                 const job = await provider.requestExport(resource, {
+                    id: exportId,
                     filter: { ...filterValues, ...filter },
                     sort,
                 });
-                if (typeof job.id !== 'string' || !job.id) {
-                    throw new Error('Missing export ID');
+                if (job.id !== exportId) {
+                    throw new Error('Unexpected export ID');
                 }
-                setId(job.id);
                 setMessage('Export requested.');
                 return;
             }
@@ -131,7 +139,7 @@ const ServerExportButton = ({ download = downloadCSV }) => {
             setMessage(
                 id
                     ? 'Could not check the export. Try checking again.'
-                    : 'Check the server before requesting another export.'
+                    : 'Request unconfirmed. Check the original export.'
             );
         } finally {
             setBusy(false);
@@ -153,12 +161,15 @@ const ServerExportButton = ({ download = downloadCSV }) => {
     );
 };
 
+// This story has a single fixed report. Use a distinct ID for each new export.
+const novemberExportId = 'posts-2026-11-DESC';
+
 // Simulate one pending check before the server finishes the export.
 const createExportProvider = () => {
     const server = fakeRestDataProvider({
         exports: [
             {
-                id: 'november',
+                id: novemberExportId,
                 status: 'succeeded',
                 csv: 'id,title\n2,Second post\n1,First post',
             },
@@ -167,9 +178,9 @@ const createExportProvider = () => {
     let pending = false;
     return {
         ...server,
-        requestExport: async () => {
+        requestExport: async (_resource: string, { id }: { id: string }) => {
             pending = true;
-            return { id: 'november' };
+            return { id };
         },
         getExport: async (id: string) => {
             if (pending) {
@@ -204,7 +215,10 @@ export const ServerSide = ({
                         } as any
                     }
                 >
-                    <ServerExportButton download={download} />
+                    <ServerExportButton
+                        exportId={novemberExportId}
+                        download={download}
+                    />
                 </ListContextProvider>
             </ThemeProvider>
         </CoreAdminContext>

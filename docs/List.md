@@ -698,7 +698,7 @@ const CommentList = () => (
 
 **Tip**: For complex (or large) exports, fetching all the related records and assembling them client-side can be slow. In that case, create the CSV on the server side, and replace the `<ExportButton>` component by a custom one, fetching the CSV route.
 
-If the export takes longer than a request, [use a custom list action](https://react-admin-storybook.vercel.app/?path=/story/ra-ui-materialui-button-exportbutton--server-side) to request the CSV and check on it later. The example sends the resource, filters and sort to `dataProvider.requestExport()` without pagination. It then calls `dataProvider.getExport(id)` to check the original export, even if the filters have changed. In your app, key the action by account and resource so a change of user or list unmounts it. Check permissions on the server for both calls.
+If the export takes longer than a request, [use a custom list action](https://react-admin-storybook.vercel.app/?path=/story/ra-ui-materialui-button-exportbutton--server-side) to request the CSV and check on it later. Pass a unique export ID, the resource, filters and sort to `dataProvider.requestExport()` without pagination. If the reply is lost or the filters change, the next click checks that ID with `dataProvider.getExport(id)`. Persist the ID per account and resource to resume after a reload. In your app, key the action by account and resource so a change of user or list unmounts it. Check permissions on the server for both calls.
 
 **Tip**: You may also remove the `<ExportButton>` by passing `false` to the `exporter` prop: `exporter={false}`
 
