@@ -370,6 +370,147 @@ describe('buildFieldsWithCircularDependency', () => {
 }`,
         ]);
     });
+
+    it('handles circular references through interface possibleTypes', () => {
+        const introspectionResults = {
+            resources: [],
+            types: [
+                {
+                    name: 'Node',
+                    kind: TypeKind.INTERFACE,
+                    fields: [
+                        {
+                            name: 'id',
+                            type: { kind: TypeKind.SCALAR, name: 'ID' },
+                        },
+                    ],
+                    possibleTypes: [
+                        {
+                            kind: TypeKind.OBJECT,
+                            name: 'Article',
+                        },
+                    ],
+                },
+                {
+                    name: 'Article',
+                    kind: TypeKind.OBJECT,
+                    fields: [
+                        {
+                            name: 'id',
+                            type: { kind: TypeKind.SCALAR, name: 'ID' },
+                        },
+                        {
+                            name: 'title',
+                            type: { kind: TypeKind.SCALAR, name: 'String' },
+                        },
+                        {
+                            name: 'parent',
+                            type: { kind: TypeKind.INTERFACE, name: 'Node' },
+                        },
+                    ],
+                },
+            ],
+        };
+
+        const fields = [
+            {
+                name: 'node',
+                type: { kind: TypeKind.INTERFACE, name: 'Node' },
+            },
+        ];
+
+        expect(print(buildFields(introspectionResults)(fields))).toEqual([
+            `node {
+  ... on Article {
+    id
+    title
+  }
+  id
+}`,
+        ]);
+    });
+
+    it('omits nested fields and fragments whose selection sets become empty after breaking cycles', () => {
+        const introspectionResults = {
+            resources: [],
+            types: [
+                {
+                    name: 'Parent',
+                    kind: TypeKind.OBJECT,
+                    fields: [
+                        {
+                            name: 'name',
+                            type: { kind: TypeKind.SCALAR, name: 'String' },
+                        },
+                        {
+                            name: 'child',
+                            type: { kind: TypeKind.OBJECT, name: 'Child' },
+                        },
+                    ],
+                },
+                {
+                    name: 'Child',
+                    kind: TypeKind.OBJECT,
+                    fields: [
+                        {
+                            name: 'parent',
+                            type: { kind: TypeKind.OBJECT, name: 'Parent' },
+                        },
+                    ],
+                },
+                {
+                    name: 'Node',
+                    kind: TypeKind.INTERFACE,
+                    fields: [
+                        {
+                            name: 'id',
+                            type: { kind: TypeKind.SCALAR, name: 'ID' },
+                        },
+                    ],
+                    possibleTypes: [
+                        {
+                            kind: TypeKind.OBJECT,
+                            name: 'CycleOnly',
+                        },
+                        {
+                            kind: TypeKind.OBJECT,
+                            name: 'MissingType',
+                        },
+                    ],
+                },
+                {
+                    name: 'CycleOnly',
+                    kind: TypeKind.OBJECT,
+                    fields: [
+                        {
+                            name: 'self',
+                            type: { kind: TypeKind.INTERFACE, name: 'Node' },
+                        },
+                    ],
+                },
+            ],
+        };
+
+        const fields = [
+            {
+                name: 'parent',
+                type: { kind: TypeKind.OBJECT, name: 'Parent' },
+            },
+            {
+                name: 'node',
+                type: { kind: TypeKind.INTERFACE, name: 'Node' },
+            },
+        ];
+
+        expect(print(buildFields(introspectionResults)(fields))).toEqual([
+            `parent {
+  name
+}`,
+            `node {
+  id
+}`,
+        ]);
+    });
 });
 
 describe('buildFieldsWithSameType', () => {

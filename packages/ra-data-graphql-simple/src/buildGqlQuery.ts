@@ -105,10 +105,10 @@ export default (introspectionResults: IntrospectionResult) =>
 
         const metaArgs = buildArgs(queryType, metaVariables);
 
-        const fields = buildFields(introspectionResults)(
-            resource.type.fields,
-            sparseFields
-        );
+        const fields = buildFields(
+            introspectionResults,
+            resource.type.name ? [resource.type.name] : []
+        )(resource.type.fields, sparseFields);
 
         if (
             raFetchMethod === GET_LIST ||
@@ -201,7 +201,7 @@ export default (introspectionResults: IntrospectionResult) =>
     };
 
 export const buildFields =
-    (introspectionResults: IntrospectionResult, paths = []) =>
+    (introspectionResults: IntrospectionResult, paths: string[] = []) =>
     (fields: readonly IntrospectionField[], sparseFields?: SparseField[]) => {
         const { resourceFields, linkedSparseFields } = sparseFields
             ? processSparseFields(fields, sparseFields)
@@ -230,10 +230,14 @@ export const buildFields =
                     lSP => lSP.linkedType === field.name
                 )?.fields || ['id']; // default to id if no sparse fields specified for linked resource
 
-                const linkedResourceFields = buildFields(introspectionResults)(
-                    linkedResource.type.fields,
-                    linkedResourceSparseFields
-                );
+                const linkedResourceFields = buildFields(introspectionResults, [
+                    ...paths,
+                    linkedResource.type.name,
+                ])(linkedResource.type.fields, linkedResourceSparseFields);
+
+                if (linkedResourceFields.length === 0) {
+                    return acc;
+                }
 
                 return [
                     ...acc,
@@ -252,8 +256,25 @@ export const buildFields =
             );
 
             if (linkedType && !paths.includes(linkedType.name)) {
+                const nextPaths = [...paths, linkedType.name];
                 const possibleTypes =
                     (linkedType as IntrospectionUnionType).possibleTypes || [];
+                const selectionSetFields = [
+                    ...buildFragments(
+                        introspectionResults,
+                        nextPaths
+                    )(possibleTypes),
+                    ...buildFields(introspectionResults, nextPaths)(
+                        (linkedType as IntrospectionObjectType).fields || [],
+                        linkedSparseFields.find(
+                            lSP => lSP.linkedType === field.name
+                        )?.fields
+                    ),
+                ];
+
+                if (selectionSetFields.length === 0) {
+                    return acc;
+                }
 
                 return [
                     ...acc,
@@ -262,20 +283,7 @@ export const buildFields =
                         null,
                         null,
                         null,
-                        gqlTypes.selectionSet([
-                            ...buildFragments(introspectionResults)(
-                                possibleTypes
-                            ),
-                            ...buildFields(introspectionResults, [
-                                ...paths,
-                                linkedType.name,
-                            ])(
-                                (linkedType as IntrospectionObjectType).fields,
-                                linkedSparseFields.find(
-                                    lSP => lSP.linkedType === field.name
-                                )?.fields
-                            ),
-                        ])
+                        gqlTypes.selectionSet(selectionSetFields)
                     ),
                 ];
             }
@@ -287,25 +295,38 @@ export const buildFields =
     };
 
 export const buildFragments =
-    (introspectionResults: IntrospectionResult) =>
+    (introspectionResults: IntrospectionResult, paths: string[] = []) =>
     (
         possibleTypes: readonly IntrospectionNamedTypeRef<IntrospectionObjectType>[]
     ) =>
         possibleTypes.reduce((acc, possibleType) => {
             const type = getFinalType(possibleType);
 
+            if (paths.includes(type.name)) {
+                return acc;
+            }
+
             const linkedType = introspectionResults.types.find(
                 t => t.name === type.name
             );
 
+            if (!linkedType) {
+                return acc;
+            }
+
+            const fields = buildFields(introspectionResults, [
+                ...paths,
+                type.name,
+            ])((linkedType as IntrospectionObjectType).fields || []);
+
+            if (fields.length === 0) {
+                return acc;
+            }
+
             return [
                 ...acc,
                 gqlTypes.inlineFragment(
-                    gqlTypes.selectionSet(
-                        buildFields(introspectionResults)(
-                            (linkedType as IntrospectionObjectType).fields
-                        )
-                    ),
+                    gqlTypes.selectionSet(fields),
                     gqlTypes.namedType(gqlTypes.name(type.name))
                 ),
             ];
